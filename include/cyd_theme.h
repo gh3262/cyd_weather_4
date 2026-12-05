@@ -40,8 +40,8 @@
 // Screen Layout
 // ====================================================
 
-#define SCREEN_WIDTH   320
-#define SCREEN_HEIGHT  240
+#define SCREEN_WIDTH   480
+#define SCREEN_HEIGHT  320
 
 #define HEADER_HEIGHT   30
 
@@ -53,25 +53,18 @@
 // Buttons
 // ====================================================
 
-// #define NAV_Y           200
+#define NAV_BUTTONS 5
 
-// #define NAV_LEFT_X       10
-// #define NAV_CENTER_X    115
-// #define NAV_RIGHT_X     220
-
-// #define NAV_WIDTH        90
-// #define NAV_HEIGHT       30
-
-#define NAV_BUTTONS 4
-
-#define NAV_Y           200
-#define NAV_X1  2
-#define NAV_X2  81
-#define NAV_X3 160
-#define NAV_X4 239
-
-#define NAV_WIDTH   78
 #define NAV_HEIGHT  30
+#define NAV_Y       (SCREEN_HEIGHT - NAV_HEIGHT - 4)
+#define NAV_GAP     1
+#define NAV_MARGIN  2
+#define NAV_WIDTH   ((SCREEN_WIDTH - 2 * NAV_MARGIN - (NAV_BUTTONS - 1) * NAV_GAP) / NAV_BUTTONS)
+#define NAV_X1      NAV_MARGIN
+#define NAV_X2      (NAV_X1 + NAV_WIDTH + NAV_GAP)
+#define NAV_X3      (NAV_X2 + NAV_WIDTH + NAV_GAP)
+#define NAV_X4      (NAV_X3 + NAV_WIDTH + NAV_GAP)
+#define NAV_X5      (NAV_X4 + NAV_WIDTH + NAV_GAP)
 
 
 

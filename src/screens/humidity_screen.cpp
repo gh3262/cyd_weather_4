@@ -8,8 +8,12 @@
 static const int HUMIDITY_HEADER_BASELINE = 47;
 static const int HUMIDITY_FIRST_ROW_BASELINE = 76;
 static const int HUMIDITY_ROW_SPACING = 19;
-static const int HUMIDITY_COLUMN_X[4] = {8, 120, 180, 247};
-static const int HUMIDITY_HEADER_COLUMN_X[4] = {8, 105, 175, 252};
+static const int HUMIDITY_COLUMN_X[4] = {
+    8, SCREEN_WIDTH / 4, SCREEN_WIDTH / 2, SCREEN_WIDTH * 3 / 4
+};
+static const int HUMIDITY_HEADER_COLUMN_X[4] = {
+    8, SCREEN_WIDTH / 4, SCREEN_WIDTH / 2, SCREEN_WIDTH * 3 / 4
+};
 static const size_t HUMIDITY_VALUE_COUNT = 3;
 
 struct HumidityRow
@@ -101,7 +105,7 @@ void drawHumidityScreen()
     refreshHumidityResults();
     drawNav1("Back");
     drawNav2("Hourly");
-    drawNav4("Home");
+    drawNav5("Home");
 }
 
 void enterHumidityScreen()

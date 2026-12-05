@@ -22,10 +22,10 @@ static const uint16_t CYD_CYAN = 0x07ff;
 
 void drawCurrentScreen();
 void drawNav2(const char *);
-void drawNav3(const char *);
+void drawNav4(const char *);
 bool navPressed1(int x, int y);
 bool navPressed2(int x, int y);
-bool navPressed3(int x, int y);
+bool navPressed4(int x, int y);
 void enterTemperaturesScreen();
 void enterTemperatureDailyScreen();
 void enterTemperatureHourlyScreen();

@@ -19,6 +19,8 @@ static const SnapshotHistoryField WIND_DAILY_FIELDS[] = {
     {"wind_gusts_10m_max", HistoryAggregation::Maximum},
 };
 
+static Screen windDailyBackScreen = SCREEN_WIND_HISTORY;
+
 // Chooses the finest scale with at most eight Y labels.
 static HistoryChartScale windHistoryScale(double minimumY, double maximumY)
 {
@@ -61,7 +63,7 @@ void drawWindHistoryScreen()
 {
     drawSnapshotHistoryPage(windHistoryPage(), "pages.wind-line", WIND_HISTORY_FIELDS);
     drawNav2("Dir");
-    drawNav3("Daily");
+    drawNav4("Daily");
 }
 
 void enterWindHistoryScreen()
@@ -76,7 +78,7 @@ void handleWindHistoryTouch(int x, int y)
         enterWindScreen();
     else if (navPressed2(x, y))
         enterWindDirectionScreen();
-    else if (navPressed3(x, y))
+    else if (navPressed4(x, y))
         enterWindDailyScreen();
 }
 
@@ -101,6 +103,7 @@ void drawWindDailyScreen()
 
 void enterWindDailyScreen()
 {
+    windDailyBackScreen = state.currentScreen;
     state.currentScreen = SCREEN_WIND_DAILY;
     drawCurrentScreen();
 }
@@ -108,5 +111,10 @@ void enterWindDailyScreen()
 void handleWindDailyTouch(int x, int y)
 {
     if (navPressed1(x, y))
-        enterWindHistoryScreen();
+    {
+        if (windDailyBackScreen == SCREEN_WIND)
+            enterWindScreen();
+        else
+            enterWindHistoryScreen();
+    }
 }

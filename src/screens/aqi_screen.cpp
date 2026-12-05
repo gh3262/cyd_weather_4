@@ -160,7 +160,7 @@ void drawAqiScreen()
     forceAqiRender = true;
     refreshAqiResults();
     drawNav1("Back");
-    drawNav4("Home");
+    drawNav5("Home");
 }
 
 void enterAqiScreen()

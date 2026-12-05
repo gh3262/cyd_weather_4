@@ -51,9 +51,10 @@ static const uint16_t CYD_LIGHT_GRAY = 0xc618;
 static const uint16_t CYD_MAGENTA = 0xf81f;
 static const uint16_t CYD_WHITE = 0xffff;
 static const int FONT_MONO_SMALL = 1;
-static const int SCREEN_WIDTH = 320;
-static const int HEADER_HEIGHT = 28;
-static const int NAV_Y = 210;
+static const int SCREEN_WIDTH = 480;
+static const int SCREEN_HEIGHT = 320;
+static const int HEADER_HEIGHT = 30;
+static const int NAV_Y = 286;
 
 struct TestGraphics
 {
@@ -112,9 +113,11 @@ void drawNav1(const char *);
 void drawNav2(const char *);
 void drawNav3(const char *);
 void drawNav4(const char *);
+void drawNav5(const char *);
 bool navPressed1(int, int);
 bool navPressed2(int, int);
 bool navPressed3(int, int);
+bool navPressed4(int, int);
 void enterDetailsScreen();
 void enterTemperatureDailyScreen();
 void drawTemperatureDailyScreen();

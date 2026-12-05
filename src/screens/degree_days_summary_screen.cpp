@@ -9,7 +9,9 @@ static const char *const SUMMARY_ROWS[] = {
     "Past 30 Days", "- Past 30 Days (hst)",
 };
 static const size_t SUMMARY_ROW_COUNT = sizeof(SUMMARY_ROWS) / sizeof(SUMMARY_ROWS[0]);
-static const int SUMMARY_VALUE_CENTERS[] = {207, 279};
+static const int SUMMARY_VALUE_CENTERS[] = {
+    SCREEN_WIDTH / 2, SCREEN_WIDTH * 3 / 4
+};
 static String renderedValues[SUMMARY_ROW_COUNT][2];
 static String lastPayload;
 static bool forceRender = true;
@@ -83,7 +85,8 @@ void drawDegreeDaysSummaryScreen()
     forceRender = true;
     refreshDegreeDaysSummaryResults();
     drawNav1("Back");
-    drawNav4("Home");
+    drawNav2("Chart");
+    drawNav5("Home");
 }
 
 void enterDegreeDaysSummaryScreen()
@@ -95,5 +98,7 @@ void enterDegreeDaysSummaryScreen()
 void handleDegreeDaysSummaryTouch(int x, int y)
 {
     if (navPressed1(x, y))
+        enterDetailsScreen();
+    else if (navPressed2(x, y))
         enterDegreeDaysScreen();
 }

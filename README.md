@@ -3,16 +3,31 @@
 The goal of this project is to collect various weather feeds from AdafruitIO and
 display different useful weather data such as current weather, forecasts, etc.
 
-A PlatformIO foundation for projects built on the ESP32 Cheap Yellow Display
-(CYD, ESP32-2432S028R). It provides the display, touch, navigation, sound,
-WiFi connection, and clock building blocks so a project can add
-its own screens and behavior without rebuilding the device layer.
+A PlatformIO weather display for the 4.0-inch AITRIP ESP32-32E CYD
+(320x480 ST7796S display, shown in 480x320 landscape, with XPT2046 resistive
+touch). It provides display, touch, navigation, sound, WiFi connection, and
+clock building blocks alongside weather screens.
 
 ## Included framework features
 
 - **Display and navigation:** shared CYD initialization, theme, title bar,
   navigation buttons, touch mapping, and button hit-testing.
-- **Backlight timeout:** GPIO 21 starts HIGH (backlight on). After five
+  The bottom row has five equal slots: existing actions occupy positions
+  1, 2, 4, and 5. Position 3 provides direct Forecast, Hourly, and Daily
+  links on the Barometer, Temperatures, and Wind detail pages respectively;
+  it remains empty on other pages.
+  Serial touch logs include the bottom slot number (1-5), or `none` for
+  touches outside the bar. Slot numbers indicate geometry,
+  not whether the current screen has an active button there.
+  With `CYD_TOUCH_DIAGNOSTICS=1` in `platformio.ini`, normal presses also log
+  their initial and held coordinates at approximately 100 and 250 ms.
+  Hold the same spot for one second, release, and repeat to check settling.
+  Normal actions wait 100 ms and use the current coordinates, once per
+  press. Presses released before then are ignored. `Touch accepted` logs
+  show the coordinates used for the action; `Touch` logs show the initial
+  reading. Set the flag to `0` to
+  disable these extra logs; calibration and wake presses are excluded.
+- **Backlight timeout:** GPIO 27 starts HIGH (backlight on). After five
   minutes without a touch, it goes LOW to turn only the backlight off.
   Touch anywhere to wake it and restart the timer; the wake press does not
   activate buttons or beep, and must be released before another action.
@@ -25,7 +40,9 @@ its own screens and behavior without rebuilding the device layer.
 - **Clock:** NTP synchronization at startup and on demand, local time zone
   configuration, title-bar clock, and time/date formatting helpers.
 - **Touch calibration:** a four-target calibration screen accessible from
-  Tools; successful raw touch limits are saved in ESP32 non-volatile storage.
+  Tools. Hold a stylus steadily on each target for about one second, then
+  release. Short, unstable, or inconsistent readings are rejected;
+  successful raw touch limits are saved in ESP32 non-volatile storage.
 - **Sound:** non-blocking built-in tones and tone sequences for the speaker
   amplifier. Every active button plays a short 30 ms, 2.5 kHz beep when a
   press is detected: hit-test buttons with `buttonPressed()` (the `navPressed*`
@@ -121,8 +138,9 @@ rows with `drawTextTablePage()` and route their button touches through
 uses the System screen's 9-point sans-serif font and chooses separate white,
 yellow, cyan, or pink label/value colors. The page supplies its background
 color, the value-column x position (the label column ends 20 pixels before
-it), Back callback, and optional second and third navigation buttons; Home is
-provided by the template. The title bar keeps the shared system header color.
+it), Back callback, and optional navigation buttons in positions 2 and 4; Home is
+provided in position 5 by the template. Position 3 is reserved and left empty.
+The title bar keeps the shared system header color.
 `drawTextTablePage()` resets the renderer's cache on entry.
 `refreshTextTablePageRows()` leaves unchanged rows alone and clears only a
 changed value's row area in the value column, preserving its label. Label or
@@ -226,6 +244,10 @@ as fixed-height markers in `zeroBarColor`, without changing their numeric values
    - `AIO_USERNAME` and `AIO_KEY` for Adafruit IO.
 3. Build and upload with `pio run -t upload`; open the serial monitor at
    115200 baud.
+
+Credential headers and their backups, `.env` files, private-key files, and
+local VS Code settings are ignored by Git. Keep secrets out of other files:
+ignore rules do not protect files that are already tracked.
 
 Library and platform versions are pinned in `platformio.ini`.
 
@@ -391,38 +413,45 @@ produces a logged error and an explanatory Details message, not a truncated list
 
 ## Example navigation
 
-| Screen | Button 1 | Button 2 | Button 3 | Button 4 |
-|---|---|---|---|---|
-| Home | Now | Forecast | Details | System |
-| Details | Back | Deg Days | 8 Hours | Home |
-| 8 Hour Outlook | Back | — | — | Home |
-| Degree Days | Back | Summary | — | Home |
-| Degree Days Summary | Back | — | — | Home |
-| Precipitation | Back | Daily | Hourly | Home |
-| Hourly Precipitation | Back | Daily | — | Home |
-| Daily Precipitation | Back | — | Hourly | Home |
-| Barometer | Back | — | History | Home |
-| Barometer History | Back | — | — | Home |
-| Wind | Back | Dir | Speed | Home |
-| Wind Direction | Back | — | Speed | Home |
-| Wind History | Back | Dir | — | Home |
-| Clouds | Back | — | — | Home |
-| Temperatures | Back | Daily | History | Home |
-| Temperature History (72 hours) | Back | Daily | Hourly | Home |
-| Daily Temperatures (28 days) | Back | Hourly | History | Home |
-| Hourly Temperatures (24 hours) | Back | Daily | History | Home |
-| Astronomical | Back | — | — | Home |
-| AQI | Back | — | — | Home |
-| Snapshot | Back | Summary | History | Home |
-| Historic Temps | Back | — | — | Home |
-| Summary | Back | More/Up* | Forecast | Home |
-| Forecast | Back | Next | Today | Home |
-| Alerts | Back | Details | Full Alert | Home |
-| Alert Details | Back | Next | Alerts | Home |
-| Full Alert | Back | Up | Down | Home |
-| WiFi Status | Back | Refresh | — | Home |
-| System | Back | Tools | Beeps/Silent | Home |
-| Tools | Back | NTP | Cali TS | Home |
+| Screen | Button 1 | Button 2 | Button 3 | Button 4 | Button 5 |
+|---|---|---|---|---|---|
+| Home | Now | Forecast | — | Details | System |
+| Details | Back | — | — | — | Home |
+| 8 Hour Outlook | Back | — | — | — | Home |
+| Degree Days | Back | — | — | — | Home |
+| Degree Days Summary | Back | Chart | — | — | Home |
+| Precipitation | Back | Daily | — | Hourly | Home |
+| Hourly Precipitation | Back | Daily | — | — | Home |
+| Daily Precipitation | Back | — | — | Hourly | Home |
+| Barometer | Back | Trend | Forecast | History | Home |
+| Barometer History | Back | Forecast | — | Trend | Home |
+| Barometer Trend | Back | Forecast | — | History | Home |
+| Barometer Forecast | Back | Trend | — | History | Home |
+| Wind | Back | Dir | Daily | Speed | Home |
+| Wind Direction | Back | — | — | Speed | Home |
+| Wind History | Back | Dir | — | Daily | Home |
+| Daily Wind | Back | — | — | — | Home |
+| Clouds | Back | — | — | — | Home |
+| Temperatures | Back | Daily | Hourly | History | Home |
+| Temperature History (72 hours) | Back | Daily | — | Hourly | Home |
+| Daily Temperatures (28 days) | Back | Hourly | — | History | Home |
+| Hourly Temperatures (24 hours) | Back | Daily | — | History | Home |
+| Astronomical | Back | — | — | — | Home |
+| AQI | Back | — | — | — | Home |
+| Snapshot | Back | Summary | — | History | Home |
+| Historic Temps | Back | — | — | — | Home |
+| Summary | Back | More/Up* | — | Forecast | Home |
+| Forecast | Back | Next | — | Today | Home |
+| Alerts | Back | Details | — | Full Alert | Home |
+| Alert Details | Back | Next | — | Alerts | Home |
+| Full Alert | Back | Up | — | Down | Home |
+| WiFi Status | Back | Refresh | — | — | Home |
+| System | Back | Tools | — | Beeps/Silent | Home |
+| Tools | Back | NTP | — | Cali TS | Home |
+
+The new middle-slot links open the same pages as the existing chart-page
+links. Back returns to the detail page when entered directly, preserving
+the existing Back routes when entered from a chart.
 
 Buttons keep a consistent position across screens. Summary shows the
 `om-current` feed; its More button (*) appears only when the text needs
@@ -434,7 +463,7 @@ to `nws.00`. Nighttime forecasts (first two words contain "night", any case,
 such as "Tonight" or "Tuesday Night") use a
 dark gray background; daytime forecasts use olive green. When a forecast is longer than eight lines, a small arrow appears
 at the bottom right; tap the text to page down (it wraps to the top). Forecast loads `nws.00`–`nws.04` when opened, then
-fetches the next two forecasts in the browsing direction. Button 4 returns Home on
+fetches the next two forecasts in the browsing direction. Button 5 returns Home on
 all screens except Home, where it opens System. The System screen also has
 WiFi shortcut button in its upper-right corner, with a Refresh button below it.
 System's **Beeps** button toggles button-press beeps; while muted it is gray
@@ -488,26 +517,30 @@ between passes. Repeat the same route and compare Home `draw-end` heap samples
 and the wind feed's stages. Include the existing failure messages in the capture
 to distinguish allocation/JSON failures, HTTP errors, and retry delays.
 
-Details provides a two-column, four-row button grid in the left two-thirds
+Details provides a two-column, five-row button grid in the left two-thirds
 of the content area. The left column contains **Temps**, **Baro**, **Precip**,
 and **Astro**, opening Temperatures, Barometer, Precipitation, and Astronomical,
 respectively. The top-right **Wind** button opens Wind; **Clouds** directly
-below it opens Clouds. The bottom-right **AQI** button opens Air Quality;
-the slot above it is **Humid**, opening the Humidity page. The right third shows the
+below it opens Clouds. The fourth-row **AQI** button opens Air Quality;
+the slot above it is **Humid**, opening the Humidity page.
+The fifth row contains **Deg Day** on the left and **Desc** on the right,
+opening Degree Days Summary and 8 Hour Outlook respectively. Only Back and Home
+remain in the bottom navigation bar. The right third shows the
 thermometer using `feed-avg` in red and `currenttemperatureapparent` in cyan,
 on a 10 to 100 F scale. The tube is centered in its panel, with Fahrenheit
 ticks on the left and Celsius ticks on the right (enabled by
 `ThermometerWidgetOptions::showCelsiusScale`). Until a temperature is available it shows `-- F`
 instead of a default reading.
 
-**Deg Days** opens Degree Days, a 28-day chart from `pages.om-hdd` (refreshed
+**Deg Day** opens Degree Days Summary. Its **Chart** button opens Degree Days,
+a 28-day chart from `pages.om-hdd` (refreshed
 hourly while open). Red bars show heating degree days (HDD), blue bars cooling
 degree days (CDD), and the white line shows the sum of `Historic_HDD` and
-`Historic_CDD`. The divider marks the current local date; Back returns to Details.
-**Summary** opens a table of heating and cooling degree days for today, month
+`Historic_CDD`. The divider marks the current local date; Back returns to Summary.
+**Summary** shows a table of heating and cooling degree days for today, month
 to date, and the past 30 days, each followed by its historic value. It reads
 `pages.p09-hdd` every minute while open, displays one decimal place, and Back
-returns to the chart. Current rows are yellow; historic rows are white.
+returns to Details. Current rows are yellow; historic rows are white.
 
 **Humidity** reads `pages.p07-humid`, a six-row array of three-value groups in
 Humidity, dewpoint, and temperature order, for Current and 1, 2, 6, 12, and
@@ -586,7 +619,7 @@ route have been removed. Chance retains its percent suffix, type its six-charact
 display limit, and amount its inches formatting. Malformed snapshots are logged
 and show `--` across the table.
 
-Precipitation has an **Hourly** button in navigation position 3. It opens
+Precipitation has an **Hourly** button in navigation position 4. It opens
 **Hourly Precip**, showing the latest `pages.om-hrlyprec` snapshot as three
 dated rows, each spanning midnight to midnight in 24 hourly slots. Type 0
 is a yellow baseline, rain is cyan, showers are magenta, and snow is white.
@@ -620,8 +653,9 @@ non-numeric fields, negative amounts, and hours outside 0-24 are rejected
 atomically; the last valid data stays visible as stale. Back returns to
 Precipitation, Hourly opens Hourly Precip, and Home returns Home.
 
-Temperatures has a **Daily** button in navigation position 2, alongside the
-existing **History** button in position 3. Daily opens **Daily Temps - 28 Days**,
+Temperatures has an **Hourly** button in position 3 and a **Daily** button in
+navigation position 2, alongside the
+existing **History** button in position 4. Daily opens **Daily Temps - 28 Days**,
 a floating bar chart using only the latest `pages.om-temp` snapshot.
 Past bars are cyan, today's bar is yellow, and future bars are green.
 Colors follow the local date at midnight along with the divider; if the clock
@@ -653,10 +687,10 @@ marks the start of today with **Past** on the left and **Forecast** on the right
 The divider moves at local midnight without requiring a feed change; it is
 omitted outside the supplied window or when the clock is unavailable.
 Labels sit above the data and are omitted on sides too narrow to fit.
-Back returns to Temperatures, Home returns Home, and **History** in position 3
+Back returns to Temperatures, Home returns Home, and **History** in position 4
 opens Temperature History. Temperature History has **Daily** in position 2
 to switch back. Daily has **Hourly** in position 2; History has **Hourly**
-in position 3. Sunshine and daylight feeds are not used by these pages.
+in position 4. Sunshine and daylight feeds are not used by these pages.
 
 **Hourly Temps** reads only the latest `pages.om-temp-avg` snapshot, fetched on
 entry and refreshed every 30 minutes while active. It shows a local calendar day from
@@ -688,7 +722,7 @@ A receipt older than one hour, WiFi loss, or a snapshot for a different local
 day also marks the chart stale. Back returns to Temperatures; Daily and History
 switch directly to those charts; Home returns Home.
 
-Barometer has a **History** button in navigation position 3. It opens
+Barometer has a **History** button in navigation position 4. It opens
 **Last 72 Hours**, a `pages.baro-line` chart that uses the same shared history
 page as Temperature History (`screens/history_chart_page`), with the same
 loading, empty, stale, and cancellation behavior. The snapshot contains
@@ -722,8 +756,8 @@ duplicate buckets reject the snapshot. An empty array shows no pressure buckets.
 The Y scale fits the supplied extrema with 1 hPa padding, and the footer counts
 bars. Loading, stale, offline, memory-failure, and recovery behavior use the
 shared snapshot-history page; no raw numeric-history subscription is made.
-**History** in position 3 opens the 72-hour graph, which now has **Trend** in
-position 3 to switch back. Back returns to Barometer; Home returns Home.
+**History** in position 4 opens the 72-hour graph, which now has **Trend** in
+position 4 to switch back. Back returns to Barometer; Home returns Home.
 
 Both Trend and History also have **Forecast** in position 2. It opens
 **Barometer Forecast**, which uses the latest `pages.baro-forecasttrend`
@@ -814,7 +848,7 @@ Every successful cycle publishes one snapshot. Retrieval or pagination failures
 are logged and do not overwrite the feed with partial or fabricated results.
 The producer retains full-precision statistical bearings; the CYD rounds labels.
 
-Wind's navigation position 3 is **Speed**. It opens
+Wind's navigation position 4 is **Speed**. It opens
 **Last 72 Hours**, a two-line chart using only `pages.wind-line`, for example
 `[{"ts":"2026110513","speed":4.0,"gust":7.0}, ...]`. Local calendar hours
 identify hourly average speed (cyan) and maximum gust (yellow), both in mph.
@@ -827,7 +861,8 @@ shows a colored legend with each series' min-max range. Both series are
 validated and published together from one latest-value request. Back returns to Wind,
 **Dir** opens Wind Direction, and Home returns Home.
 
-The Speed page's **Daily** button opens **Daily Wind - 28 Days**, using only
+Wind's **Daily** button in position 3 and the Speed page's **Daily** button
+open **Daily Wind - 28 Days**, using only
 the latest `pages.om-wind` snapshot. It plots the supplied daily
 `wind_speed_10m_mean` in cyan and `wind_gusts_10m_max` in yellow, in mph;
 `wind_direction_10m_dominant` is ignored. Local `YYYYMMDD` dates and values

@@ -2,6 +2,7 @@
 #include <ESP32Ping.h>
 
 static const char* timeSyncStatus = "--";
+static const int TOOLS_PING_BUTTON_X = SCREEN_WIDTH - 102;
 
 static void drawPingResult(int pingMs)
 {
@@ -175,7 +176,7 @@ void drawToolsScreen()
     clearScreen(COLOR_BACKGROUND);
 
     titleBar("TOOLS");
-    drawButton(220, 40, 92, 32, "Ping");
+    drawButton(TOOLS_PING_BUTTON_X, 40, 92, 32, "Ping");
 
     setBodyFont();
     gfx->setTextColor(COLOR_TEXT);
@@ -193,8 +194,8 @@ void drawToolsScreen()
 
     drawNav1("Back");
     drawNav2("NTP");
-    drawNav3("Cali TS");
-    drawNav4("Home");
+    drawNav4("Cali TS");
+    drawNav5("Home");
 }
 
 void enterToolsScreen()
@@ -205,7 +206,7 @@ void enterToolsScreen()
 
 void handleToolsTouch(int x, int y)
 {
-    if (buttonPressed(x, y, 220, 40, 92, 32))
+    if (buttonPressed(x, y, TOOLS_PING_BUTTON_X, 40, 92, 32))
     {
         startPings();
         refreshToolsResults();
@@ -224,7 +225,7 @@ void handleToolsTouch(int x, int y)
     }
 
     // Touchscreen calibration button
-    else if (navPressed3(x, y))
+    else if (navPressed4(x, y))
     {
         enterTouchCalibrationScreen();
     }

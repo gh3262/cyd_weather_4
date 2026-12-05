@@ -7,7 +7,9 @@
 
 static const int WIND_FIRST_BASELINE = 47;
 static const int WIND_ROW_SPACING = 19;
-static const int WIND_COLUMN_X[4] = {8, 110, 180, 257};
+static const int WIND_COLUMN_X[4] = {
+    8, SCREEN_WIDTH / 4, SCREEN_WIDTH / 2, SCREEN_WIDTH * 3 / 4
+};
 static const size_t WIND_VALUE_COUNT = 3;
 
 struct WindRow
@@ -93,8 +95,9 @@ void drawWindScreen()
     refreshWindResults();
     drawNav1("Back");
     drawNav2("Dir");
-    drawNav3("Speed");
-    drawNav4("Home");
+    drawNav3("Daily");
+    drawNav4("Speed");
+    drawNav5("Home");
 }
 
 void enterWindScreen()
@@ -110,5 +113,7 @@ void handleWindTouch(int x, int y)
     else if (navPressed2(x, y))
         enterWindDirectionScreen();
     else if (navPressed3(x, y))
+        enterWindDailyScreen();
+    else if (navPressed4(x, y))
         enterWindHistoryScreen();
 }

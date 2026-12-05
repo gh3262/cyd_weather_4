@@ -4,7 +4,7 @@
 
 static const char *const HOURLY_PRECIPITATION_FEED = "pages.om-hrlyprec";
 static const int CHART_X = 72;
-static const int HOUR_WIDTH = 10;
+static const int HOUR_WIDTH = (SCREEN_WIDTH - CHART_X - 8) / 24;
 static const int BAR_HEIGHT = 32;
 static const int FIRST_BASELINE = 91;
 static const int DAY_SPACING = 44;
@@ -38,7 +38,7 @@ static void drawHourlyPrecipitation(bool stale)
         gfx->setTextColor(CYD_CYAN);
         for (int i = 0; i < 9; ++i)
         {
-            gfx->setCursor(CHART_X + (i == 8 ? 228 : i * 30), 45);
+            gfx->setCursor(CHART_X + HOUR_WIDTH * (i == 8 ? 24 : i * 3), 45);
             gfx->print(labels[i]);
         }
         const uint16_t colors[] = {CYD_YELLOW, CYD_CYAN, CYD_MAGENTA, CYD_WHITE};
@@ -62,11 +62,10 @@ static void drawHourlyPrecipitation(bool stale)
                               1, BAR_HEIGHT, CYD_BLACK);
         }
         const char *const legend[] = {"None", "Rain", "Showers", "Snow"};
-        const int legendX[] = {4, 72, 140, 238};
         for (int i = 0; i < 4; ++i)
         {
             gfx->setTextColor(colors[i]);
-            gfx->setCursor(legendX[i], 188);
+            gfx->setCursor(4 + i * (SCREEN_WIDTH / 4), 188);
             gfx->print(legend[i]);
         }
     }
@@ -122,7 +121,7 @@ void drawPrecipitationHistoryScreen()
     titleBar("Hourly Precip");
     drawNav1("Back");
     drawNav2("Daily");
-    drawNav4("Home");
+    drawNav5("Home");
     refreshPrecipitationHistoryResults();
 }
 

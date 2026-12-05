@@ -47,7 +47,7 @@ void drawBarometerTrendScreen()
 {
     drawSnapshotHistoryPage(pressureTrendPage(), "pages.baro-trend", PRESSURE_TREND_FIELDS);
     drawNav2("Forecast");
-    drawNav3("History");
+    drawNav4("History");
 }
 
 void enterBarometerTrendScreen()
@@ -62,7 +62,7 @@ void handleBarometerTrendTouch(int x, int y)
         enterBarometerScreen();
     else if (navPressed2(x, y))
         enterBarometerForecastTrendScreen();
-    else if (navPressed3(x, y))
+    else if (navPressed4(x, y))
         enterBarometerHistoryScreen();
 }
 
@@ -75,7 +75,7 @@ void drawBarometerForecastTrendScreen()
 {
     drawSnapshotHistoryPage(pressureTrendPage(true), "pages.baro-forecasttrend", PRESSURE_TREND_FIELDS);
     drawNav2("Trend");
-    drawNav3("History");
+    drawNav4("History");
 }
 
 void enterBarometerForecastTrendScreen()
@@ -89,13 +89,15 @@ void handleBarometerForecastTrendTouch(int x, int y)
 {
     if (navPressed1(x, y))
     {
-        if (forecastBackScreen == SCREEN_BAROMETER_HISTORY)
+        if (forecastBackScreen == SCREEN_BAROMETER)
+            enterBarometerScreen();
+        else if (forecastBackScreen == SCREEN_BAROMETER_HISTORY)
             enterBarometerHistoryScreen();
         else
             enterBarometerTrendScreen();
     }
     else if (navPressed2(x, y))
         enterBarometerTrendScreen();
-    else if (navPressed3(x, y))
+    else if (navPressed4(x, y))
         enterBarometerHistoryScreen();
 }

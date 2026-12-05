@@ -9,7 +9,9 @@ static const size_t PRECIPITATION_ROW_COUNT = 7;
 static const size_t PRECIPITATION_VALUE_COUNT = 3;
 static const int PRECIPITATION_FIRST_BASELINE = 47;
 static const int PRECIPITATION_ROW_SPACING = 19;
-static const int PRECIPITATION_COLUMN_X[4] = {8, 96, 184, 266};
+static const int PRECIPITATION_COLUMN_X[4] = {
+    8, SCREEN_WIDTH / 4, SCREEN_WIDTH / 2, SCREEN_WIDTH * 3 / 4
+};
 
 struct PrecipitationRow
 {
@@ -129,8 +131,8 @@ static void updatePrecipitationTable(bool redrawPage)
         titleBar("Precipitation");
         drawNav1("Back");
         drawNav2("Daily");
-        drawNav3("Hourly");
-        drawNav4("Home");
+        drawNav4("Hourly");
+        drawNav5("Home");
     }
     drawPrecipitationTable();
 
@@ -167,7 +169,7 @@ void handlePrecipitationTouch(int x, int y)
         enterDetailsScreen();
     else if (navPressed2(x, y))
         enterPrecipitationDailyScreen();
-    else if (navPressed3(x, y))
+    else if (navPressed4(x, y))
         enterPrecipitationHistoryScreen();
 }
 

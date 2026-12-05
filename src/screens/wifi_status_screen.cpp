@@ -137,7 +137,7 @@ void drawWifiStatusScreen()
 
     drawNav1("Back");
     drawNav2("Refresh");
-    drawNav4("Home");
+    drawNav5("Home");
 }
 
 void enterWifiStatusScreen()

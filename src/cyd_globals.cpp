@@ -12,9 +12,10 @@ static Arduino_DataBus *displayBus =
         TFT_MISO);
 
 Arduino_GFX *gfx =
-    new Arduino_ILI9341(
+    new Arduino_ST7796(
         displayBus,
         TFT_RST,
-        1);
+        1,
+        false);
 
 XPT2046_Touchscreen touch(TOUCH_CS);

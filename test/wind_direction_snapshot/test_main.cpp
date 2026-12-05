@@ -25,10 +25,10 @@ void clearScreen(uint16_t) {}
 void titleBar(const char *) {}
 void setDefaultFont() {}
 void drawNav1(const char *) {}
-void drawNav3(const char *) {}
 void drawNav4(const char *) {}
+void drawNav5(const char *) {}
 bool navPressed1(int x, int) { return x == 1; }
-bool navPressed3(int x, int) { return x == 3; }
+bool navPressed4(int x, int) { return x == 4; }
 void enterWindScreen() { navigation = 1; }
 void enterWindHistoryScreen() { navigation = 3; }
 void drawCurrentScreen() { drawWindDirectionScreen(); }
@@ -204,7 +204,7 @@ int main(int argc, char **)
     check(printed("No data in 12h"), "successful empty window is not a fetch failure");
     handleWindDirectionTouch(1, 0);
     check(navigation == 1, "back navigation");
-    handleWindDirectionTouch(3, 0);
+    handleWindDirectionTouch(4, 0);
     check(navigation == 3, "speed navigation");
     leaveWindDirectionScreen();
     const size_t stoppedRedraws = graphics.redraws;

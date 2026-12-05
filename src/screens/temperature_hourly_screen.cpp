@@ -30,7 +30,7 @@ void drawTemperatureHourlyScreen()
 {
     drawSnapshotHistoryPage(hourlyTemperaturePage(), "pages.om-temp-avg", nullptr, 32.0);
     drawNav2("Daily");
-    drawNav3("History");
+    drawNav4("History");
 }
 
 void enterTemperatureHourlyScreen()
@@ -45,6 +45,6 @@ void handleTemperatureHourlyTouch(int x, int y)
         enterTemperaturesScreen();
     else if (navPressed2(x, y))
         enterTemperatureDailyScreen();
-    else if (navPressed3(x, y))
+    else if (navPressed4(x, y))
         enterTemperatureHistoryScreen();
 }

@@ -11,12 +11,12 @@ static const char *const SNAPSHOT_FEED = "pages.winddir-graphic";
 static const char *const WINDOW_LABEL = "12h";
 static const double CALM_MPH = 1.0;
 
-static const int DIAL_X = 86;
-static const int DIAL_Y = 116;
-static const int DIAL_R = 64;
+static const int DIAL_X = SCREEN_WIDTH * 3 / 10;
+static const int DIAL_Y = (HEADER_HEIGHT + NAV_Y) / 2;
+static const int DIAL_R = (NAV_Y - HEADER_HEIGHT - 20) / 2;
 static const int PETAL_R = DIAL_R - 6;
 static const int LABEL_R = DIAL_R + 12;
-static const int PANEL_X = 172;
+static const int PANEL_X = SCREEN_WIDTH * 3 / 5;
 
 static const uint16_t ROSE_COLOR = 0x2AD4;
 static const uint16_t CURRENT_COLOR = CYD_WHITE;
@@ -362,8 +362,8 @@ void drawWindDirectionScreen()
     clearScreen(COLOR_BACKGROUND);
     titleBar("Wind Direction");
     drawNav1("Back");
-    drawNav3("Speed");
-    drawNav4("Home");
+    drawNav4("Speed");
+    drawNav5("Home");
 
     directionActive = true;
     directionRendered = false;
@@ -388,6 +388,6 @@ void handleWindDirectionTouch(int x, int y)
 {
     if (navPressed1(x, y))
         enterWindScreen();
-    else if (navPressed3(x, y))
+    else if (navPressed4(x, y))
         enterWindHistoryScreen();
 }

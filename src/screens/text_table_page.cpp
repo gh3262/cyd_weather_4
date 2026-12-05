@@ -52,7 +52,7 @@ static bool isValidPage(const TextTablePage &page)
            page.valueColumnX < SCREEN_WIDTH &&
            (page.rowCount == 0 || page.rows) &&
            isValidButton(page.button2) &&
-           isValidButton(page.button3);
+           isValidButton(page.button4);
 }
 
 bool refreshTextTablePageRows(const TextTablePage &page)
@@ -153,16 +153,16 @@ bool drawTextTablePage(const TextTablePage &page)
     drawNav1("Back");
     if (page.button2.label)
         drawNav2(page.button2.label);
-    if (page.button3.label)
-        drawNav3(page.button3.label);
-    drawNav4("Home");
+    if (page.button4.label)
+        drawNav4(page.button4.label);
+    drawNav5("Home");
     return true;
 }
 
 bool handleTextTablePageTouch(const TextTablePage &page, int x, int y)
 {
     if (!page.backAction || !isValidButton(page.button2) ||
-        !isValidButton(page.button3))
+        !isValidButton(page.button4))
     {
         Serial.println("Text table: invalid page button definition.");
         return false;
@@ -172,9 +172,9 @@ bool handleTextTablePageTouch(const TextTablePage &page, int x, int y)
         page.backAction();
     else if (page.button2.action && navPressed2(x, y))
         page.button2.action();
-    else if (page.button3.action && navPressed3(x, y))
-        page.button3.action();
-    else if (navPressed4(x, y))
+    else if (page.button4.action && navPressed4(x, y))
+        page.button4.action();
+    else if (navPressed5(x, y))
         enterHomeScreen();
     else
         return false;

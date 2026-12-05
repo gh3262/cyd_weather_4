@@ -82,7 +82,7 @@ void titleBar(const char *) {}
 void setDefaultFont() {}
 void centerText(const char *text, int, uint16_t, int) { graphics.printed.emplace_back(text); }
 void drawNav1(const char *) {}
-void drawNav4(const char *) {}
+void drawNav5(const char *) {}
 
 bool drawPrecipitationChartWidget(const LineChartWidgetOptions &chart,
                                   const LineChartPoint *rain, const LineChartPoint *showers,

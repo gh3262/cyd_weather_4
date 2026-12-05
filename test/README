@@ -5,6 +5,8 @@ Degree Days summary native tests
 --------------------------------
 The summary tests cover the supplied JSON, field ordering, malformed updates,
 placeholders, one-decimal rendering, update caching, and chart navigation:
+Pass `--navigation-only` to the executable to run just the Summary/Chart/Back
+route and feed-selection checks.
 
 g++ -std=c++11 -Wall -Wextra -Werror -Itest\degree_days_summary\stubs -Itest\numeric_history\stubs -Isrc "-I.pio\libdeps\esp32dev\ArduinoJson\src" src\screens\degree_days_screen.cpp src\screens\degree_days_summary_screen.cpp test\degree_days_summary\test_main.cpp -o "$env:TEMP\cyd-degree-days-summary-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-degree-days-summary-tests.exe" }
@@ -17,6 +19,22 @@ in the development cycle.
 
 More information about PlatformIO Unit Testing:
 - https://docs.platformio.org/en/latest/advanced/unit-testing/index.html
+
+Touch calibration native tests
+------------------------------
+Checks stable calibration capture and normal press settling: the exact 100 ms
+boundary, one action per hold, short-press cancellation, and timer rollover.
+g++ -std=c++11 -Wall -Wextra -Werror -Iinclude test\touch_calibration\test_main.cpp -o "$env:TEMP\cyd-touch-calibration-tests.exe"
+if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-touch-calibration-tests.exe" }
+
+Details grid native tests
+-------------------------
+Compiles the production Details screen against recording hardware stubs.
+Checks all ten grid bounds and destinations, the unchanged thermometer panel,
+and removal of the old Deg Day/Desc navigation hit targets.
+
+g++ -std=c++11 -Wall -Wextra -Werror -Itest\details_grid\stubs -Itest\numeric_history\stubs -Iinclude -Isrc src\screens\details_screen.cpp test\details_grid\test_main.cpp -o "$env:TEMP\cyd-details-grid-tests.exe"
+if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-details-grid-tests.exe" }
 
 Line chart native tests
 -----------------------

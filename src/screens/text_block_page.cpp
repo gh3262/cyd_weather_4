@@ -31,7 +31,7 @@ static bool isValidPage(const TextBlockPage &page)
            page.backAction &&
            (page.cyanSourceLineCount == 0 || page.cyanSourceLines) &&
            isValidButton(page.button2) &&
-           isValidButton(page.button3);
+           isValidButton(page.button4);
 }
 
 // The GFX fonts only cover printable ASCII, so normalize feed text first.
@@ -256,9 +256,9 @@ bool drawTextBlockPage(const TextBlockPage &page, size_t *lineCount)
     drawNav1("Back");
     if (page.button2.label)
         drawNav2(page.button2.label);
-    if (page.button3.label)
-        drawNav3(page.button3.label);
-    drawNav4("Home");
+    if (page.button4.label)
+        drawNav4(page.button4.label);
+    drawNav5("Home");
     return true;
 }
 
@@ -274,9 +274,9 @@ bool handleTextBlockPageTouch(const TextBlockPage &page, int x, int y)
         page.backAction();
     else if (page.button2.action && navPressed2(x, y))
         page.button2.action();
-    else if (page.button3.action && navPressed3(x, y))
-        page.button3.action();
-    else if (navPressed4(x, y))
+    else if (page.button4.action && navPressed4(x, y))
+        page.button4.action();
+    else if (navPressed5(x, y))
         enterHomeScreen();
     else if (page.textTapAction &&
              buttonPressed(x, y, 0, HEADER_HEIGHT, SCREEN_WIDTH, NAV_Y - HEADER_HEIGHT - 1))

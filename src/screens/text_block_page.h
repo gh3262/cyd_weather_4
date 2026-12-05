@@ -17,7 +17,7 @@ struct TextBlockPage
     size_t firstLine;
     void (*backAction)();
     TextTableButton button2;
-    TextTableButton button3;
+    TextTableButton button4;
     // Optional action when the text area is tapped (e.g. page down).
     void (*textTapAction)();
     const size_t *cyanSourceLines;

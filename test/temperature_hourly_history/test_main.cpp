@@ -44,10 +44,10 @@ static void checkNear(double value, double expected, const char *message)
 
 void drawCurrentScreen() { drawTemperatureHistoryScreen(); }
 void drawNav2(const char *) {}
-void drawNav3(const char *) {}
+void drawNav4(const char *) {}
 bool navPressed1(int x, int) { return x == 1; }
 bool navPressed2(int x, int) { return x == 2; }
-bool navPressed3(int x, int) { return x == 3; }
+bool navPressed4(int x, int) { return x == 4; }
 void enterTemperaturesScreen() { state.currentScreen = SCREEN_TEMPERATURES; }
 void enterTemperatureDailyScreen() { state.currentScreen = SCREEN_TEMPERATURE_DAILY; }
 void enterTemperatureHourlyScreen() { state.currentScreen = SCREEN_TEMPERATURE_HOURLY; }

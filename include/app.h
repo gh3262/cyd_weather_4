@@ -286,6 +286,10 @@ void refreshToolsResults();
 void drawTouchCalibrationScreen();
 void enterTouchCalibrationScreen();
 void handleTouchCalibrationTouch(int x, int y);
+bool touchCalibrationAwaitingTarget();
+void beginTouchCalibrationCapture();
+void sampleTouchCalibrationCapture();
+void finishTouchCalibrationCapture(unsigned long lastTouchMs);
 
 // Background jobs: each start*() returns at once, and
 // updateBackgroundJobs() (called from loop) redraws when one finishes

@@ -15,10 +15,10 @@
 
 extern XPT2046_Touchscreen touch;
 
-const int TOUCH_CALIBRATION_X_LEFT = 24;
-const int TOUCH_CALIBRATION_X_RIGHT = 296;
-const int TOUCH_CALIBRATION_Y_TOP = 72;
-const int TOUCH_CALIBRATION_Y_BOTTOM = 174;
+const int TOUCH_CALIBRATION_X_LEFT = SCREEN_WIDTH / 20;
+const int TOUCH_CALIBRATION_X_RIGHT = SCREEN_WIDTH - SCREEN_WIDTH / 20;
+const int TOUCH_CALIBRATION_Y_TOP = HEADER_HEIGHT + 42;
+const int TOUCH_CALIBRATION_Y_BOTTOM = SCREEN_HEIGHT - 34;
 
 struct TouchCalibration
 {
@@ -31,10 +31,10 @@ struct TouchCalibration
 inline TouchCalibration& touchCalibration()
 {
     static TouchCalibration calibration = {
-        TOUCH_X_MIN,
         TOUCH_X_MAX,
-        TOUCH_Y_MIN,
-        TOUCH_Y_MAX
+        TOUCH_X_MIN,
+        TOUCH_Y_MAX,
+        TOUCH_Y_MIN
     };
     return calibration;
 }
@@ -283,6 +283,17 @@ inline bool navPressed4(int x, int y)
         x,
         y,
         NAV_X4,
+        NAV_Y,
+        NAV_WIDTH,
+        NAV_HEIGHT);
+}
+
+inline bool navPressed5(int x, int y)
+{
+    return buttonPressed(
+        x,
+        y,
+        NAV_X5,
         NAV_Y,
         NAV_WIDTH,
         NAV_HEIGHT);

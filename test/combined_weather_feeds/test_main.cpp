@@ -113,7 +113,7 @@ static uint32_t displayedBucket = 0;
 static HistoryChartStyle displayedStyle = HistoryChartStyle::Line;
 static double displayedReferenceLineY = NAN;
 static std::vector<std::string> tableValues;
-static std::string navLabels[4];
+static std::string navLabels[5];
 
 static void check(bool condition, const char *message)
 {
@@ -141,9 +141,11 @@ void drawNav1(const char *text) { navLabels[0] = text; }
 void drawNav2(const char *text) { navLabels[1] = text; }
 void drawNav3(const char *text) { navLabels[2] = text; }
 void drawNav4(const char *text) { navLabels[3] = text; }
+void drawNav5(const char *text) { navLabels[4] = text; }
 bool navPressed1(int x, int) { return x == 1; }
 bool navPressed2(int x, int) { return x == 2; }
 bool navPressed3(int x, int) { return x == 3; }
+bool navPressed4(int x, int) { return x == 4; }
 void enterDetailsScreen() { state.currentScreen = SCREEN_DETAILS; }
 void enterWindDirectionScreen() { state.currentScreen = SCREEN_WIND_DIRECTION; }
 
@@ -186,7 +188,7 @@ bool handleTextTablePageTouch(const TextTablePage &page, int x, int)
 {
     if (x == 1 && page.backAction) page.backAction();
     else if (x == 2 && page.button2.action) page.button2.action();
-    else if (x == 3 && page.button3.action) page.button3.action();
+    else if (x == 4 && page.button4.action) page.button4.action();
     return true;
 }
 void drawHistoryChartPage(const HistoryChartPage &) { check(false, "no raw history charts"); }
@@ -405,13 +407,11 @@ static void testAqiScreen()
           graphics.roundedRects[1].color == 0xffe0 &&
           graphics.roundedRects[2].color == 0x8010,
           "each period independently uses its own case-insensitive feed color");
-    check(graphics.textRecords[2].text == "Unhealthy" &&
-          graphics.textRecords[3].text == "for" &&
-          graphics.textRecords[4].text == "Sensitive" &&
-          graphics.textRecords[5].text == "Groups" &&
-          graphics.textRecords[12].text == "Only supplied pollutant" &&
-          graphics.textRecords[12].y >= graphics.textRecords[5].y + 4 &&
-          graphics.textRecords.size() == 14,
+    check(graphics.textRecords[2].text == "Unhealthy for" &&
+          graphics.textRecords[3].text == "Sensitive Groups" &&
+          graphics.textRecords[10].text == "Only supplied pollutant" &&
+          graphics.textRecords[10].y >= graphics.textRecords[3].y + 4 &&
+          graphics.textRecords.size() == 12,
           "long categories wrap without overlapping variable pollutant lines");
     for (size_t i = 0; i < 12; ++i)
         document.as<JsonArray>().add("Additional pollutant");
@@ -420,11 +420,11 @@ static void testAqiScreen()
     cache("pages.p06-aqi", payload.c_str());
     graphics.textRecords.clear();
     refreshAqiResults();
-    check(graphics.textRecords.size() < 24 &&
+    check(graphics.textRecords.size() == 24 &&
           graphics.textRecords[graphics.textRecords.size() - 2].y + 8 <=
               graphics.textRecords.back().y &&
           graphics.textRecords.back().text == "21:00 11/16/2026",
-          "excess pollutant lines stop before the timestamp footer");
+          "all pollutant lines fit above the timestamp footer");
     for (const char *invalid : {"[]", "{}", "[1,2,3,4,5,6,7,8,9,10]",
         "[\"1\",\"Good\",\"#00gg00\",\"ts\",\"2\",\"Good\",\"#00ff00\",\"3\",\"Good\",\"#00ff00\"]"})
         check(parsePayload("pages.p06-aqi", invalid),
@@ -826,13 +826,13 @@ int main(int argc, char **argv)
     {
         const auto &record = graphics.textRecords[i];
         if (record.text == "Humid")
-            headersMatchWindFont = record.x == 105 && record.y == 47 &&
+            headersMatchWindFont = record.x == SCREEN_WIDTH / 4 && record.y == 47 &&
                 record.font == FONT_MONO_SMALL && record.size == 1;
         if (record.text == "Dew Pt")
-            headersMatchWindFont = headersMatchWindFont && record.x == 175 &&
+            headersMatchWindFont = headersMatchWindFont && record.x == SCREEN_WIDTH / 2 &&
                 record.y == 47 && record.font == FONT_MONO_SMALL && record.size == 1;
         if (record.text == "Temp")
-            headersMatchWindFont = headersMatchWindFont && record.x == 252 &&
+            headersMatchWindFont = headersMatchWindFont && record.x == SCREEN_WIDTH * 3 / 4 &&
                 record.y == 47 && record.font == FONT_MONO_SMALL && record.size == 1;
         if (record.text == "74%")
             firstRowMovedDown = record.x == 120 && record.y == 76 &&
@@ -848,7 +848,13 @@ int main(int argc, char **argv)
     assertOnlyFeed("pages.p01-temp");
     check(tableValues.size() == 6 && tableValues[0] == "71.4 F (21.9 C)",
           "promoted temperature page retains six rows and F/C formatting");
+    check(navLabels[2] == "Hourly", "Temperatures exposes Hourly in slot three");
     handleTemperaturesTouch(3, 0);
+    check(state.currentScreen == SCREEN_TEMPERATURE_HOURLY, "Temps direct Hourly route");
+    assertOnlyFeed("pages.om-temp-avg", 30);
+    handleTemperatureHourlyTouch(1, 0);
+    check(state.currentScreen == SCREEN_TEMPERATURES, "direct Hourly Back returns to Temps");
+    handleTemperaturesTouch(4, 0);
     check(state.currentScreen == SCREEN_TEMPERATURE_HISTORY, "Temps History route");
     assertOnlyFeed("pages.temp-line");
     check(displayedReferenceLineY == 32, "hourly temperature enables the freezing line");
@@ -982,7 +988,7 @@ int main(int argc, char **argv)
     check(displayedStatus.state == NumericHistoryState::Ready &&
           displayedStatus.hasData && displayed[0].buckets.empty() && displayed[1].buckets.empty(),
           "empty daily snapshot clears both series without fabricated readings");
-    handleTemperatureDailyTouch(3, 0);
+    handleTemperatureDailyTouch(4, 0);
     check(state.currentScreen == SCREEN_TEMPERATURE_HISTORY, "daily History route");
     assertOnlyFeed("pages.temp-line");
     handleTemperatureHistoryTouch(2, 0);
@@ -994,7 +1000,7 @@ int main(int argc, char **argv)
     check(navLabels[1] == "Hourly", "Daily Temps shows Hourly in its open second slot");
     handleTemperatureDailyTouch(2, 0);
     check(state.currentScreen == SCREEN_TEMPERATURE_HOURLY &&
-          navLabels[1] == "Daily" && navLabels[2] == "History",
+          navLabels[1] == "Daily" && navLabels[3] == "History",
           "Daily Hourly opens hourly chart with reciprocal Daily and History buttons");
     assertOnlyFeed("pages.om-temp-avg", 30);
     check(displayedWindow == 86400 && displayedBucket == 3600 && displayedReferenceLineY == 32 &&
@@ -1055,11 +1061,11 @@ int main(int argc, char **argv)
     refreshTemperatureHourlyResults();
     check(displayedStatus.state == NumericHistoryState::Ready && displayed[2].buckets.empty(),
           "empty hourly update clears prior readings successfully");
-    handleTemperatureHourlyTouch(3, 0);
-    check(state.currentScreen == SCREEN_TEMPERATURE_HISTORY && navLabels[2] == "Hourly",
+    handleTemperatureHourlyTouch(4, 0);
+    check(state.currentScreen == SCREEN_TEMPERATURE_HISTORY && navLabels[3] == "Hourly",
           "hourly History opens History with Hourly in its open third slot");
     assertOnlyFeed("pages.temp-line");
-    handleTemperatureHistoryTouch(3, 0);
+    handleTemperatureHistoryTouch(4, 0);
     check(state.currentScreen == SCREEN_TEMPERATURE_HOURLY, "History Hourly opens hourly forecast");
     assertOnlyFeed("pages.om-temp-avg", 30);
     handleTemperatureHourlyTouch(2, 0);
@@ -1076,12 +1082,12 @@ int main(int argc, char **argv)
     assertOnlyFeed("pages.p02-precipitation");
     check(std::find(graphics.printed.begin(), graphics.printed.end(), "15%") !=
           graphics.printed.end(), "promoted precipitation page preserves percent formatting");
-    check(navLabels[1] == "Daily" && navLabels[2] == "Hourly",
+    check(navLabels[1] == "Daily" && navLabels[3] == "Hourly",
           "precipitation shows Daily and Hourly");
-    navLabels[2].clear();
+    navLabels[3].clear();
     handlePrecipitationTouch(2, 0);
     check(state.currentScreen == SCREEN_PRECIPITATION_DAILY, "precipitation Daily route");
-    check(navLabels[2] == "Hourly", "daily precipitation shows Hourly in position three");
+    check(navLabels[3] == "Hourly", "daily precipitation shows Hourly in position four");
     assertOnlyFeed("pages.om-precip", 60);
     check(std::isnan(displayedReferenceLineY), "other pages do not retain the freezing line");
     {
@@ -1168,18 +1174,18 @@ int main(int argc, char **argv)
           !displayed[2].buckets[2].count,
           "supplied rounded amounts and null hours preserve the intended durations");
     navLabels[1].clear();
-    handlePrecipitationDailyTouch(3, 0);
+    handlePrecipitationDailyTouch(4, 0);
     check(state.currentScreen == SCREEN_PRECIPITATION_HISTORY &&
           navLabels[1] == "Daily", "daily Hourly opens hourly with Daily in position two");
     assertOnlyFeed("pages.om-hrlyprec", 60);
-    navLabels[2].clear();
+    navLabels[3].clear();
     handlePrecipitationHistoryTouch(2, 0);
     check(state.currentScreen == SCREEN_PRECIPITATION_DAILY &&
-          navLabels[2] == "Hourly", "hourly Daily returns to daily with Hourly in position three");
+          navLabels[3] == "Hourly", "hourly Daily returns to daily with Hourly in position four");
     assertOnlyFeed("pages.om-precip", 60);
     handlePrecipitationDailyTouch(1, 0);
     check(state.currentScreen == SCREEN_PRECIPITATION, "daily precipitation Back route");
-    handlePrecipitationTouch(3, 0);
+    handlePrecipitationTouch(4, 0);
     assertOnlyFeed("pages.om-hrlyprec", 60);
     check(adafruitIOManager._numericSeriesCount == 0,
           "hourly precipitation cancels raw history");
@@ -1261,10 +1267,12 @@ int main(int argc, char **argv)
     const auto &rain = graphics.rects[2];
     const auto &showers = graphics.rects[3];
     const auto &snow = graphics.rects[4];
+    const int hourWidth = (SCREEN_WIDTH - 72 - 8) / 24;
     check(none.x == 72 && none.y == 90 && none.height == 1 && none.color == CYD_YELLOW &&
-          rain.x == 82 && rain.height == 16 && rain.color == CYD_CYAN &&
-          showers.x == 92 && showers.height == 23 && showers.color == CYD_MAGENTA &&
-          snow.x == 102 && snow.height == 32 && snow.color == CYD_WHITE,
+          rain.x == 72 + hourWidth && rain.height == 16 && rain.color == CYD_CYAN &&
+          showers.x == 72 + 2 * hourWidth && showers.height == 23 &&
+          showers.color == CYD_MAGENTA &&
+          snow.x == 72 + 3 * hourWidth && snow.height == 32 && snow.color == CYD_WHITE,
           "none, rain, showers and snow use correct colors and probability heights");
     check(graphics.rects[50].y == 134 && graphics.rects[99].y == 178,
           "each day has its own horizontal baseline");
@@ -1272,7 +1280,7 @@ int main(int argc, char **argv)
         for (int hour = 0; hour <= 24; ++hour)
         {
             const auto &divider = graphics.rects[25 + day * 49 + hour];
-            check(divider.x == 72 + hour * 10 &&
+            check(divider.x == 72 + hour * hourWidth &&
                   divider.y == 91 + day * 44 - 32 &&
                   divider.width == 1 && divider.height == 32 &&
                   divider.color == CYD_BLACK,
@@ -1284,7 +1292,7 @@ int main(int argc, char **argv)
         check(std::find_if(graphics.textRecords.begin(), graphics.textRecords.end(),
               [i, &hourLabels](const TestGraphics::Text &text) {
                   return text.text == hourLabels[i] && text.y == 45 &&
-                      text.x == 72 + (i == 8 ? 228 : i * 30);
+                      text.x == 72 + hourWidth * (i == 8 ? 24 : i * 3);
               }) != graphics.textRecords.end(),
               "time axis labels every three hours");
     const size_t priorRects = graphics.rects.size();
@@ -1316,7 +1324,7 @@ int main(int argc, char **argv)
     enterWindScreen();
     assertOnlyFeed("pages.p03-wind");
     check(graphics.printed.back() == "17", "wind displays last row from combined snapshot");
-    handleWindTouch(3, 0);
+    handleWindTouch(4, 0);
     assertOnlyFeed("pages.wind-line");
     check(displayedWindow == 72 * 3600 && displayedBucket == 3600, "wind 72-hour hourly frame");
     cache("pages.wind-line", "[{\"ts\":\"2026110500\",\"speed\":4,\"gust\":null}]");
@@ -1337,8 +1345,8 @@ int main(int argc, char **argv)
     refreshWindHistoryResults();
     check(displayedStatus.state == NumericHistoryState::Failed && displayedStale &&
           displayed[0].sampleCount == 1, "invalid wind update retains stale valid series");
-    check(navLabels[2] == "Daily", "wind speed offers Daily in position three");
-    handleWindHistoryTouch(3, 0);
+    check(navLabels[3] == "Daily", "wind speed offers Daily in position four");
+    handleWindHistoryTouch(4, 0);
     check(state.currentScreen == SCREEN_WIND_DAILY, "wind Daily route");
     assertOnlyFeed("pages.om-wind", 60);
     check(displayedWindow == 28U * 86400U && displayedBucket == 86400,
@@ -1394,6 +1402,15 @@ int main(int argc, char **argv)
     handleWindDailyTouch(1, 0);
     check(state.currentScreen == SCREEN_WIND_HISTORY, "daily Back returns to speed history");
     assertOnlyFeed("pages.wind-line");
+    enterWindScreen();
+    check(navLabels[2] == "Daily", "Wind exposes Daily in slot three");
+    handleWindTouch(3, 0);
+    check(state.currentScreen == SCREEN_WIND_DAILY, "Wind direct Daily route");
+    assertOnlyFeed("pages.om-wind", 60);
+    handleWindDailyTouch(1, 0);
+    check(state.currentScreen == SCREEN_WIND, "direct Daily Back returns to Wind");
+    assertOnlyFeed("pages.p03-wind");
+    enterWindHistoryScreen();
     handleWindHistoryTouch(2, 0);
     check(state.currentScreen == SCREEN_WIND_DIRECTION, "wind Dir route preserved");
 
@@ -1401,7 +1418,16 @@ int main(int argc, char **argv)
     enterBarometerScreen();
     assertOnlyFeed("pages.p04-baro");
     check(graphics.printed.back() == "steady", "barometer displays combined trend");
+    check(navLabels[2] == "Forecast", "Barometer exposes Forecast in slot three");
     handleBarometerTouch(3, 0);
+    check(state.currentScreen == SCREEN_BAROMETER_FORECAST_TREND,
+          "Barometer direct Forecast route");
+    assertOnlyFeed("pages.baro-forecasttrend");
+    handleBarometerForecastTrendTouch(1, 0);
+    check(state.currentScreen == SCREEN_BAROMETER,
+          "direct Forecast Back returns to Barometer");
+    assertOnlyFeed("pages.p04-baro");
+    handleBarometerTouch(4, 0);
     assertOnlyFeed("pages.baro-line");
     check(displayedWindow == 72 * 3600 && displayedBucket == 3600, "barometer 72-hour hourly frame");
     cache("pages.baro-line", "[{\"ts\":\"2026110513\",\"baro\":1013.09}]");
@@ -1415,7 +1441,7 @@ int main(int argc, char **argv)
     check(navLabels[1] == "Trend", "barometer position 2 is labelled Trend");
     handleBarometerTouch(2, 0);
     check(state.currentScreen == SCREEN_BAROMETER_TREND &&
-          navLabels[2] == "History", "barometer Trend button and History link");
+          navLabels[3] == "History", "barometer Trend button and History link");
     assertOnlyFeed("pages.baro-trend");
     check(displayedWindow == 72 * 3600 && displayedBucket == 3 * 3600,
           "trend requests three-hour bucket chart without raw history");
@@ -1542,17 +1568,17 @@ int main(int argc, char **argv)
     refreshBarometerTrendResults();
     check(displayedStatus.state == NumericHistoryState::Ready &&
           displayed[0].buckets.empty(), "empty trend is successful with no invented bars");
-    handleBarometerTrendTouch(3, 0);
+    handleBarometerTrendTouch(4, 0);
     assertOnlyFeed("pages.baro-line");
-    check(state.currentScreen == SCREEN_BAROMETER_HISTORY && navLabels[2] == "Trend",
+    check(state.currentScreen == SCREEN_BAROMETER_HISTORY && navLabels[3] == "Trend",
           "Trend History link and reciprocal Trend label");
-    handleBarometerHistoryTouch(3, 0);
+    handleBarometerHistoryTouch(4, 0);
     assertOnlyFeed("pages.baro-trend");
     check(state.currentScreen == SCREEN_BAROMETER_TREND, "History Trend link");
     check(navLabels[1] == "Forecast", "Trend offers Forecast in position 2");
     handleBarometerTrendTouch(2, 0);
     check(state.currentScreen == SCREEN_BAROMETER_FORECAST_TREND &&
-          navLabels[1] == "Trend" && navLabels[2] == "History",
+          navLabels[1] == "Trend" && navLabels[3] == "History",
           "Trend opens forecast with reciprocal chart links");
     assertOnlyFeed("pages.baro-forecasttrend");
     check(displayedWindow == 144 * 3600 && displayedBucket == 3 * 3600,
@@ -1593,7 +1619,7 @@ int main(int argc, char **argv)
           "empty forecast clears the chart");
     handleBarometerForecastTrendTouch(1, 0);
     check(state.currentScreen == SCREEN_BAROMETER_TREND, "forecast Back returns to Trend");
-    handleBarometerTrendTouch(3, 0);
+    handleBarometerTrendTouch(4, 0);
     check(navLabels[1] == "Forecast", "History offers Forecast in position 2");
     handleBarometerHistoryTouch(2, 0);
     assertOnlyFeed("pages.baro-forecasttrend");
@@ -1604,9 +1630,9 @@ int main(int argc, char **argv)
     handleBarometerForecastTrendTouch(2, 0);
     check(state.currentScreen == SCREEN_BAROMETER_TREND, "forecast Trend link");
     handleBarometerTrendTouch(2, 0);
-    handleBarometerForecastTrendTouch(3, 0);
+    handleBarometerForecastTrendTouch(4, 0);
     check(state.currentScreen == SCREEN_BAROMETER_HISTORY, "forecast History link");
-    handleBarometerHistoryTouch(3, 0);
+    handleBarometerHistoryTouch(4, 0);
     handleBarometerTrendTouch(1, 0);
     assertOnlyFeed("pages.p04-baro");
     check(state.currentScreen == SCREEN_BAROMETER, "Trend Back returns to Barometer");

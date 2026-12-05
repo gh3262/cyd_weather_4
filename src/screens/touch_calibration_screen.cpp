@@ -1,4 +1,5 @@
 #include "app.h"
+#include "touch_calibration_capture.h"
 
 static const int CALIBRATION_TARGET_X[] = {
     TOUCH_CALIBRATION_X_LEFT,
@@ -14,16 +15,19 @@ static const int CALIBRATION_TARGET_Y[] = {
 };
 static const uint8_t CALIBRATION_TARGET_COUNT = 4;
 
-static TS_Point calibrationPoints[CALIBRATION_TARGET_COUNT];
+static CalibrationPoint calibrationPoints[CALIBRATION_TARGET_COUNT];
+static TouchCalibrationCapture calibrationCapture;
 static uint8_t calibrationStep = 0;
 static bool calibrationFinished = false;
 static bool calibrationSaved = false;
+static bool calibrationRetry = false;
 
 static void resetCalibration()
 {
     calibrationStep = 0;
     calibrationFinished = false;
     calibrationSaved = false;
+    calibrationRetry = false;
 }
 
 static void drawCalibrationTarget(int x, int y)
@@ -57,7 +61,7 @@ void drawTouchCalibrationScreen()
             1);
         drawNav1("Again");
         if (calibrationSaved)
-            drawNav4("Home");
+            drawNav5("Home");
         return;
     }
 
@@ -65,10 +69,13 @@ void drawTouchCalibrationScreen()
     snprintf(
         instruction,
         sizeof(instruction),
-        "Tap target %u of %u",
+        "Hold target %u of %u",
         static_cast<unsigned>(calibrationStep + 1),
         static_cast<unsigned>(CALIBRATION_TARGET_COUNT));
     centerText(instruction, 47, COLOR_TEXT, 1);
+
+    centerText(calibrationRetry ? "Hold steady and retry" : "Hold, then release",
+               120, calibrationRetry ? COLOR_ERROR : COLOR_TEXT, 1);
 
     drawCalibrationTarget(
         CALIBRATION_TARGET_X[calibrationStep],
@@ -106,17 +113,48 @@ void handleTouchCalibrationTouch(int x, int y)
             resetCalibration();
             drawCurrentScreen();
         }
-        else if (navPressed4(x, y))
+        else if (navPressed5(x, y))
         {
             enterHomeScreen();
         }
         return;
     }
 
-    const TS_Point point = getRawTouch();
-    if (point.z < TOUCH_MIN_PRESSURE)
-        return;
+}
 
+bool touchCalibrationAwaitingTarget()
+{
+    return !calibrationFinished;
+}
+
+void beginTouchCalibrationCapture()
+{
+    calibrationCapture.begin(millis());
+}
+
+void sampleTouchCalibrationCapture()
+{
+    const TS_Point point = getRawTouch();
+    if (point.z >= TOUCH_MIN_PRESSURE)
+        calibrationCapture.sample(millis(), point.x, point.y);
+}
+
+void finishTouchCalibrationCapture(unsigned long lastTouchMs)
+{
+    CalibrationPoint point;
+    if (!calibrationCapture.finish(lastTouchMs, point))
+    {
+        Serial.println("Touch calibration: touch too short or unstable; retry target.");
+        calibrationRetry = true;
+        drawCurrentScreen();
+        return;
+    }
+
+    calibrationRetry = false;
+    Serial.printf("Touch calibration target %u (%d,%d): raw %d,%d\n",
+                  static_cast<unsigned>(calibrationStep + 1),
+                  CALIBRATION_TARGET_X[calibrationStep],
+                  CALIBRATION_TARGET_Y[calibrationStep], point.x, point.y);
     calibrationPoints[calibrationStep] = point;
     if (++calibrationStep < CALIBRATION_TARGET_COUNT)
     {
@@ -125,6 +163,12 @@ void handleTouchCalibrationTouch(int x, int y)
     }
 
     calibrationFinished = true;
-    calibrationSaved = saveTouchCalibration(makeCalibration());
+    if (!calibrationCornersConsistent(calibrationPoints))
+    {
+        Serial.println("Touch calibration: inconsistent target readings; calibration not saved.");
+        calibrationSaved = false;
+    }
+    else
+        calibrationSaved = saveTouchCalibration(makeCalibration());
     drawCurrentScreen();
 }

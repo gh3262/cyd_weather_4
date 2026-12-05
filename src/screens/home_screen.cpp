@@ -8,9 +8,9 @@
 #include <stdlib.h>
 
 static const int HOME_TIME_TOP = HEADER_HEIGHT;
-static const int HOME_TIME_BOTTOM = 108;
-static const int HOME_TEMPERATURE_TOP = 108;
-static const int HOME_TEMPERATURE_BOTTOM = 150;
+static const int HOME_TIME_BOTTOM = SCREEN_HEIGHT * 47 / 100;
+static const int HOME_TEMPERATURE_TOP = HOME_TIME_BOTTOM;
+static const int HOME_TEMPERATURE_BOTTOM = SCREEN_HEIGHT * 70 / 100;
 
 // Alerts take precedence over the weather word in this shared area.
 static const int HOME_ALERT_AREA_TOP = HOME_TEMPERATURE_BOTTOM;
@@ -213,8 +213,8 @@ void drawHomeScreen()
 
     drawNav1("Now");
     drawNav2("Forecast");
-    drawNav3("Details");
-    drawNav4("System");
+    drawNav4("Details");
+    drawNav5("System");
 }
 
 void enterHomeScreen()
@@ -245,14 +245,14 @@ void handleHomeTouch(int x, int y)
         return;
     }
 
-    if (navPressed3(x, y))
+    if (navPressed4(x, y))
     {
         enterDetailsScreen();
         return;
     }
 
     // System button
-    if (navPressed4(x, y))
+    if (navPressed5(x, y))
     {
         adafruitIOManager.setActiveFeeds(nullptr, 0);
         enterSystemScreen();

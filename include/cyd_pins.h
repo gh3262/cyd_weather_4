@@ -1,14 +1,14 @@
 #ifndef CYD_PINS_H
 #define CYD_PINS_H
 //
-// ESP32-2432S028R CYD Pin Definitions
+// AITRIP 4.0-inch ESP32-32E CYD Pin Definitions
 //
-// Verified against hardware testing and schematic
+// ESP32-32E 320x480 board with ST7796S display and XPT2046 touch.
 //
 // ====================================================
-// TFT Display (ILI9341)
+// TFT Display (ST7796S)
 // ====================================================
-#define TFT_BL      21
+#define TFT_BL      27
 #define TFT_DC      2
 #define TFT_CS      15
 #define TFT_SCK     14
@@ -21,9 +21,9 @@
 // ====================================================
 #define TOUCH_CS    33
 #define TOUCH_IRQ   36
-#define TOUCH_SCK   25
-#define TOUCH_MOSI  32
-#define TOUCH_MISO  39
+#define TOUCH_SCK   TFT_SCK
+#define TOUCH_MOSI  TFT_MOSI
+#define TOUCH_MISO  TFT_MISO
 // Raw calibration values
 #define TOUCH_X_MIN 250
 #define TOUCH_X_MAX 3760
@@ -39,30 +39,21 @@
 // ====================================================
 // Audio
 // ====================================================
-#define SPEAKER_PIN 26
+#define SPEAKER_PIN      26
+#define AUDIO_ENABLE_PIN 4
 // ====================================================
-// Ambient Light Sensor
+// Battery Voltage ADC
 // ====================================================
-// Ambient light sensor
-//
-// Schematic indicates GPIO34.
-// Board testing has not confirmed a working ADC signal.
-// Currently unused.
-//
-#define LIGHT_ADC 34
+#define BATTERY_ADC 34
 // ====================================================
 // RGB Status LED
 // Common-Anode
 // LOW  = ON
 // HIGH = OFF
 // ====================================================
-#define LED_RED      4
+#define LED_RED     22
 #define LED_GREEN   16
 #define LED_BLUE    17
-// ====================================================
-// Expansion Connector
-// ====================================================
-#define CN1_PIN     27
 // ====================================================
 // Common Colors (RGB565)
 // ====================================================

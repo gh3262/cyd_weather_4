@@ -29,7 +29,7 @@ void refreshPrecipitationDailyResults()
 void drawPrecipitationDailyScreen()
 {
     drawSnapshotHistoryPage(precipitationDailyPage(), "pages.om-precip", nullptr);
-    drawNav3("Hourly");
+    drawNav4("Hourly");
 }
 
 void enterPrecipitationDailyScreen()
@@ -42,6 +42,6 @@ void handlePrecipitationDailyTouch(int x, int y)
 {
     if (navPressed1(x, y))
         enterPrecipitationScreen();
-    else if (navPressed3(x, y))
+    else if (navPressed4(x, y))
         enterPrecipitationHistoryScreen();
 }

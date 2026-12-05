@@ -24,7 +24,7 @@ static const char *const SNAPSHOT_FEED_KEYS[] = {
     "hours12precipitationchance",
 };
 
-static const int SNAPSHOT_VALUE_COLUMN_X = 140;
+static const int SNAPSHOT_VALUE_COLUMN_X = SCREEN_WIDTH / 2;
 static const size_t SNAPSHOT_ROW_COUNT = 8;
 
 static const char *const SNAPSHOT_LABELS[SNAPSHOT_ROW_COUNT] = {

@@ -511,7 +511,7 @@ void drawHistoryChartFrame(const HistoryChartPage &page)
     clearScreen(COLOR_BACKGROUND);
     titleBar(page.title);
     drawNav1("Back");
-    drawNav4("Home");
+    drawNav5("Home");
     drawHistoryMessage("Loading history...");
 }
 

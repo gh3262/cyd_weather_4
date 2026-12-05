@@ -21,7 +21,7 @@ inline bool initDisplay()
     if (!gfx->begin())
         return false;
 
-    gfx->invertDisplay(true);
+    gfx->invertDisplay(false);
 
     return true;
 }
@@ -56,21 +56,21 @@ inline void drawClock()
 
     // Clear only the clock area
     gfx->fillRect(
-        245,
+        SCREEN_WIDTH - 75,
         5,
-        70,
+        75,
         25,
         COLOR_HEADER_BG);
 
-    gfx->setCursor(248, 5);
+    gfx->setCursor(SCREEN_WIDTH - 72, 5);
     gfx->print(currentDateString());
-    gfx->setCursor(248, 15);
+    gfx->setCursor(SCREEN_WIDTH - 72, 15);
     gfx->print(currentTimeString());
 }
 // Set from the Adafruit IO 'nbr-alerts' feed; shown on every title bar.
 extern bool headerAlertActive;
 
-static const int ALERT_INDICATOR_X = 234;
+static const int ALERT_INDICATOR_X = SCREEN_WIDTH - 91;
 static const int ALERT_INDICATOR_Y = 14;
 static const int ALERT_INDICATOR_RADIUS = 8;
 
@@ -189,5 +189,10 @@ inline void drawNav3(const char *label)
 inline void drawNav4(const char *label)
 {
     drawButton(NAV_X4, NAV_Y, NAV_WIDTH, NAV_HEIGHT, label);
+}
+
+inline void drawNav5(const char *label)
+{
+    drawButton(NAV_X5, NAV_Y, NAV_WIDTH, NAV_HEIGHT, label);
 }
 #endif

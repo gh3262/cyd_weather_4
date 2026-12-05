@@ -5,6 +5,11 @@
 #include "adafruitio/adafruitio_manager.h"
 #include "screens/history_chart_page.h"
 #include "memory_diagnostics.h"
+#include "touch_press_settler.h"
+
+#ifndef CYD_TOUCH_DIAGNOSTICS
+#define CYD_TOUCH_DIAGNOSTICS 0
+#endif
 
 AppState state = {SCREEN_HOME, PING_NOT_RUN, PING_NOT_RUN};
 AdafruitIOManager adafruitIOManager;
@@ -69,8 +74,9 @@ struct StrongestKnownNetwork
 
 static void showSplashStatus(const char* text)
 {
-    gfx->fillRect(0, 120, SCREEN_WIDTH, 40, COLOR_BACKGROUND);
-    centerText(text, 130, COLOR_TEXT, 1);
+    const int statusY = SCREEN_HEIGHT / 2 - 20;
+    gfx->fillRect(0, statusY, SCREEN_WIDTH, 40, COLOR_BACKGROUND);
+    centerText(text, SCREEN_HEIGHT / 2, COLOR_TEXT, 1);
 }
 
 static bool findStrongestKnownNetwork(StrongestKnownNetwork &strongest)
@@ -393,7 +399,7 @@ static void handleTouch(int x, int y)
     const ScreenDef &screen = screens[state.currentScreen];
 
     // Home button (present on every screen except Home)
-    if (screen.hasHomeButton && navPressed4(x, y))
+    if (screen.hasHomeButton && navPressed5(x, y))
     {
         enterHomeScreen();
         return;
@@ -401,11 +407,39 @@ static void handleTouch(int x, int y)
 
     screen.handleTouch(x, y);
 }
+static void logTouchPosition(const char *phase, int x, int y)
+{
+    Serial.printf("%s: %d,%d", phase, x, y);
+    const int navPositions[] = {NAV_X1, NAV_X2, NAV_X3, NAV_X4, NAV_X5};
+    int navSlot = 0;
+    for (int i = 0; i < NAV_BUTTONS; ++i)
+    {
+        if (touchInRect(x, y, navPositions[i], NAV_Y, NAV_WIDTH, NAV_HEIGHT))
+        {
+            navSlot = i + 1;
+            break;
+        }
+    }
+    Serial.print(" | Bottom slot: ");
+    if (navSlot == 0)
+        Serial.println("none");
+    else
+        Serial.println(navSlot);
+}
+
 void loop()
 {
     int x, y;
     static bool touchArmed = true;
     static unsigned long lastTouchMs = 0;
+    static bool calibrationCapture = false;
+    static TouchPressSettler touchPressSettler;
+#if CYD_TOUCH_DIAGNOSTICS
+    static unsigned long diagnosticStartMs = 0;
+    static int diagnosticInitialX = 0;
+    static int diagnosticInitialY = 0;
+    static uint8_t diagnosticStep = 0;
+#endif
 
     maintainWiFi();
     soundUpdate();
@@ -435,6 +469,18 @@ void loop()
         lastTouchMs = millis();
         lastTouchActivityMs = lastTouchMs;
 
+#if CYD_TOUCH_DIAGNOSTICS
+        const unsigned long heldMs = lastTouchMs - diagnosticStartMs;
+        if (diagnosticStep != 0 &&
+            heldMs >= (diagnosticStep == 1 ? 100UL : 250UL))
+        {
+            Serial.printf("Touch held %lu ms: initial %d,%d; now %d,%d; delta %d,%d\n",
+                          heldMs, diagnosticInitialX, diagnosticInitialY,
+                          x, y, x - diagnosticInitialX, y - diagnosticInitialY);
+            diagnosticStep = diagnosticStep == 1 ? 2 : 0;
+        }
+#endif
+
         if (backlightSleeping)
         {
             backlightOn();
@@ -442,24 +488,56 @@ void loop()
             // Consume the entire wake press, including a held finger.
             touchArmed = false;
         }
-        // Act once per press; ignore the finger while it stays down
+        else if (calibrationCapture)
+        {
+            sampleTouchCalibrationCapture();
+        }
+        else if (touchPressSettler.update(true, lastTouchMs))
+        {
+            logTouchPosition("Touch accepted", x, y);
+            handleTouch(x, y);
+        }
+        // Start once per press; normal actions wait for settled coordinates.
         else if (touchArmed)
         {
             touchArmed = false;
 
-            Serial.print("Touch: ");
-            Serial.print(x);
-            Serial.print(",");
-            Serial.println(y);
+            logTouchPosition("Touch", x, y);
 
-            handleTouch(x, y);
+            if (state.currentScreen == SCREEN_TOUCH_CALIBRATION &&
+                touchCalibrationAwaitingTarget())
+            {
+                calibrationCapture = true;
+                beginTouchCalibrationCapture();
+            }
+            else
+            {
+#if CYD_TOUCH_DIAGNOSTICS
+                diagnosticStartMs = lastTouchMs;
+                diagnosticInitialX = x;
+                diagnosticInitialY = y;
+                diagnosticStep = 1;
+#endif
+                touchPressSettler.begin(lastTouchMs);
+            }
         }
     }
     else
     {
+#if CYD_TOUCH_DIAGNOSTICS
+        diagnosticStep = 0;
+#endif
         const unsigned long now = millis();
+        touchPressSettler.update(false, now);
         if (!touchArmed && now - lastTouchMs > TOUCH_RELEASE_MS)
+        {
             touchArmed = true;
+            if (calibrationCapture)
+            {
+                calibrationCapture = false;
+                finishTouchCalibrationCapture(lastTouchMs);
+            }
+        }
 
         if (!backlightSleeping &&
             now - lastTouchActivityMs >= BACKLIGHT_IDLE_TIMEOUT_MS)

@@ -82,20 +82,11 @@ inline void backlightOff()
     digitalWrite(TFT_BL, LOW);
 }
 // ====================================================
-// Light Sensor
+// Battery ADC
 // ====================================================
-inline int lightLevel()
+inline int batteryAdcReading()
 {
-    return analogRead(LIGHT_ADC);
-}
-// Returns percentage (rough estimate)
-inline int lightPercent()
-{
-    return map(analogRead(LIGHT_ADC),
-               0,
-               4095,
-               0,
-               100);
+    return analogRead(BATTERY_ADC);
 }
 // ====================================================
 // Uptime Helpers

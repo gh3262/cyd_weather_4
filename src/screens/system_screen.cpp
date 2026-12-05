@@ -2,18 +2,18 @@
 #include "adafruitio/adafruitio_manager.h"
 #include <esp_heap_caps.h>
 
-static const int SYSTEM_BUTTON_X = 220;
 static const int SYSTEM_BUTTON_W = 92;
 static const int SYSTEM_BUTTON_H = 36;
+static const int SYSTEM_BUTTON_X = SCREEN_WIDTH - SYSTEM_BUTTON_W - 10;
 static const int SYSTEM_WIFI_Y = 49;
 static const int SYSTEM_REFRESH_Y = SYSTEM_WIFI_Y + SYSTEM_BUTTON_H + 6;
 
 static void drawBeepsButton()
 {
     if (buttonBeepsEnabled())
-        drawNav3("Beeps");
+        drawNav4("Beeps");
     else
-        drawButton(NAV_X3, NAV_Y, NAV_WIDTH, NAV_HEIGHT, "Silent", COLOR_BUTTON_OPT);
+        drawButton(NAV_X4, NAV_Y, NAV_WIDTH, NAV_HEIGHT, "Silent", COLOR_BUTTON_OPT);
 }
 
 void drawSystemScreen()
@@ -86,7 +86,7 @@ void drawSystemScreen()
     drawNav1("Back");
     drawNav2("Tools");
     drawBeepsButton();
-    drawNav4("Home");
+    drawNav5("Home");
 }
 
 void enterSystemScreen()
@@ -118,7 +118,7 @@ void handleSystemTouch(int x, int y)
     }
 
     // Beeps/Silent toggle
-    else if (navPressed3(x, y))
+    else if (navPressed4(x, y))
     {
         setButtonBeepsEnabled(!buttonBeepsEnabled());
         drawBeepsButton();

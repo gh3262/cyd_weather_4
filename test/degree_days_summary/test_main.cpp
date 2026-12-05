@@ -21,7 +21,7 @@ TestGraphics *gfx = &graphics;
 static std::string activeFeed;
 static std::string payload;
 static bool feedAvailable = false;
-static std::string navLabels[4];
+static std::string navLabels[5];
 static size_t checks = 0;
 
 static void check(bool condition, const char *message)
@@ -60,8 +60,8 @@ void titleBar(const char *) {}
 void setDefaultFont() { gfx->setFont(0); }
 void drawNav1(const char *label) { navLabels[0] = label; }
 void drawNav2(const char *label) { navLabels[1] = label; }
-void drawNav3(const char *label) { navLabels[2] = label; }
 void drawNav4(const char *label) { navLabels[3] = label; }
+void drawNav5(const char *label) { navLabels[4] = label; }
 bool navPressed1(int x, int) { return x == 1; }
 bool navPressed2(int x, int) { return x == 2; }
 void enterDetailsScreen() { state.currentScreen = SCREEN_DETAILS; }
@@ -81,8 +81,30 @@ static bool hasTextAt(const char *text, int y)
     return false;
 }
 
-int main()
+static void testNavigation()
 {
+    enterDegreeDaysSummaryScreen();
+    check(state.currentScreen == SCREEN_DEGREE_DAYS_SUMMARY &&
+          activeFeed == "pages.p09-hdd" && navLabels[1] == "Chart",
+          "Summary offers Chart and activates its feed");
+    handleDegreeDaysSummaryTouch(2, 0);
+    check(state.currentScreen == SCREEN_DEGREE_DAYS && activeFeed == "pages.om-hdd",
+          "Chart opens the degree-days graphic feed");
+    handleDegreeDaysTouch(1, 0);
+    check(state.currentScreen == SCREEN_DEGREE_DAYS_SUMMARY &&
+          activeFeed == "pages.p09-hdd", "chart Back returns to Summary");
+    handleDegreeDaysSummaryTouch(1, 0);
+    check(state.currentScreen == SCREEN_DETAILS, "Summary Back returns to Details");
+}
+
+int main(int argc, char **argv)
+{
+    if (argc == 2 && std::string(argv[1]) == "--navigation-only")
+    {
+        testNavigation();
+        std::printf("PASS: %zu degree-days navigation checks\n", checks);
+        return 0;
+    }
     DegreeDaysSummaryValues values = {};
     check(!parseDegreeDaysSummaryValues(sample, values), "parse supplied object");
     const DegreeDaysSummaryValues expected = {
@@ -120,12 +142,10 @@ int main()
     }
     check(!parseDegreeDaysSummaryValues(sample, values), "recover after invalid data");
 
-    enterDegreeDaysScreen();
-    check(activeFeed == "pages.om-hdd" && navLabels[1] == "Summary",
-          "chart offers Summary");
-    handleDegreeDaysTouch(2, 0);
+    enterDegreeDaysSummaryScreen();
     check(state.currentScreen == SCREEN_DEGREE_DAYS_SUMMARY &&
-          activeFeed == "pages.p09-hdd", "Summary activates its feed");
+          activeFeed == "pages.p09-hdd" && navLabels[1] == "Chart",
+          "Summary activates its feed and offers Chart");
     check(hasTextAt("--", 78) && hasTextAt("--", 183),
           "unavailable feed displays placeholders");
     payload = sample;
@@ -161,10 +181,13 @@ int main()
     payload = sample;
     refreshDegreeDaysSummaryResults();
     check(hasTextAt("385.3", 183), "valid update recovers");
-    handleDegreeDaysSummaryTouch(1, 0);
+    handleDegreeDaysSummaryTouch(2, 0);
     check(state.currentScreen == SCREEN_DEGREE_DAYS && activeFeed == "pages.om-hdd",
-          "Back returns to chart and its feed");
+          "Chart opens the graphic and its feed");
     handleDegreeDaysTouch(1, 0);
-    check(state.currentScreen == SCREEN_DETAILS, "chart Back returns to Details");
+    check(state.currentScreen == SCREEN_DEGREE_DAYS_SUMMARY &&
+          activeFeed == "pages.p09-hdd", "chart Back returns to Summary");
+    handleDegreeDaysSummaryTouch(1, 0);
+    check(state.currentScreen == SCREEN_DETAILS, "Summary Back returns to Details");
     std::printf("PASS: %zu degree-days summary checks\n", checks);
 }

@@ -10,7 +10,7 @@ static const char *const DETAILS_FEED_KEYS[] = {
 };
 
 static const int GRID_COLUMNS = 2;
-static const int GRID_ROWS = 4;
+static const int GRID_ROWS = 5;
 static const int GRID_WIDTH = SCREEN_WIDTH * 2 / 3;
 static const int GRID_GAP = 4;
 static const int GRID_BUTTON_WIDTH =
@@ -27,6 +27,8 @@ static const TextTableButton DETAIL_BUTTONS[GRID_COLUMNS * GRID_ROWS] = {
     {"Humid", enterHumidityScreen},
     {"Astro", enterAstronomicalScreen},
     {"AQI", enterAqiScreen},
+    {"Deg Day", enterDegreeDaysSummaryScreen},
+    {"Desc", enterEightHourOutlookScreen},
 };
 
 static String renderedTemperature;
@@ -107,9 +109,7 @@ void drawDetailsScreen()
     forceThermometerRender = true;
     refreshDetailsResults();
     drawNav1("Back");
-    drawNav2("Deg Day");
-    drawNav3("Desc");
-    drawNav4("Home");
+    drawNav5("Home");
 }
 
 void enterDetailsScreen()
@@ -125,17 +125,6 @@ void handleDetailsTouch(int x, int y)
         enterHomeScreen();
         return;
     }
-    if (navPressed2(x, y))
-    {
-        enterDegreeDaysScreen();
-        return;
-    }
-    if (navPressed3(x, y))
-    {
-        enterEightHourOutlookScreen();
-        return;
-    }
-
     for (int i = 0; i < GRID_COLUMNS * GRID_ROWS; ++i)
     {
         if (DETAIL_BUTTONS[i].action &&

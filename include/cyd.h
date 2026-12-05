@@ -2,7 +2,7 @@
 #define CYD_H
 
 //
-// ESP32-2432S028R CYD Support Package
+// 4.0-inch ESP32-32E CYD Support Package
 //
 // Includes:
 //   - Pin definitions
@@ -51,11 +51,7 @@ inline void showSplash(
     clearScreen(bgColor);
 
     setBodyFont();
-    centerText(
-        title,
-        90,
-        COLOR_TEXT,
-        1);
+    centerText(title, SCREEN_HEIGHT / 2, COLOR_TEXT, 1);
     setDefaultFont();
     gfx->setTextSize(1);
 }

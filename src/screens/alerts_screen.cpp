@@ -35,13 +35,13 @@ static TextBlockPage alertPage()
     {
         page.backAction = previousAlert;
         page.button2 = {"Next", nextAlert};
-        page.button3 = {"Alerts", enterAlertsScreen};
+        page.button4 = {"Alerts", enterAlertsScreen};
     }
     else if (state.currentScreen == SCREEN_FULL_ALERT)
     {
         page.backAction = enterAlertsScreen;
         page.button2 = {"Up", scrollAlertUp};
-        page.button3 = {"Down", scrollAlertDown};
+        page.button4 = {"Down", scrollAlertDown};
         page.textTapAction = nullptr;
     }
     return page;

@@ -14,7 +14,7 @@ dependency boundaries. Configuration values and credentials are intentionally om
 | [include/cyd_theme.h](include/cyd_theme.h) (header-only) | Defines shared colors, font selections, screen geometry, and touch/navigation dimensions. | Compile-time theme/layout constants; no runtime state. | Used by display, touch, screens, widgets through `app.h`/`cyd.h`. |
 | [include/cyd_helpers.h](include/cyd_helpers.h) (header-only) | Provides GPIO/backlight control and uptime, temperature, and moon-phase formatting helpers. | Static uptime text buffer; static moon-phase name table; temporary `String` values. | Called by `cyd.h`, `main.cpp`, detail/diagnostic screens; calls Arduino GPIO/ADC functions. |
 | [include/cyd_display.h](include/cyd_display.h) (header-only) | Renders shared title bars, clock, alert indicator, buttons, and text using the display object. | `extern Arduino_GFX *gfx`; `extern bool headerAlertActive` (definitions elsewhere); shared display cursor/font/color state via `gfx`. | Called by screens/widgets and `main.cpp`; calls `gfx`, `cyd_time.h`, `cyd_theme.h`. |
-| [src/cyd_globals.cpp](src/cyd_globals.cpp) (implementation-only) | Constructs the single shared TFT bus, display, and touchscreen instances. | Heap-allocated `displayBus: Arduino_ESP32SPI`; heap-allocated `gfx: Arduino_ILI9341`; global `touch: XPT2046_Touchscreen`; no application sprite/framebuffer. | Implements externs in `cyd_display.h`/`cyd_touch.h`; calls external Arduino GFX and touchscreen constructors. |
+| [src/cyd_globals.cpp](src/cyd_globals.cpp) (implementation-only) | Constructs the single shared TFT bus, display, and touchscreen instances. | Heap-allocated `displayBus: Arduino_ESP32SPI`; heap-allocated `gfx: Arduino_ST7796`; global `touch: XPT2046_Touchscreen`; no application sprite/framebuffer. | Implements externs in `cyd_display.h`/`cyd_touch.h`; calls external Arduino GFX and touchscreen constructors. |
 | [include/cyd_touch.h](include/cyd_touch.h) (header-only) | Converts raw touch readings to calibrated screen coordinates and performs audible button hit tests. | `TouchCalibration`; function-static calibration and active flag; temporary `Preferences` handle; calibration persisted in NVS; external `touch` instance. | Called by `main.cpp` and screens; calls XPT2046, SPI, Preferences, `sound_manager`. |
 | [src/audio/sound_manager.h](src/audio/sound_manager.h) + [src/audio/sound_manager.cpp](src/audio/sound_manager.cpp) | Plays LEDC-driven tones and sequences and controls sound volume and button beeps. | `Sound`, `ToneStep`; fixed `steps[SOUND_MAX_STEPS]`; step index/count/start time; initialized/enabled/playing/beep flags; volume; LEDC channel 6/timer 3. | Called by `main.cpp`, `cyd_touch.h`, System; calls ESP32 LEDC and speaker GPIO. |
 | [src/widgets/line_chart_widget.h](src/widgets/line_chart_widget.h) + [src/widgets/line_chart_widget.cpp](src/widgets/line_chart_widget.cpp) | Draws clipped line, bar, floating-range, precipitation, pressure-trend, bar-line, and two-bar-line charts with shared axes and overlays. | `LineChartPoint`, `LineChartWidgetOptions`, `LineChartSeries`; local `ScaleSteps` and geometry; caller-owned point buffers; no retained chart data or sprite. | Called by `history_chart_page.cpp`; calls `gfx` primitives through `app.h` and external Arduino GFX. |
@@ -74,7 +74,7 @@ touch, and refresh entry points, and centrally handles Home navigation where ena
 | File Pair | Primary Responsibility (1 sentence) | State/Memory Owned (structs, sprites, timers) | Key Callers/Callees |
 |---|---|---|---|
 | [src/screens/home_screen.cpp](src/screens/home_screen.cpp) (implementation-only) | Displays the clock, temperature, pressure-derived outlook or alert shortcut, and primary navigation. | Cached temperature/weather `String`s, rendered alert count, invalid-pressure log flag; local feed values; no sprite. | `main.cpp`; calls manager, `weather_descriptor.h`, CYD display/time helpers; opens Snapshot, Forecast, Details, System, Alerts. |
-| [src/screens/details_screen.cpp](src/screens/details_screen.cpp) (implementation-only) | Provides the weather-detail button grid, live thermometer panel, and Deg Days/8 Hours navigation. | Constant `TextTableButton DETAIL_BUTTONS[8]`; cached actual/apparent `String`s and force-render flag; local `ThermometerWidgetOptions`. | Home/child Back routes and `main.cpp`; calls manager for `feed-avg`/apparent temperature, `thermometer_widget.*`, detail-screen entry functions; opens Degree Days and 8 Hour Outlook from nav positions 2 and 3. |
+| [src/screens/details_screen.cpp](src/screens/details_screen.cpp) (implementation-only) | Provides the two-column, five-row weather-detail grid and live thermometer panel. | Constant `TextTableButton DETAIL_BUTTONS[10]`; cached actual/apparent `String`s and force-render flag; local `ThermometerWidgetOptions`. | Home/child Back routes and `main.cpp`; calls manager for `feed-avg`/apparent temperature, `thermometer_widget.*`, detail-screen entry functions; opens Degree Days Summary and 8 Hour Outlook from the grid's fifth row; bottom navigation contains Back and Home only. |
 | [src/screens/eight_hour_outlook_screen.cpp](src/screens/eight_hour_outlook_screen.cpp) (implementation-only) | Displays the next eight hourly weather descriptions as a text page. | Raw feed value and formatted multiline outlook `String`s; local `TextBlockPage`. | Details and `main.cpp`; calls manager for `pages.om-weatherdesc` and `text_block_page.*`; Back returns to Details. |
 | [src/screens/snapshot_screen.cpp](src/screens/snapshot_screen.cpp) (implementation-only) | Combines individual current-weather feeds into an eight-row snapshot table. | Feed/label/color arrays; current/rendered `String[8]`; force-render flag; local `TextTableRow[]`. | Home and `main.cpp`; calls manager, temperature helpers, `text_table_page.*`; opens Summary and Historic Temps. |
 | [src/screens/historic_temps_screen.cpp](src/screens/historic_temps_screen.cpp) (implementation-only) | Shows the historic-versus-today temperature comparison as a scrollable text page. | Parsed `HistoricTempsPage` (title/text buffers), validity flag, last payload `String`, first-line/count/scrollable state. | Snapshot and `main.cpp`; calls manager for `pages.p08-hist`, `historic_temps_page.h`, `text_block_page.*`. |
@@ -99,7 +99,7 @@ touch, and refresh entry points, and centrally handles Home navigation where ena
 | [src/screens/barometer_trend_screen.cpp](src/screens/barometer_trend_screen.cpp) (implementation-only) | Configures historical and forecast three-hour pressure-range bars with average ticks and chart navigation. | Constant three-series/field arrays; local pages; shared history storage and Forecast back route. | Barometer History and `main.cpp`; calls `snapshot_history_page.*` for `pages.baro-trend` and `pages.baro-forecasttrend`, `barometer_history_scale.h`. |
 | [src/screens/clouds_screen.cpp](src/screens/clouds_screen.cpp) (implementation-only) | Configures the daily sunshine bar and mean-cloud line overlay chart. | Constant two-series array; local page/fixed scale; shared history storage only. | Details and `main.cpp`; calls `snapshot_history_page.*` for `pages.om-sun`; Back opens Details. |
 | [src/screens/degree_days_screen.cpp](src/screens/degree_days_screen.cpp) + [src/screens/degree_days_history.h](src/screens/degree_days_history.h) | Configures heating/cooling bars and a historic degree-day line. | Three shared snapshot series; per-record JSON parsing and staged results. | Details and `main.cpp`; calls `snapshot_history_page.*` for `pages.om-hdd`; Back opens Details and Summary opens the degree-days table. |
-| [src/screens/degree_days_summary_screen.cpp](src/screens/degree_days_summary_screen.cpp) + [src/screens/degree_days_summary_values.h](src/screens/degree_days_summary_values.h) | Shows current and historic heating/cooling degree-day totals. | Twelve validated numeric values and cached rendered rows. | Degree Days and `main.cpp`; reads `pages.p09-hdd` while open; Back opens the chart. |
+| [src/screens/degree_days_summary_screen.cpp](src/screens/degree_days_summary_screen.cpp) + [src/screens/degree_days_summary_values.h](src/screens/degree_days_summary_values.h) | Shows current and historic heating/cooling degree-day totals. | Twelve validated numeric values and cached rendered rows. | Details, Degree Days, and `main.cpp`; reads `pages.p09-hdd` while open; Chart opens the graphic, whose Back returns here; Summary Back opens Details. |
 | [src/screens/astronomical_screen.cpp](src/screens/astronomical_screen.cpp) (implementation-only) | Displays sunrise, sunset, daylight, moonrise, moonset, and moon phase. | Current/rendered `String[5]`, daylight/current-rendered strings, last payload/force flag; local `AstronomicalPageValues`, row array, daylight minutes. | Details and `main.cpp`; calls manager for `pages.p05-astro`, `weather_page_values.h`, `text_table_page.*`. |
 | [src/screens/aqi_screen.cpp](src/screens/aqi_screen.cpp) (implementation-only) | Draws colored Now/Today/Tomorrow AQI cards, categories, optional pollutant lines, and the feed timestamp. | Last payload `String`, force/availability flags; temporary `JsonDocument`, RGB values, wrapped strings, timestamp buffer; no sprite or private network timer. | Details and `main.cpp`; calls manager for `pages.p06-aqi`, `aqi_page_values.h`, CYD font/navigation helpers, direct `gfx`; 30-minute feed interval belongs to catalog/manager. |
 | [src/screens/system_screen.cpp](src/screens/system_screen.cpp) (implementation-only) | Displays memory/build/uptime diagnostics and provides WiFi, Tools, refresh, and beep controls. | Button geometry constants; temporary ESP heap/sketch values and worker-stack byte count; beep setting owned by sound manager. | Home and `main.cpp`; calls ESP/heap APIs, manager stack-headroom getter, CYD/time helpers, sound manager; opens WiFi/Tools. |
@@ -151,13 +151,13 @@ src/screens/text_table_page.cpp
   -> include/cyd_display.h::setBodyFont()
   -> gfx->fillRect() / setCursor() / print()
   |
-  | gfx is the shared Arduino_ILI9341 object wired in src/cyd_globals.cpp
+  | gfx is the shared Arduino_ST7796 object wired in src/cyd_globals.cpp
   | to Arduino_ESP32SPI; these are object definitions, not callback steps
   v
-External Arduino GFX library: ILI9341 display driver + ESP32 SPI bus
+External Arduino GFX library: ST7796 display driver + ESP32 SPI bus
   |
   v
-CYD ILI9341 TFT pixels
+CYD ST7796 TFT pixels
 ```
 
 Other page types branch after the same manager/cache/main-loop handoff:
@@ -169,7 +169,7 @@ src/main.cpp::screens[current].poll()
   |      -> adafruitio_manager.cpp::getFeedValue()
   |      -> src/screens/aqi_page_values.h::validateAqiPageValues()
   |      -> aqi_screen.cpp::drawAqiText() / gfx->fillRoundRect() / print()
-  |      -> same shared gfx / ILI9341 / SPI / TFT
+  |      -> same shared gfx / ST7796 / SPI / TFT
   |
   +--> src/screens/temperature_history_screen.cpp::refreshTemperatureHistoryResults()
          -> src/screens/snapshot_history_page.cpp::refreshSnapshotHistoryPage()
@@ -179,7 +179,7 @@ src/main.cpp::screens[current].poll()
          -> history_chart_page.cpp::refreshHistoryChartResults()
          -> src/widgets/line_chart_widget.cpp::drawLineChartSeriesWidget()
          -> line_chart_widget.cpp::drawChartWidget() -> drawSeries()
-         -> gfx drawing primitives -> same shared ILI9341 / SPI / TFT
+         -> gfx drawing primitives -> same shared ST7796 / SPI / TFT
 ```
 
 External library implementation files are outside this inventory. No application

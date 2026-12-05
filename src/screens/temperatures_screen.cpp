@@ -102,6 +102,7 @@ void drawTemperaturesScreen()
     }
     forceTemperatureRender = true;
     updateTemperatureRows(true);
+    drawNav3("Hourly");
 }
 
 void enterTemperaturesScreen()
@@ -112,7 +113,10 @@ void enterTemperaturesScreen()
 
 void handleTemperaturesTouch(int x, int y)
 {
-    handleTextTablePageTouch(temperaturesPage(nullptr), x, y);
+    if (navPressed3(x, y))
+        enterTemperatureHourlyScreen();
+    else
+        handleTextTablePageTouch(temperaturesPage(nullptr), x, y);
 }
 
 void refreshTemperaturesResults()

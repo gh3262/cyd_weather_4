@@ -66,6 +66,8 @@ bool soundInit()
         return false;
     }
 
+    pinMode(AUDIO_ENABLE_PIN, OUTPUT);
+    digitalWrite(AUDIO_ENABLE_PIN, LOW);
     ledcAttachPin(SPEAKER_PIN, SOUND_LEDC_CHANNEL);
     initialized = true;
     silence();

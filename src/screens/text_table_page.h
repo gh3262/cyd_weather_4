@@ -34,7 +34,7 @@ struct TextTablePage
     size_t rowCount;
     void (*backAction)();
     TextTableButton button2;
-    TextTableButton button3;
+    TextTableButton button4;
 };
 
 uint16_t textTableColorValue(TextTableColor color);

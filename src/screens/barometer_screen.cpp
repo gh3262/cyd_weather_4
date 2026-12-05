@@ -7,7 +7,9 @@
 
 static const int BAROMETER_FIRST_BASELINE = 47;
 static const int BAROMETER_ROW_SPACING = 19;
-static const int BAROMETER_COLUMN_X[3] = {8, 110, 210};
+static const int BAROMETER_COLUMN_X[3] = {
+    8, SCREEN_WIDTH / 3, SCREEN_WIDTH * 2 / 3
+};
 
 struct BarometerRow
 {
@@ -93,8 +95,9 @@ void drawBarometerScreen()
     refreshBarometerResults();
     drawNav1("Back");
     drawNav2("Trend");
-    drawNav3("History");
-    drawNav4("Home");
+    drawNav3("Forecast");
+    drawNav4("History");
+    drawNav5("Home");
 }
 
 void enterBarometerScreen()
@@ -110,5 +113,7 @@ void handleBarometerTouch(int x, int y)
     else if (navPressed2(x, y))
         enterBarometerTrendScreen();
     else if (navPressed3(x, y))
+        enterBarometerForecastTrendScreen();
+    else if (navPressed4(x, y))
         enterBarometerHistoryScreen();
 }
