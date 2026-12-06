@@ -43,6 +43,7 @@ enum Screen
     SCREEN_ALERT_DETAILS,
     SCREEN_FULL_ALERT,
     SCREEN_WIFI_STATUS,
+    SCREEN_WIFI_SETUP,
     SCREEN_SYSTEM,
     SCREEN_TOOLS,
     SCREEN_TOUCH_CALIBRATION,
@@ -270,6 +271,13 @@ void drawWifiStatusScreen();
 void enterWifiStatusScreen();
 void handleWifiStatusTouch(int x, int y);
 void refreshWifiStatusResults();
+
+// wifi_setup_screen.cpp
+void drawWifiSetupScreen();
+void enterWifiSetupScreen();
+void handleWifiSetupTouch(int x, int y);
+void updateWifiSetupScreen();
+void leaveWifiSetupScreen();
 
 // system_screen.cpp
 void drawSystemScreen();

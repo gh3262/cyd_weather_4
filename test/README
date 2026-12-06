@@ -1,6 +1,25 @@
 
 This directory is intended for PlatformIO Test Runner and project tests.
 
+WiFi setup native tests
+-----------------------
+Runs the production connection state machine and setup screen against fake WiFi,
+storage, display, and touch interfaces. Covers saved-network priority and
+fallback, offline retry, delayed scan completion and scan timeouts, keyboard
+entry and masking, known-network highlighting and editable prefilled passwords,
+open networks, failed connections and storage, and scan cancellation.
+
+g++ -std=c++11 -Wall -Wextra -Werror -Itest\wifi_setup\stubs -Itest\numeric_history\stubs -Iinclude -Isrc src\wifi\wifi_connection.cpp src\screens\wifi_setup_screen.cpp test\wifi_setup\test_main.cpp -o "$env:TEMP\cyd-wifi-connection-tests.exe"
+if ($LASTEXITCODE -eq 0) { foreach ($scenario in @('fallback','offline','slow','scan-timeout','scan-stop','keyboard','known','failure','cancel','disconnect','errors')) { & "$env:TEMP\cyd-wifi-connection-tests.exe" $scenario; if ($LASTEXITCODE -ne 0) { break } } }
+
+System screen native tests
+--------------------------
+Checks WiFi placement and touch navigation, the removed upper shortcut, and
+the unchanged Refresh, Back, Tools, and Beeps controls.
+
+g++ -std=c++11 -Wall -Wextra -Werror -Itest\system_screen\stubs -Itest\numeric_history\stubs -Iinclude -Isrc src\screens\system_screen.cpp test\system_screen\test_main.cpp -o "$env:TEMP\cyd-system-screen-tests.exe"
+if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-system-screen-tests.exe" }
+
 Text block layout and summary paging native tests
 ------------------------------------------------
 Checks the 12-line layout and overflow-arrow clearance, plus Summary paging

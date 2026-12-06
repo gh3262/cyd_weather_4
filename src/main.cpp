@@ -6,6 +6,7 @@
 #include "screens/history_chart_page.h"
 #include "memory_diagnostics.h"
 #include "touch_press_settler.h"
+#include "wifi/wifi_connection.h"
 
 #ifndef CYD_TOUCH_DIAGNOSTICS
 #define CYD_TOUCH_DIAGNOSTICS 0
@@ -18,9 +19,6 @@ bool headerAlertActive = false;
 static const unsigned long BACKLIGHT_IDLE_TIMEOUT_MS = 5UL * 60UL * 1000UL;
 static unsigned long lastTouchActivityMs = 0;
 static bool backlightSleeping = false;
-
-// Connection
-bool connectWiFi();
 
 // Diagnostics
 void colorTest();
@@ -42,160 +40,27 @@ void setup()
     if (!soundInit())
         Serial.println("Sound initialization failed.");
 
-    const bool wifiOk = connectWiFi();
-
-    if (wifiOk && !syncTime())
-        Serial.println("Time synchronization failed; start time unavailable.");
-
-    if (wifiOk)
-        adafruitIOManager.begin();
-
-    // Played after the blocking boot steps so loop() can sequence the tones
-    playSound(wifiOk ? SOUND_SUCCESS : SOUND_ERROR);
-
-    //colorTest();
-    // while (true);
-    // while (true);
-
+    wifiConnectionInit();
     drawCurrentScreen();
     lastTouchActivityMs = millis();
 }
 
-static const unsigned long WIFI_CONNECT_TIMEOUT_MS = 20000;
-static const unsigned long WIFI_RETRY_INTERVAL_MS = 10000;
-
-struct StrongestKnownNetwork
-{
-    size_t credentialIndex;
-    int32_t rssi;
-    int32_t channel;
-    uint8_t bssid[6];
-};
-
-static void showSplashStatus(const char* text)
-{
-    const int statusY = SCREEN_HEIGHT / 2 - 20;
-    gfx->fillRect(0, statusY, SCREEN_WIDTH, 40, COLOR_BACKGROUND);
-    centerText(text, SCREEN_HEIGHT / 2, COLOR_TEXT, 1);
-}
-
-static bool findStrongestKnownNetwork(StrongestKnownNetwork &strongest)
-{
-    const int16_t found = WiFi.scanNetworks(false, false, false, 300);
-    if (found < 0)
-    {
-        Serial.printf("WiFi scan failed with error %d.\n", found);
-        WiFi.scanDelete();
-        return false;
-    }
-
-    bool haveKnownNetwork = false;
-    for (int16_t networkIndex = 0; networkIndex < found; ++networkIndex)
-    {
-        const String scannedSsid = WiFi.SSID(networkIndex);
-        for (size_t credentialIndex = 0;
-             credentialIndex < WIFI_NETWORK_COUNT;
-             ++credentialIndex)
-        {
-            if (scannedSsid != wifiNetworks[credentialIndex].ssid)
-                continue;
-
-            const int32_t rssi = WiFi.RSSI(networkIndex);
-            if (haveKnownNetwork && rssi <= strongest.rssi)
-                break;
-
-            uint8_t *bssid = WiFi.BSSID(networkIndex);
-            if (!bssid)
-                break;
-
-            strongest.credentialIndex = credentialIndex;
-            strongest.rssi = rssi;
-            strongest.channel = WiFi.channel(networkIndex);
-            memcpy(strongest.bssid, bssid, sizeof(strongest.bssid));
-            haveKnownNetwork = true;
-            break;
-        }
-    }
-
-    WiFi.scanDelete();
-    return haveKnownNetwork;
-}
-
-static bool beginStrongestKnownConnection()
-{
-    StrongestKnownNetwork strongest;
-    if (!findStrongestKnownNetwork(strongest))
-    {
-        Serial.println("WiFi: no configured network found in scan.");
-        return false;
-    }
-
-    const WiFiCredential &credentials = wifiNetworks[strongest.credentialIndex];
-    Serial.printf("WiFi: connecting to strongest known network (%ld dBm).\n",
-                  static_cast<long>(strongest.rssi));
-    WiFi.begin(
-        credentials.ssid,
-        credentials.password,
-        strongest.channel,
-        strongest.bssid);
-    return true;
-}
-
-bool connectWiFi()
-{
-    networkConnecting();
-    showSplashStatus("Scanning for known WiFi...");
-
-    WiFi.mode(WIFI_STA);
-    WiFi.setAutoReconnect(false);
-    WiFi.disconnect(false, false);
-    delay(100);
-
-    if (!beginStrongestKnownConnection())
-    {
-        networkDisconnected();
-        showSplashStatus("No known WiFi found");
-        return false;
-    }
-
-    showSplashStatus("Connecting to strongest network...");
-
-    const unsigned long start = millis();
-
-    while (WiFi.status() != WL_CONNECTED)
-    {
-        if (millis() - start > WIFI_CONNECT_TIMEOUT_MS)
-        {
-            networkDisconnected();
-            showSplashStatus("WiFi connection failed");
-            Serial.println();
-            Serial.println("WiFi connection timed out");
-            WiFi.disconnect(false, false);
-            delay(1500);
-            return false;
-        }
-
-        delay(500);
-        Serial.print(".");
-    }
-
-    networkConnected();
-
-    Serial.println();
-    Serial.println("WiFi Connected");
-    return true;
-}
-
-// Called from loop(): keeps the LED honest and retries without blocking
 static void maintainWiFi()
 {
-    static bool wasConnected = true;
-    // Distinguishes a real drop from the first pass after a failed boot connect
-    static bool hadLink = (WiFi.status() == WL_CONNECTED);
-    static unsigned long lastRetry = 0;
-
+    static bool wasConnected = false;
+    static bool hadLink = false;
+    wifiConnectionUpdate();
+    if (wifiTakeStartupFailure())
+    {
+        networkDisconnected();
+        playSound(SOUND_ERROR);
+        if (state.currentScreen == SCREEN_HOME)
+        {
+            state.currentScreen = SCREEN_WIFI_STATUS;
+            drawCurrentScreen();
+        }
+    }
     const bool connected = (WiFi.status() == WL_CONNECTED);
-
     if (connected)
     {
         if (!wasConnected)
@@ -211,7 +76,8 @@ static void maintainWiFi()
             if (synchronizedStartDateTime()[0] == '\0')
                 startNtpSync();
 
-            drawCurrentScreen();
+            if (state.currentScreen != SCREEN_WIFI_SETUP)
+                drawCurrentScreen();
         }
     }
     else
@@ -220,20 +86,34 @@ static void maintainWiFi()
         {
             Serial.println("WiFi lost");
             networkDisconnected();
-            if (hadLink)
+            const WifiConnectionState wifiState = wifiConnectionState();
+            if (hadLink && wifiState != WifiConnectionState::ManualDisconnecting &&
+                wifiState != WifiConnectionState::ManualConnecting &&
+                wifiState != WifiConnectionState::ManualScanning)
                 playSound(SOUND_ERROR);
-            lastRetry = millis();
-        }
-        else if (millis() - lastRetry > WIFI_RETRY_INTERVAL_MS)
-        {
-            lastRetry = millis();
-            beginStrongestKnownConnection();
+            state.gatewayPingMs = PING_NOT_RUN;
+            state.internetPingMs = PING_NOT_RUN;
+            if (state.currentScreen == SCREEN_WIFI_STATUS)
+                drawCurrentScreen();
         }
     }
 
     wasConnected = connected;
     if (connected)
         hadLink = true;
+    else
+    {
+        const WifiConnectionState wifiState = wifiConnectionState();
+        if (wifiState == WifiConnectionState::AutoScanning ||
+            wifiState == WifiConnectionState::AutoSaved ||
+            wifiState == WifiConnectionState::AutoConfigured ||
+            wifiState == WifiConnectionState::ManualScanning ||
+            wifiState == WifiConnectionState::ManualDisconnecting ||
+            wifiState == WifiConnectionState::ManualConnecting)
+            networkConnecting();
+        else
+            networkDisconnected();
+    }
 }
 
 // One entry per Screen, in enum order
@@ -283,6 +163,7 @@ static const ScreenDef screens[] = {
     /* SCREEN_ALERT_DETAILS */ { drawAlertsScreen,   handleAlertsTouch,     nullptr,                  refreshAlertsResults,   true  },
     /* SCREEN_FULL_ALERT  */ { drawAlertsScreen,     handleAlertsTouch,     nullptr,                  refreshAlertsResults,   true  },
     /* SCREEN_WIFI_STATUS */ { drawWifiStatusScreen, handleWifiStatusTouch, refreshWifiStatusResults, nullptr,                true  },
+    /* SCREEN_WIFI_SETUP  */ { drawWifiSetupScreen, handleWifiSetupTouch, nullptr, nullptr, true },
     /* SCREEN_SYSTEM      */ { drawSystemScreen,     handleSystemTouch,     nullptr,                  nullptr,                true  },
     /* SCREEN_TOOLS       */ { drawToolsScreen,      handleToolsTouch,      refreshToolsResults,      nullptr,                true  },
     /* SCREEN_TOUCH_CALIBRATION */ { drawTouchCalibrationScreen, handleTouchCalibrationTouch, nullptr, nullptr,       false },
@@ -321,6 +202,8 @@ static bool pollsEveryInterval(Screen screen)
 
 void drawCurrentScreen()
 {
+    if (state.currentScreen != SCREEN_WIFI_SETUP)
+        leaveWifiSetupScreen();
     const uint32_t startedAt = millis();
     char diagnosticContext[24];
     snprintf(diagnosticContext, sizeof(diagnosticContext), "screen-%u",
@@ -409,6 +292,8 @@ static void handleTouch(int x, int y)
 }
 static void logTouchPosition(const char *phase, int x, int y)
 {
+    if (state.currentScreen == SCREEN_WIFI_SETUP)
+        return;
     Serial.printf("%s: %d,%d", phase, x, y);
     const int navPositions[] = {NAV_X1, NAV_X2, NAV_X3, NAV_X4, NAV_X5};
     int navSlot = 0;
@@ -442,6 +327,8 @@ void loop()
 #endif
 
     maintainWiFi();
+    if (state.currentScreen == SCREEN_WIFI_SETUP)
+        updateWifiSetupScreen();
     soundUpdate();
     updateBackgroundJobs();
 
@@ -471,7 +358,7 @@ void loop()
 
 #if CYD_TOUCH_DIAGNOSTICS
         const unsigned long heldMs = lastTouchMs - diagnosticStartMs;
-        if (diagnosticStep != 0 &&
+        if (state.currentScreen != SCREEN_WIFI_SETUP && diagnosticStep != 0 &&
             heldMs >= (diagnosticStep == 1 ? 100UL : 250UL))
         {
             Serial.printf("Touch held %lu ms: initial %d,%d; now %d,%d; delta %d,%d\n",
@@ -513,10 +400,15 @@ void loop()
             else
             {
 #if CYD_TOUCH_DIAGNOSTICS
-                diagnosticStartMs = lastTouchMs;
-                diagnosticInitialX = x;
-                diagnosticInitialY = y;
-                diagnosticStep = 1;
+                if (state.currentScreen != SCREEN_WIFI_SETUP)
+                {
+                    diagnosticStartMs = lastTouchMs;
+                    diagnosticInitialX = x;
+                    diagnosticInitialY = y;
+                    diagnosticStep = 1;
+                }
+                else
+                    diagnosticStep = 0;
 #endif
                 touchPressSettler.begin(lastTouchMs);
             }

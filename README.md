@@ -15,7 +15,7 @@ clock building blocks alongside weather screens.
   The bottom row has five equal slots: existing actions occupy positions
   1, 2, 4, and 5. Position 3 provides direct Forecast, Hourly, and Daily
   links on the Barometer, Temperatures, and Wind detail pages respectively;
-  it remains empty on other pages.
+  System uses it for WiFi and WiFi Status for Scan.
   Serial touch logs include the bottom slot number (1-5), or `none` for
   touches outside the bar. Slot numbers indicate geometry,
   not whether the current screen has an active button there.
@@ -26,7 +26,8 @@ clock building blocks alongside weather screens.
   press. Presses released before then are ignored. `Touch accepted` logs
   show the coordinates used for the action; `Touch` logs show the initial
   reading. Set the flag to `0` to
-  disable these extra logs; calibration and wake presses are excluded.
+  disable these extra logs; calibration and wake presses are excluded. WiFi
+  setup touch coordinates are never logged, including in diagnostic mode.
 - **Backlight timeout:** GPIO 27 starts HIGH (backlight on). After five
   minutes without a touch, it goes LOW to turn only the backlight off.
   Touch anywhere to wake it and restart the timer; the wake press does not
@@ -34,9 +35,10 @@ clock building blocks alongside weather screens.
   The timer starts after startup finishes, and a held touch keeps the light on.
   The processor, WiFi, feed polling, and screen updates continue normally;
   this is not processor sleep or display-controller power-down.
-- **WiFi connection:** loads configured networks from `credentials.h`, scans
-  for them during connection/retry, and connects to the strongest known
-  network. WiFi status is available on the status screen.
+- **WiFi connection:** asynchronously scans at startup and on retry. It prefers
+  the last successfully saved touchscreen network, then the strongest known
+  network from `credentials.h`. WiFi Status offers a network scanner and
+  touchscreen password entry.
 - **Clock:** NTP synchronization at startup and on demand, local time zone
   configuration, title-bar clock, and time/date formatting helpers.
 - **Touch calibration:** a four-target calibration screen accessible from
@@ -52,8 +54,27 @@ clock building blocks alongside weather screens.
 - **Example screens:** Home, WiFi Status, System, and Tools demonstrate
   how to compose screens with the shared navigation layout.
 
-The WiFi connection code scans for configured access points internally. There
-is no separate nearby-network scanner page.
+If startup cannot connect, WiFi Status opens automatically (unless the user
+has already navigated elsewhere). Tap **Scan** to see nearby 2.4 GHz networks,
+use **Prev**/**Next** for additional results, and tap a network. Open networks
+connect immediately; supported personal WPA/WPA2/WPA3 networks open a keyboard.
+Networks with a saved or hardcoded password appear dark red, and their password
+is prefilled and masked so it can be used or edited. If both sources contain
+the same SSID, the last successfully saved password takes precedence.
+The keyboard offers uppercase/lowercase, numbers, printable ASCII symbols,
+space, delete, clear, and optional password reveal. WPA passwords require 8–63
+printable ASCII characters or a 64-digit hexadecimal key. Hidden SSIDs,
+enterprise authentication, WEP, and captive-portal sign-in are not supported.
+
+Connection and scanning run without blocking the touch UI. A scan that has
+not completed after 20 seconds is stopped and reported as failed; it can be
+retried. A failed connection can also be retried; Back or Home cancels setup.
+The most recently successful
+touchscreen network is saved in ESP32 nonvolatile storage and preferred on
+subsequent boots; a failed connection does not replace it. A storage error is
+shown even if the current connection succeeds. **Saved WiFi credentials are
+not encrypted unless ESP32 flash/NVS encryption is enabled.** Anyone with
+physical access to an unencrypted device may be able to recover them.
 
 ## Project layout
 
@@ -107,7 +128,7 @@ src/
     snapshot_history_page.*   Shared combined-feed history loading/refresh
     astronomical_screen.cpp, alerts_screen.cpp (list, details, full text)
     System screens:
-    system_screen.cpp, wifi_status_screen.cpp, tools_screen.cpp,
+    system_screen.cpp, wifi_status_screen.cpp, wifi_setup_screen.cpp, tools_screen.cpp,
     touch_calibration_screen.cpp
   widgets/
     thermometer_widget.* Resizable thermometer graphic
@@ -238,7 +259,7 @@ as fixed-height markers in `zeroBarColor`, without changing their numeric values
 1. Install [PlatformIO](https://platformio.org/).
 2. Copy `include/credentials_template.h` to `include/credentials.h` (the
    configuration file is gitignored) and set:
-   - One or more WiFi SSID/password pairs in `wifiNetworks`.
+   - WiFi SSID/password pairs in `wifiNetworks` (or use the touchscreen scanner).
    - `NTP_SERVER_1` and `NTP_SERVER_2`.
    - `TZ_STRING` to a POSIX time zone, such as `CST6CDT,M3.2.0,M11.1.0`.
    - `AIO_USERNAME` and `AIO_KEY` for Adafruit IO.
@@ -445,8 +466,8 @@ produces a logged error and an explanatory Details message, not a truncated list
 | Alerts | Back | Details | — | Full Alert | Home |
 | Alert Details | Back | Next | — | Alerts | Home |
 | Full Alert | Back | Up | — | Down | Home |
-| WiFi Status | Back | Refresh | — | — | Home |
-| System | Back | Tools | — | Beeps/Silent | Home |
+| WiFi Status | Back | Refresh | Scan | — | Home |
+| System | Back | Tools | WiFi | Beeps/Silent | Home |
 | Tools | Back | NTP | — | Cali TS | Home |
 
 The new middle-slot links open the same pages as the existing chart-page
@@ -464,8 +485,8 @@ such as "Tonight" or "Tuesday Night") use a
 dark gray background; daytime forecasts use olive green. When a forecast is longer than 12 lines, a small arrow appears
 at the bottom right; tap the text to page down (it wraps to the top). Forecast loads `nws.00`–`nws.04` when opened, then
 fetches the next two forecasts in the browsing direction. Button 5 returns Home on
-all screens except Home, where it opens System. The System screen also has
-WiFi shortcut button in its upper-right corner, with a Refresh button below it.
+all screens except Home, where it opens System. The System screen has a
+Refresh button in its upper-right area.
 System's **Beeps** button toggles button-press beeps; while muted it is gray
 and reads **Silent**. Beeps are on at startup and the setting is not saved.
 Muting affects only button beeps, not other sounds. Tools has a Ping

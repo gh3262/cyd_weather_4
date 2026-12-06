@@ -5,8 +5,7 @@
 static const int SYSTEM_BUTTON_W = 92;
 static const int SYSTEM_BUTTON_H = 36;
 static const int SYSTEM_BUTTON_X = SCREEN_WIDTH - SYSTEM_BUTTON_W - 10;
-static const int SYSTEM_WIFI_Y = 49;
-static const int SYSTEM_REFRESH_Y = SYSTEM_WIFI_Y + SYSTEM_BUTTON_H + 6;
+static const int SYSTEM_REFRESH_Y = 91;
 
 static void drawBeepsButton()
 {
@@ -22,7 +21,6 @@ void drawSystemScreen()
 
     titleBar("SYSTEM");
 
-    drawButton(SYSTEM_BUTTON_X, SYSTEM_WIFI_Y, SYSTEM_BUTTON_W, SYSTEM_BUTTON_H, "WiFi");
     drawButton(SYSTEM_BUTTON_X, SYSTEM_REFRESH_Y, SYSTEM_BUTTON_W, SYSTEM_BUTTON_H, "Refresh");
 
     setBodyFont();
@@ -85,6 +83,7 @@ void drawSystemScreen()
 
     drawNav1("Back");
     drawNav2("Tools");
+    drawNav3("WiFi");
     drawBeepsButton();
     drawNav5("Home");
 }
@@ -97,11 +96,7 @@ void enterSystemScreen()
 
 void handleSystemTouch(int x, int y)
 {
-    if (buttonPressed(x, y, SYSTEM_BUTTON_X, SYSTEM_WIFI_Y, SYSTEM_BUTTON_W, SYSTEM_BUTTON_H))
-    {
-        enterWifiStatusScreen();
-    }
-    else if (buttonPressed(x, y, SYSTEM_BUTTON_X, SYSTEM_REFRESH_Y, SYSTEM_BUTTON_W, SYSTEM_BUTTON_H))
+    if (buttonPressed(x, y, SYSTEM_BUTTON_X, SYSTEM_REFRESH_Y, SYSTEM_BUTTON_W, SYSTEM_BUTTON_H))
     {
         drawCurrentScreen();
     }
@@ -115,6 +110,11 @@ void handleSystemTouch(int x, int y)
     else if (navPressed2(x, y))
     {
         enterToolsScreen();
+    }
+
+    else if (navPressed3(x, y))
+    {
+        enterWifiStatusScreen();
     }
 
     // Beeps/Silent toggle

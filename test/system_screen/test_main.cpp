@@ -1,0 +1,81 @@
+#include "app.h"
+#include "adafruitio/adafruitio_manager.h"
+
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+
+AppState state = {};
+TestGraphics graphics;
+TestGraphics *gfx = &graphics;
+TestESP ESP;
+TestWiFi WiFi;
+AdafruitIOManager adafruitIOManager;
+
+static const char *navLabels[5];
+static int upperButtons;
+static int wifiVisits;
+static int homeVisits;
+static int toolsVisits;
+static int refreshes;
+static bool beeps = true;
+
+bool buttonBeepsEnabled() { return beeps; }
+void setButtonBeepsEnabled(bool enabled) { beeps = enabled; }
+void clearScreen(uint16_t) {}
+void titleBar(const char *) {}
+void setBodyFont() {}
+void drawButton(int, int, int, int, const char *, uint16_t) { ++upperButtons; }
+void drawNav1(const char *label) { navLabels[0] = label; }
+void drawNav2(const char *label) { navLabels[1] = label; }
+void drawNav3(const char *label) { navLabels[2] = label; }
+void drawNav4(const char *label) { navLabels[3] = label; }
+void drawNav5(const char *label) { navLabels[4] = label; }
+bool buttonPressed(int x, int y, int left, int top, int width, int height)
+{
+    return x >= left && x < left + width && y >= top && y < top + height;
+}
+bool navPressed1(int x, int y) { return buttonPressed(x, y, NAV_X1, NAV_Y, NAV_WIDTH, NAV_HEIGHT); }
+bool navPressed2(int x, int y) { return buttonPressed(x, y, NAV_X2, NAV_Y, NAV_WIDTH, NAV_HEIGHT); }
+bool navPressed3(int x, int y) { return buttonPressed(x, y, NAV_X3, NAV_Y, NAV_WIDTH, NAV_HEIGHT); }
+bool navPressed4(int x, int y) { return buttonPressed(x, y, NAV_X4, NAV_Y, NAV_WIDTH, NAV_HEIGHT); }
+const char *formatUptime() { return ""; }
+const char *startDateTimeString() { return ""; }
+void drawCurrentScreen() { ++refreshes; }
+void enterWifiStatusScreen() { ++wifiVisits; }
+void enterHomeScreen() { ++homeVisits; }
+void enterToolsScreen() { ++toolsVisits; }
+
+void drawSystemScreen();
+void handleSystemTouch(int x, int y);
+
+static void check(bool condition, const char *message)
+{
+    if (!condition)
+    {
+        std::fprintf(stderr, "FAIL: %s\n", message);
+        std::exit(1);
+    }
+}
+
+int main()
+{
+    drawSystemScreen();
+    check(navLabels[2] && std::strcmp(navLabels[2], "WiFi") == 0,
+          "WiFi is drawn in navigation slot 3");
+    check(upperButtons == 1, "only Refresh is drawn in the upper area");
+
+    handleSystemTouch(NAV_X3 + NAV_WIDTH / 2, NAV_Y + NAV_HEIGHT / 2);
+    check(wifiVisits == 1, "slot 3 opens WiFi status");
+    handleSystemTouch(SCREEN_WIDTH - 20, 60);
+    check(wifiVisits == 1 && refreshes == 0, "former WiFi location is inactive");
+    handleSystemTouch(SCREEN_WIDTH - 20, 100);
+    check(refreshes == 1, "Refresh remains in its original location");
+    handleSystemTouch(NAV_X1 + 1, NAV_Y + 1);
+    handleSystemTouch(NAV_X2 + 1, NAV_Y + 1);
+    handleSystemTouch(NAV_X4 + 1, NAV_Y + 1);
+    check(homeVisits == 1 && toolsVisits == 1 && !beeps,
+          "Back, Tools, and Beeps actions remain available");
+    std::puts("System screen tests passed");
+    return 0;
+}

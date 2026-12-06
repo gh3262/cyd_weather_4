@@ -96,28 +96,39 @@ void drawWifiStatusScreen()
     gfx->setTextColor(COLOR_LABEL_TEXT);
     gfx->print("SSID: ");
     gfx->setTextColor(COLOR_TEXT);
-    gfx->println(WiFi.SSID());
+    const bool connected = WiFi.status() == WL_CONNECTED;
+    if (connected)
+        gfx->println(WiFi.SSID());
+    else
+        gfx->println("Not connected");
 
     gfx->setCursor(10, 70);
     gfx->setTextColor(COLOR_LABEL_TEXT);
     gfx->print("IP: ");
     gfx->setTextColor(COLOR_TEXT);
-    gfx->println(WiFi.localIP());
+    if (connected)
+        gfx->println(WiFi.localIP());
+    else
+        gfx->println("--");
 
     gfx->setCursor(10, 90);
     gfx->setTextColor(COLOR_LABEL_TEXT);
     gfx->print("RSSI: ");
 
-    const int rssi = WiFi.RSSI();
-    if (rssi > -65)
-        gfx->setTextColor(COLOR_OK);
-    else if (rssi > -80)
-        gfx->setTextColor(COLOR_WARNING);
+    if (!connected)
+        gfx->println("--");
     else
-        gfx->setTextColor(COLOR_ERROR);
-
-    gfx->print(rssi);
-    gfx->println(" dBm");
+    {
+        const int rssi = WiFi.RSSI();
+        if (rssi > -65)
+            gfx->setTextColor(COLOR_OK);
+        else if (rssi > -80)
+            gfx->setTextColor(COLOR_WARNING);
+        else
+            gfx->setTextColor(COLOR_ERROR);
+        gfx->print(rssi);
+        gfx->println(" dBm");
+    }
     gfx->setTextColor(COLOR_TEXT);
 
     gfx->setCursor(10, 110);
@@ -137,6 +148,7 @@ void drawWifiStatusScreen()
 
     drawNav1("Back");
     drawNav2("Refresh");
+    drawNav3("Scan");
     drawNav5("Home");
 }
 
@@ -158,5 +170,6 @@ void handleWifiStatusTouch(int x, int y)
         startPings();
         refreshWifiStatusResults();
     }
-
+    else if (navPressed3(x, y))
+        enterWifiSetupScreen();
 }
