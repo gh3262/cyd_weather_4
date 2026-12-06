@@ -41,7 +41,7 @@ static void testActiveFeedPriority()
     check(manager.begin(), "start priority test manager");
     const char *windFeeds[] = {"pages.wind-line"};
     const int wind = manager.findFeed(windFeeds[0]);
-    const int background = manager.findFeed("nbr-alerts");
+    const int background = manager.findFeed("alerts.nbr-alerts");
     size_t historyCount = 0;
     check(manager.setActiveFeeds(windFeeds, 1), "activate wind with background backlog");
     check(manager.findDueFeed(testMillis, historyCount) == wind && historyCount == 1,
@@ -82,7 +82,7 @@ int main()
     NumericHistoryRequest request;
     NumericHistoryResult result;
     NumericHistoryStatus status;
-    check(!manager.requestNumericHistory("headline-alert", request),
+    check(!manager.requestNumericHistory("alerts.headline-alert", request),
           "reject text history for numeric API");
     check(!manager.requestNumericHistory("unknown", request), "reject unknown feed");
     check(manager.requestNumericHistory("feed-avg", request), "request numeric history");
@@ -216,7 +216,7 @@ int main()
     mismatched[1].bucketSeconds = 3600;
     check(!manager.requestNumericHistory(windFeeds, mismatched, 2),
           "reject series with different buckets");
-    const char *const mixedFeeds[] = {"currentwindspeed", "headline-alert"};
+    const char *const mixedFeeds[] = {"currentwindspeed", "alerts.headline-alert"};
     check(!manager.requestNumericHistory(mixedFeeds, windRequests, 2),
           "reject non-numeric series");
     check(!manager.requestNumericHistory(windFeeds, windRequests, 0) &&

@@ -3,9 +3,19 @@
 
 #include <Arduino.h>
 
+#include "cyd_theme.h"
 #include "screens/text_table_page.h"
 
-static const size_t TEXT_BLOCK_VISIBLE_LINES = 8;
+static const int TEXT_BLOCK_FIRST_BASELINE = 50;
+static const int TEXT_BLOCK_LINE_SPACING = 19;
+// FreeSans9pt7b extends at most four pixels below the baseline. Leave room
+// for the overflow arrow above the navigation buttons as well.
+static const int TEXT_BLOCK_MAX_DESCENT = 4;
+static const int TEXT_BLOCK_ARROW_TOP_MARGIN = 9;
+static const size_t TEXT_BLOCK_VISIBLE_LINES =
+    (NAV_Y - TEXT_BLOCK_ARROW_TOP_MARGIN - 1 - TEXT_BLOCK_MAX_DESCENT -
+     TEXT_BLOCK_FIRST_BASELINE) / TEXT_BLOCK_LINE_SPACING + 1;
+static_assert(TEXT_BLOCK_VISIBLE_LINES > 1, "Text block must fit at least two lines");
 
 struct TextBlockPage
 {

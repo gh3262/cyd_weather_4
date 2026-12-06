@@ -5,8 +5,6 @@
 
 static const int TEXT_BLOCK_LEFT = 8;
 static const int TEXT_BLOCK_RIGHT = SCREEN_WIDTH - 8;
-static const int TEXT_BLOCK_FIRST_BASELINE = 50;
-static const int TEXT_BLOCK_LINE_SPACING = 19;
 
 struct WrappedLine
 {
@@ -226,7 +224,7 @@ bool refreshTextBlockPageText(const TextBlockPage &page, size_t *lineCount)
     // Small down-arrow below the last line when more text follows.
     if (lines > page.firstLine + TEXT_BLOCK_VISIBLE_LINES)
     {
-        const int tipY = NAV_Y - 3;
+        const int tipY = NAV_Y - TEXT_BLOCK_ARROW_TOP_MARGIN + 6;
         const int centerX = TEXT_BLOCK_RIGHT - 4;
         gfx->fillTriangle(centerX - 5, tipY - 6, centerX + 5, tipY - 6,
                           centerX, tipY, textTableColorValue(page.textColor));

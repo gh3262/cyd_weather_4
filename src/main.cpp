@@ -348,7 +348,7 @@ static void updateAlertIndicator()
 {
     String value;
     const bool active =
-        adafruitIOManager.getFeedValue("nbr-alerts", value) && value.toInt() > 0;
+        adafruitIOManager.getFeedValue("alerts.nbr-alerts", value) && value.toInt() > 0;
     if (active == headerAlertActive)
         return;
 

@@ -96,7 +96,7 @@ void refreshHomeTemperature()
 static long readAlertCount()
 {
     String value;
-    if (!adafruitIOManager.getFeedValue("nbr-alerts", value))
+    if (!adafruitIOManager.getFeedValue("alerts.nbr-alerts", value))
         return 0;
     const long count = value.toInt();
     return count > 0 ? count : 0;

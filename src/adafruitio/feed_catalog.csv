@@ -1,8 +1,8 @@
 feed_key,display_name,category,data_type,unit,may_exceed_45_chars,refresh_policy,refresh_interval_minutes
-big-alert,Full Alert,Info Text,long_text,,TRUE,on_demand,
-headline-alert,Headline Alert,Info Text,long_text,,TRUE,on_demand,
-weather-alerts,Weather Alert Summary,Info Text,long_text,,TRUE,on_demand,
-nbr-alerts,Number of Active Alerts,Info Text,integer,,FALSE,periodic,1
+alerts.big-alert,Full Alert,Info Text,long_text,,TRUE,on_demand,
+alerts.headline-alert,Headline Alert,Info Text,long_text,,TRUE,on_demand,
+alerts.weather-alerts,Weather Alert Summary,Info Text,long_text,,TRUE,on_demand,
+alerts.nbr-alerts,Number of Active Alerts,Info Text,integer,,FALSE,periodic,1
 currentcloudcover,Current Cloud Cover,Clouds,integer,%,FALSE,periodic,1
 currentconditioncode,Current Conditions,Condition,text,,FALSE,periodic,1
 currenthumidity,Current Humidity,Humidity,integer,%,FALSE,periodic,1
@@ -123,4 +123,4 @@ pages.prcp-line,Daily Precipitation History,Precipitation,long_text,in,TRUE,page
 pages.p07-humid,Humidity Page Values,Humidity,long_text,%,TRUE,page_periodic,1
 pages.om-humid-avg,Hourly Humidity and Seven Day Bounds,Humidity,long_text,%,TRUE,page_periodic,30
 pages.p08-hist,Historic Temperatures Page,Temperature,long_text,F,TRUE,page_periodic,60
-pages.om-weatherdesc,8 Hour Outlook,Forecast,long_text,,TRUE,page_periodic,1
+pages4.om-weatherdesc,Weather Outlook,Forecast,long_text,,TRUE,page_periodic,1

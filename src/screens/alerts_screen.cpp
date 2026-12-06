@@ -50,7 +50,7 @@ static TextBlockPage alertPage()
 static long readAlertCount()
 {
     String value;
-    if (!adafruitIOManager.getFeedValue("nbr-alerts", value))
+    if (!adafruitIOManager.getFeedValue("alerts.nbr-alerts", value))
         return 0;
     const long count = value.toInt();
     return count > 0 ? count : 0;
@@ -59,8 +59,9 @@ static long readAlertCount()
 static void activateAlertFeed()
 {
     requestFailed = false;
-    const char *key = state.currentScreen == SCREEN_ALERT_DETAILS ? "weather-alerts"
-        : state.currentScreen == SCREEN_FULL_ALERT ? "big-alert" : "headline-alert";
+    const char *key = state.currentScreen == SCREEN_ALERT_DETAILS ? "alerts.weather-alerts"
+        : state.currentScreen == SCREEN_FULL_ALERT ? "alerts.big-alert"
+        : "alerts.headline-alert";
 
     if (state.currentScreen == SCREEN_ALERT_DETAILS && alertCount > 0)
     {
@@ -93,7 +94,7 @@ static void renderAlerts(bool fullRedraw)
     else if (state.currentScreen == SCREEN_ALERT_DETAILS)
     {
         if (!adafruitIOManager.getFeedHistoryEntry(
-                "weather-alerts", detailIndex, text, detailCount))
+                "alerts.weather-alerts", detailIndex, text, detailCount))
             text = "Loading...";
         else if (detailCount == 0)
             text = "No alert detail entries available.";
@@ -108,7 +109,7 @@ static void renderAlerts(bool fullRedraw)
     else
     {
         const char *key = state.currentScreen == SCREEN_FULL_ALERT
-            ? "big-alert" : "headline-alert";
+            ? "alerts.big-alert" : "alerts.headline-alert";
         if (!adafruitIOManager.getFeedValue(key, text))
             text = "Loading...";
         else if (state.currentScreen == SCREEN_ALERTS)

@@ -1,10 +1,10 @@
 #include "adafruitio_manager.h"
 
 const AdafruitIOFeedDefinition AIO_FEEDS[] = {
-    {"big-alert", "Full Alert", "Info Text", AdafruitIOValueType::LongText, "", true, AdafruitIORefreshPolicy::OnDemand},
-    {"headline-alert", "Headline Alert", "Info Text", AdafruitIOValueType::LongText, "", true, AdafruitIORefreshPolicy::OnDemand},
-    {"weather-alerts", "Weather Alert Summary", "Info Text", AdafruitIOValueType::LongText, "", true, AdafruitIORefreshPolicy::OnDemand},
-    {"nbr-alerts", "Number of Active Alerts", "Info Text", AdafruitIOValueType::Integer, "", false, AdafruitIORefreshPolicy::Periodic},
+    {"alerts.big-alert", "Full Alert", "Info Text", AdafruitIOValueType::LongText, "", true, AdafruitIORefreshPolicy::OnDemand},
+    {"alerts.headline-alert", "Headline Alert", "Info Text", AdafruitIOValueType::LongText, "", true, AdafruitIORefreshPolicy::OnDemand},
+    {"alerts.weather-alerts", "Weather Alert Summary", "Info Text", AdafruitIOValueType::LongText, "", true, AdafruitIORefreshPolicy::OnDemand},
+    {"alerts.nbr-alerts", "Number of Active Alerts", "Info Text", AdafruitIOValueType::Integer, "", false, AdafruitIORefreshPolicy::Periodic},
     {"currentcloudcover", "Current Cloud Cover", "Clouds", AdafruitIOValueType::Integer, "%", false, AdafruitIORefreshPolicy::Periodic},
     {"currentconditioncode", "Current Conditions", "Condition", AdafruitIOValueType::Text, "", false, AdafruitIORefreshPolicy::Periodic},
     {"currenthumidity", "Current Humidity", "Humidity", AdafruitIOValueType::Integer, "%", false, AdafruitIORefreshPolicy::Periodic},
@@ -125,7 +125,7 @@ const AdafruitIOFeedDefinition AIO_FEEDS[] = {
     {"pages.p08-hist", "Historic Temperatures Page", "Temperature", AdafruitIOValueType::LongText, "F", true, AdafruitIORefreshPolicy::PagePeriodic, 60},
     {"pages.om-hdd", "Daily Degree Days and Historic Average", "Temperature", AdafruitIOValueType::LongText, "", true, AdafruitIORefreshPolicy::PagePeriodic, 60},
     {"pages.p09-hdd", "Degree Days Summary", "Temperature", AdafruitIOValueType::LongText, "", true, AdafruitIORefreshPolicy::PagePeriodic},
-    {"pages.om-weatherdesc", "8 Hour Outlook", "Forecast", AdafruitIOValueType::LongText, "", true, AdafruitIORefreshPolicy::PagePeriodic},
+    {"pages4.om-weatherdesc", "Weather Outlook", "Forecast", AdafruitIOValueType::LongText, "", true, AdafruitIORefreshPolicy::PagePeriodic},
 };
 
 const size_t AIO_FEED_COUNT = sizeof(AIO_FEEDS) / sizeof(AIO_FEEDS[0]);

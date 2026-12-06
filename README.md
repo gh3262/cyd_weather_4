@@ -149,7 +149,7 @@ and redraw the content area, including spacer rows.
 
 Long-text feeds such as `om-current` use `drawTextBlockPage()` and
 `handleTextBlockPageTouch()` from `src/screens/text_block_page.h`. The text is
-word-wrapped in the same 9-point font into up to eight visible lines, honors
+word-wrapped in the same 9-point font into up to 12 visible lines, honors
 newlines, hard-breaks words too wide for a line, and replaces the unsupported
 degree symbol with a space. `firstLine` sets the first wrapped line to show,
 and the optional `lineCount` output reports the total, so a page can use its
@@ -371,7 +371,7 @@ the active screen gets priority at the next request selection. Refresh
 intervals, the shared request ceiling, and HTTP 429 pauses still apply.
 
 A red dot to the left of the header clock marks active weather alerts. It
-follows the periodic `nbr-alerts` feed: the dot shows when the count is above
+follows the periodic `alerts.nbr-alerts` feed: the dot shows when the count is above
 zero and is hidden (header color) when the count is zero or not yet loaded.
 While alerts are active, Home also shows a red "Active Alert" button between
 the temperature and the navigation bar that opens the Alerts page.
@@ -395,15 +395,15 @@ or nonpositive pressure shows `--`; invalid values are logged. This is a
 simple pressure outlook, not a description of current rain or cloud cover.
 Active alerts always replace the word with the existing tappable alert button.
 
-Alerts shows the latest `headline-alert` paragraph followed by the active count
-(for example, " - 2 Alerts"). Details fetches the newest `nbr-alerts` entries
-from `weather-alerts`, one per page, newest first. Back and Next wrap through
+Alerts shows the latest `alerts.headline-alert` paragraph followed by the active count
+(for example, " - 2 Alerts"). Details fetches the newest `alerts.nbr-alerts` entries
+from `alerts.weather-alerts`, one per page, newest first. Back and Next wrap through
 the available entries; Alerts returns to the headline page. If fewer entries
 are available than the reported count, the page notes this rather than making
 up missing entries. Tap headline or detail text to page through long entries,
 wrapping back to the beginning.
 
-Full Alert shows the latest `big-alert` value without truncation, with Up and
+Full Alert shows the latest `alerts.big-alert` value without truncation, with Up and
 Down paging through its wrapped text and Back returning to the headline.
 Each alert view fetches its text when entered; a changed alert count also
 requests fresh text and resets scrolling. When the count is zero or unavailable,
@@ -417,7 +417,7 @@ produces a logged error and an explanatory Details message, not a truncated list
 |---|---|---|---|---|---|
 | Home | Now | Forecast | — | Details | System |
 | Details | Back | — | — | — | Home |
-| 8 Hour Outlook | Back | — | — | — | Home |
+| Weather Outlook | Back | — | — | — | Home |
 | Degree Days | Back | — | — | — | Home |
 | Degree Days Summary | Back | Chart | — | — | Home |
 | Precipitation | Back | Daily | — | Hourly | Home |
@@ -455,13 +455,13 @@ the existing Back routes when entered from a chart.
 
 Buttons keep a consistent position across screens. Summary shows the
 `om-current` feed; its More button (*) appears only when the text needs
-more than eight lines. More shows the second page and changes to Up, which
-returns to the top. Summary's Forecast button opens the same 14 forecast
+more than 12 lines. More advances through the text and changes to Up on the
+last page, which returns to the top. Summary's Forecast button opens the same 14 forecast
 pages as Home's Forecast button. Forecast cycles through `nws.00`–`nws.13`: Next and
 Back move forward and backward, wrapping at either end, and Today jumps back
 to `nws.00`. Nighttime forecasts (first two words contain "night", any case,
 such as "Tonight" or "Tuesday Night") use a
-dark gray background; daytime forecasts use olive green. When a forecast is longer than eight lines, a small arrow appears
+dark gray background; daytime forecasts use olive green. When a forecast is longer than 12 lines, a small arrow appears
 at the bottom right; tap the text to page down (it wraps to the top). Forecast loads `nws.00`–`nws.04` when opened, then
 fetches the next two forecasts in the browsing direction. Button 5 returns Home on
 all screens except Home, where it opens System. The System screen also has
@@ -475,7 +475,7 @@ Snapshot's **History** button opens **Historic Temps**, a plain text page in
 the forecast layout and font. It reads `pages.p08-hist`, two double-quoted
 CSV fields: the page title (for example `Historic Temps 11-28`) and the body
 text. The body's embedded line breaks are kept and long lines wrap; when the
-text needs more than eight lines, the small arrow appears and tapping the text
+text needs more than 12 lines, the small arrow appears and tapping the text
 pages down, wrapping back to the top. The feed is fetched on entry and
 refreshed hourly while the page is open. A doubled quote (`""`) inside a field
 decodes to one literal quote. Malformed payloads are logged and the last valid
@@ -524,13 +524,18 @@ respectively. The top-right **Wind** button opens Wind; **Clouds** directly
 below it opens Clouds. The fourth-row **AQI** button opens Air Quality;
 the slot above it is **Humid**, opening the Humidity page.
 The fifth row contains **Deg Day** on the left and **Desc** on the right,
-opening Degree Days Summary and 8 Hour Outlook respectively. Only Back and Home
+opening Degree Days Summary and Weather Outlook respectively. Only Back and Home
 remain in the bottom navigation bar. The right third shows the
 thermometer using `feed-avg` in red and `currenttemperatureapparent` in cyan,
 on a 10 to 100 F scale. The tube is centered in its panel, with Fahrenheit
 ticks on the left and Celsius ticks on the right (enabled by
 `ThermometerWidgetOptions::showCelsiusScale`). Until a temperature is available it shows `-- F`
 instead of a default reading.
+
+**Desc** reads the `pages4.om-weatherdesc` JSON array once per minute while
+open. Each object's `wthr` text is drawn in its `clr` color, including day
+separators. The first 12 entries appear on the left and the next 12 on the
+right; long lines are shortened and `+ more` indicates additional entries.
 
 **Deg Day** opens Degree Days Summary. Its **Chart** button opens Degree Days,
 a 28-day chart from `pages.om-hdd` (refreshed

@@ -23,10 +23,14 @@ static TextBlockPage summaryPage()
         enterSnapshotScreen,
         {nullptr, nullptr},
         {"Forecast", enterForecastScreen},
+        nullptr,
+        nullptr,
+        0,
     };
     if (summaryScrollable)
     {
-        page.button2 = {summaryFirstLine > 0 ? "Up" : "More", toggleSummaryPage};
+        const bool atEnd = summaryFirstLine + TEXT_BLOCK_VISIBLE_LINES >= summaryLineCount;
+        page.button2 = {atEnd ? "Up" : "More", toggleSummaryPage};
     }
     return page;
 }
@@ -57,9 +61,12 @@ static void toggleSummaryPage()
     const size_t lastStart = summaryLineCount > TEXT_BLOCK_VISIBLE_LINES
         ? summaryLineCount - TEXT_BLOCK_VISIBLE_LINES
         : 0;
-    summaryFirstLine = summaryFirstLine > 0 ? 0 : lastStart;
+    if (summaryFirstLine >= lastStart)
+        summaryFirstLine = 0;
+    else
+        summaryFirstLine = min(summaryFirstLine + TEXT_BLOCK_VISIBLE_LINES - 1, lastStart);
     refreshTextBlockPageText(summaryPage(), &summaryLineCount);
-    drawNav2(summaryFirstLine > 0 ? "Up" : "More");
+    drawNav2(summaryFirstLine >= lastStart ? "Up" : "More");
 }
 
 void drawSummaryScreen()

@@ -1,6 +1,14 @@
 
 This directory is intended for PlatformIO Test Runner and project tests.
 
+Text block layout and summary paging native tests
+------------------------------------------------
+Checks the 12-line layout and overflow-arrow clearance, plus Summary paging
+at the overflow boundary, across multiple pages, and after a shorter update.
+
+g++ -std=c++11 -Wall -Wextra -Werror -Itest\text_block_page\stubs -Itest\numeric_history\stubs -Iinclude -Isrc src\screens\summary_screen.cpp test\text_block_page\test_main.cpp -o "$env:TEMP\cyd-text-block-tests.exe"
+if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-text-block-tests.exe" }
+
 Degree Days summary native tests
 --------------------------------
 The summary tests cover the supplied JSON, field ordering, malformed updates,
@@ -26,6 +34,14 @@ Checks stable calibration capture and normal press settling: the exact 100 ms
 boundary, one action per hold, short-press cancellation, and timer rollover.
 g++ -std=c++11 -Wall -Wextra -Werror -Iinclude test\touch_calibration\test_main.cpp -o "$env:TEMP\cyd-touch-calibration-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-touch-calibration-tests.exe" }
+
+Weather outlook native tests
+----------------------------
+Checks the JSON feed, per-entry colors, two-column layout, overflow handling,
+invalid input, refresh caching, and navigation using a recording display.
+
+g++ -std=c++11 -Wall -Wextra -Werror -Itest\weather_outlook\stubs -Itest\numeric_history\stubs -Iinclude -Isrc "-I.pio\libdeps\esp32dev\ArduinoJson\src" src\adafruitio\feed_catalog.cpp src\screens\eight_hour_outlook_screen.cpp test\weather_outlook\test_main.cpp -o "$env:TEMP\cyd-weather-outlook-tests.exe"
+if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-weather-outlook-tests.exe" }
 
 Details grid native tests
 -------------------------
