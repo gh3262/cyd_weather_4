@@ -113,6 +113,10 @@ static uint32_t displayedBucket = 0;
 static HistoryChartStyle displayedStyle = HistoryChartStyle::Line;
 static double displayedReferenceLineY = NAN;
 static std::vector<std::string> tableValues;
+static std::vector<std::string> tableSecondaryValues;
+static size_t tableSecondaryFirstRow = 0;
+static int tableValueColumnX = 0;
+static int tableSecondaryColumnX = 0;
 static std::string navLabels[5];
 
 static void check(bool condition, const char *message)
@@ -181,6 +185,12 @@ bool drawTextTablePage(const TextTablePage &page)
     tableValues.clear();
     for (size_t i = 0; i < page.rowCount; ++i)
         tableValues.emplace_back(page.rows[i].value ? page.rows[i].value : "");
+    tableSecondaryValues.clear();
+    for (size_t i = 0; i < page.secondaryColumn.count; ++i)
+        tableSecondaryValues.emplace_back(page.secondaryColumn.values[i]);
+    tableSecondaryFirstRow = page.secondaryColumn.firstRow;
+    tableValueColumnX = page.valueColumnX;
+    tableSecondaryColumnX = page.secondaryColumn.x;
     return true;
 }
 bool refreshTextTablePageRows(const TextTablePage &page) { return drawTextTablePage(page); }
@@ -241,8 +251,9 @@ static const char *baroPage =
     "[\"1013.03\",\"falling\",\"1013.02\",\"falling\",\"1012.65\",\"falling\","
     "\"1014.04\",\"rising\",\"1015.74\",\"steady\",\"1019.44\",\"steady\"]";
 static const char *astroPage =
-    "[\"6:23 AM\",\"5:01 PM\",\"3:49 AM\",\"3:19 PM\",\"Waning Crescent\","
-    "\"78%\",\"12.4 days\",\"143.2 degrees\"]";
+    "[\"6:53 AM\",\"4:46 PM\",\"5:48 AM\",\"3:32 PM\",\"Waning Crescent\","
+    "\"9.2%\",\"26.64 days\",\"332 deg\",\"New Moon: 12/08\","
+    "\"First Quarter: 12/16\",\"Full Moon: 12/23\",\"Third Quarter: 12/31\"]";
 static const char *humidityPage =
     "[\"74\",\"33.6\",\"41.3\",\"75\",\"33.5\",\"40.8\","
     "\"77\",\"33.4\",\"40.0\",\"82\",\"33.4\",\"38.4\","
@@ -635,19 +646,20 @@ int main(int argc, char **argv)
           std::strcmp(barometer[0].data(), "1013.03") == 0 &&
           std::strcmp(barometer[10].data(), "1019.44") == 0, "barometer pair ordering");
     check(!parseAstronomicalPageValues(astroPage, astronomical, daylight) &&
-          daylight == 638, "supplied sunrise/sunset calculate 10:38 daylight");
+          daylight == 593, "supplied sunrise/sunset calculate 9:53 daylight");
     int minutes;
     check(parseAstronomicalClock("12:00 AM", minutes) && minutes == 0 &&
           parseAstronomicalClock("12:00 PM", minutes) && minutes == 720,
           "12 AM/PM boundary conversion");
     check(!parseAstronomicalPageValues(
-        "[\"11:30 PM\",\"1:00 AM\",\"\",\"\",\"Full Moon\",\"\",\"\",\"\"]",
+        "[\"11:30 PM\",\"1:00 AM\",\"\",\"\",\"Full Moon\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
         astronomical, daylight) &&
           daylight == 90, "overnight clock duration and absent moon events");
     const AstronomicalPageValues previousAstro = astronomical;
     for (const char *invalid : {"{}", "[]", "[1,2,3,4,5]",
-        "[\"6:23 AM\",\"25:00 PM\",\"\",\"\",\"Full Moon\",\"\",\"\",\"\"]",
-        "[\"0:23 AM\",\"5:01 PM\",\"\",\"\",\"Full Moon\",\"\",\"\",\"\"]"})
+        "[\"6:23 AM\",\"5:01 PM\",\"\",\"\",\"Full Moon\",\"\",\"\",\"\"]",
+        "[\"6:23 AM\",\"25:00 PM\",\"\",\"\",\"Full Moon\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+        "[\"0:23 AM\",\"5:01 PM\",\"\",\"\",\"Full Moon\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"})
     {
         check(parseAstronomicalPageValues(invalid, astronomical, daylight) != nullptr &&
               astronomical == previousAstro && daylight == 90, "invalid Astro is rejected atomically");
@@ -1775,14 +1787,22 @@ int main(int argc, char **argv)
     cache("pages4.p05-astro", astroPage);
     enterAstronomicalScreen();
     assertOnlyFeed("pages4.p05-astro");
-    check(tableValues.size() == 11 && tableValues[0] == "6:23 AM" &&
-          tableValues[2] == "10:38" && tableValues[7] == "Waning Crescent" &&
-          tableValues[8] == "78%" && tableValues[9] == "12.4 days" &&
-          tableValues[10] == "143.2 degrees",
-          "Astro uses updated feed and displays moon details below phase");
+    check(tableValues.size() == 11 && tableValues[0] == "6:53 AM" &&
+          tableValues[2] == "9:53" && tableValues[4] == "Waning Crescent" &&
+          tableValues[5] == "5:48 AM" && tableValues[6] == "3:32 PM" &&
+          tableValues[7].empty() && tableValues[8] == "9.2%" &&
+          tableValues[9] == "26.64 days" && tableValues[10] == "332 deg",
+          "Astro shows Moon Phase above Moonrise/Moonset and moon details below");
+    check(tableValueColumnX == 135 && tableSecondaryColumnX == 255 &&
+          tableSecondaryFirstRow == 7 && tableSecondaryValues.size() == 4 &&
+          tableSecondaryValues[0] == "New Moon: 12/08" &&
+          tableSecondaryValues[3] == "Third Quarter: 12/31",
+          "Astro upcoming phases start right of center beside the spacer above Illumination");
     cache("pages4.p05-astro", "[]");
     refreshAstronomicalResults();
-    check(tableValues[0] == "--" && tableValues[2] == "--", "bad Astro shows explicit missing values");
+    check(tableValues[0] == "--" && tableValues[2] == "--" &&
+          tableSecondaryValues.size() == 4 && tableSecondaryValues[0] == "--",
+          "bad Astro shows explicit missing values");
     handleAstronomicalTouch(1, 0);
     check(state.currentScreen == SCREEN_DETAILS, "Astro Back route");
     testAqiScreen();

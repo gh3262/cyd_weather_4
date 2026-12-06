@@ -12,8 +12,10 @@ struct RenderedTableRow
 {
     String label;
     String value;
+    String secondaryValue;
     TextTableColor labelColor;
     TextTableColor valueColor;
+    TextTableColor secondaryColor;
 };
 
 static RenderedTableRow renderedRows[TEXT_TABLE_MAX_ROWS];
@@ -21,6 +23,9 @@ static bool tableCacheValid = false;
 static size_t renderedRowCount = 0;
 static int renderedValueColumnX = 0;
 static uint16_t renderedBackgroundColor = 0;
+static int renderedSecondaryX = 0;
+static size_t renderedSecondaryFirstRow = 0;
+static size_t renderedSecondaryCount = 0;
 
 uint16_t textTableColorValue(TextTableColor color)
 {
@@ -43,6 +48,26 @@ static bool isValidButton(const TextTableButton &button)
     return (button.label == nullptr) == (button.action == nullptr);
 }
 
+static bool isValidSecondaryColumn(const TextTablePage &page)
+{
+    const TextTableColumn &column = page.secondaryColumn;
+    return column.count == 0 ||
+           (column.values &&
+            column.x > page.valueColumnX &&
+            column.x < SCREEN_WIDTH &&
+            column.firstRow < page.rowCount &&
+            column.count <= page.rowCount - column.firstRow);
+}
+
+static const char *secondaryValueForRow(const TextTablePage &page, size_t row)
+{
+    const TextTableColumn &column = page.secondaryColumn;
+    if (row < column.firstRow || row - column.firstRow >= column.count)
+        return nullptr;
+    const char *value = column.values[row - column.firstRow];
+    return value ? value : "";
+}
+
 static bool isValidPage(const TextTablePage &page)
 {
     return page.title &&
@@ -51,6 +76,7 @@ static bool isValidPage(const TextTablePage &page)
            page.valueColumnX > TEXT_TABLE_GUTTER_WIDTH &&
            page.valueColumnX < SCREEN_WIDTH &&
            (page.rowCount == 0 || page.rows) &&
+           isValidSecondaryColumn(page) &&
            isValidButton(page.button2) &&
            isValidButton(page.button4);
 }
@@ -60,16 +86,23 @@ bool refreshTextTablePageRows(const TextTablePage &page)
     if (page.valueColumnX <= TEXT_TABLE_GUTTER_WIDTH ||
         page.valueColumnX >= SCREEN_WIDTH ||
         page.rowCount > TEXT_TABLE_MAX_ROWS ||
-        (page.rowCount > 0 && !page.rows))
+        (page.rowCount > 0 && !page.rows) ||
+        !isValidSecondaryColumn(page))
     {
         Serial.println("Text table: invalid row definition.");
         return false;
     }
 
+    const TextTableColumn &secondary = page.secondaryColumn;
+    const int secondaryX = secondary.count ? secondary.x : 0;
+    const size_t secondaryFirstRow = secondary.count ? secondary.firstRow : 0;
     const bool reset = !tableCacheValid ||
         renderedRowCount != page.rowCount ||
         renderedValueColumnX != page.valueColumnX ||
-        renderedBackgroundColor != page.backgroundColor;
+        renderedBackgroundColor != page.backgroundColor ||
+        renderedSecondaryX != secondaryX ||
+        renderedSecondaryFirstRow != secondaryFirstRow ||
+        renderedSecondaryCount != secondary.count;
     if (reset)
     {
         gfx->fillRect(
@@ -83,23 +116,36 @@ bool refreshTextTablePageRows(const TextTablePage &page)
         const TextTableRow &row = page.rows[i];
         const char *label = row.label ? row.label : "";
         const char *value = row.value ? row.value : "";
+        const char *secondaryValue = secondaryValueForRow(page, i);
         RenderedTableRow &previous = renderedRows[i];
         const bool labelChanged = reset || previous.label != label ||
             previous.labelColor != row.labelColor;
         const bool valueChanged = reset || previous.value != value ||
             previous.valueColor != row.valueColor;
-        if (!labelChanged && !valueChanged)
+        const bool secondaryChanged = secondaryValue &&
+            (reset || previous.secondaryValue != secondaryValue ||
+             previous.secondaryColor != secondary.color);
+        if (!labelChanged && !valueChanged && !secondaryChanged)
             continue;
 
         const int baseline = TEXT_TABLE_FIRST_BASELINE +
                              static_cast<int>(i) * TEXT_TABLE_ROW_SPACING;
+        // Primary redraws stop at the secondary column so its value survives.
+        const int primaryRight = secondaryValue ? secondary.x : SCREEN_WIDTH;
 
-        if (!reset)
+        if (!reset && (labelChanged || valueChanged))
         {
             const int clearX = labelChanged ? 0 : page.valueColumnX;
             gfx->fillRect(
                 clearX, baseline - TEXT_TABLE_ROW_ASCENT,
-                SCREEN_WIDTH - clearX, TEXT_TABLE_ROW_SPACING,
+                primaryRight - clearX, TEXT_TABLE_ROW_SPACING,
+                page.backgroundColor);
+        }
+        if (!reset && secondaryChanged)
+        {
+            gfx->fillRect(
+                secondary.x, baseline - TEXT_TABLE_ROW_ASCENT,
+                SCREEN_WIDTH - secondary.x, TEXT_TABLE_ROW_SPACING,
                 page.backgroundColor);
         }
 
@@ -114,19 +160,33 @@ bool refreshTextTablePageRows(const TextTablePage &page)
             gfx->print(label);
         }
 
-        // A label change clears the whole row, including its value.
-        gfx->setTextColor(textTableColorValue(row.valueColor));
-        gfx->setCursor(page.valueColumnX, baseline);
-        gfx->print(value);
+        // A label change clears the primary row, including its value.
+        if (labelChanged || valueChanged)
+        {
+            gfx->setTextColor(textTableColorValue(row.valueColor));
+            gfx->setCursor(page.valueColumnX, baseline);
+            gfx->print(value);
+        }
+        if (secondaryChanged)
+        {
+            gfx->setTextColor(textTableColorValue(secondary.color));
+            gfx->setCursor(secondary.x, baseline);
+            gfx->print(secondaryValue);
+        }
 
         previous.label = label;
         previous.value = value;
+        previous.secondaryValue = secondaryValue ? secondaryValue : "";
         previous.labelColor = row.labelColor;
         previous.valueColor = row.valueColor;
+        previous.secondaryColor = secondary.color;
     }
     renderedRowCount = page.rowCount;
     renderedValueColumnX = page.valueColumnX;
     renderedBackgroundColor = page.backgroundColor;
+    renderedSecondaryX = secondaryX;
+    renderedSecondaryFirstRow = secondaryFirstRow;
+    renderedSecondaryCount = secondary.count;
     tableCacheValid = true;
 
     gfx->setTextColor(COLOR_TEXT);

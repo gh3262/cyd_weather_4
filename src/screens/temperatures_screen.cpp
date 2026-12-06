@@ -42,6 +42,7 @@ static TextTablePage temperaturesPage(const TextTableRow *rows)
         enterDetailsScreen,
         {"Daily", enterTemperatureDailyScreen},
         {"History", enterTemperatureHistoryScreen},
+        {0, 0, nullptr, 0, TextTableColor::White},
     };
 }
 

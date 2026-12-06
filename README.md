@@ -966,21 +966,24 @@ in flight, the response is discarded. On-demand forecast/alert caching is
 unchanged.
 
 Astronomical shows Sunrise, Sunset, Daylight, Moonrise, Moonset, Moon Phase,
-Illumination, Moon Age, and Moon Angle using `pages4.p05-astro`, an array of
-eight values in sunrise, sunset, moonrise, moonset, moon phase, illumination,
-moon age, and moon angle order. Times are already local clock strings such as
+Illumination, Moon Age, Moon Angle, and the next four moon phases using
+`pages4.p05-astro`, an array of twelve strings in sunrise, sunset, moonrise,
+moonset, moon phase, illumination, moon age, moon angle, then four upcoming
+phase strings (such as `New Moon: 12/08`) in date order. Times are already local clock strings such as
 `6:23 AM`; moon phase is already a readable name such as `Waning Crescent`.
 Missing values show
 `--`. Sun labels are yellow and moon labels are cyan. Feeds are activated
 when the page opens and the table redraws when displayed values change.
 Back returns to Details; Home returns directly to Home.
 Daylight is calculated from the sunrise and sunset clock values and displayed
-as hours and minutes (`10:38` for `6:23 AM` to `5:01 PM`). Invalid sunrise/sunset
+as hours and minutes (`9:53` for `6:53 AM` to `4:46 PM`). Invalid sunrise/sunset
 strings reject the snapshot with a logged error and show `--`.
-Blank rows separate Daylight from Moonrise and Moonset from Moon Phase; the
-three new moon values follow Moon Phase.
-Blank rows separate Daylight
-from Moonrise and Moonset from Moon Phase.
+The page uses two columns. Left values start at x=135. A blank row separates
+Daylight from Moon Phase, which sits above Moonrise and Moonset. Another
+blank row separates Moonset from Illumination, Moon Age, and Moon Angle.
+The four upcoming phases are drawn at 15 px right of center (x=255), starting
+on that blank row and continuing beside Illumination, Moon Age, and Moon Angle.
+No date shares a row with the long Moon Phase name.
 
 AQI reads `pages.p06-aqi` on entry and every 30 minutes while open. Its text
 array contains current AQI/category/`#RRGGBB` color, the data timestamp, today's

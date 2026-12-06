@@ -25,6 +25,16 @@ struct TextTableButton
     void (*action)();
 };
 
+// Optional right-hand value column covering rows [firstRow, firstRow + count).
+struct TextTableColumn
+{
+    int x;
+    size_t firstRow;
+    const char *const *values;
+    size_t count;
+    TextTableColor color;
+};
+
 struct TextTablePage
 {
     const char *title;
@@ -35,6 +45,7 @@ struct TextTablePage
     void (*backAction)();
     TextTableButton button2;
     TextTableButton button4;
+    TextTableColumn secondaryColumn;
 };
 
 uint16_t textTableColorValue(TextTableColor color);

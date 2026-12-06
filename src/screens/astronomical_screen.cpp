@@ -9,7 +9,12 @@ static const char *const ASTRONOMICAL_FEED_KEYS[] = {
 };
 
 static const size_t ASTRONOMICAL_ROW_COUNT = 8;
+static const size_t ASTRONOMICAL_UPCOMING_COUNT = 4;
 static const size_t ASTRONOMICAL_DISPLAY_ROW_COUNT = ASTRONOMICAL_ROW_COUNT + 3;
+// Upcoming phases start on the spacer row above Illumination.
+static const size_t ASTRONOMICAL_UPCOMING_FIRST_ROW = 7;
+static const int ASTRONOMICAL_VALUE_COLUMN_X = 135;
+static const int ASTRONOMICAL_UPCOMING_COLUMN_X = SCREEN_WIDTH / 2 + 15;
 
 static const char *const ASTRONOMICAL_LABELS[ASTRONOMICAL_ROW_COUNT] = {
     "Sunrise",
@@ -24,22 +29,32 @@ static const char *const ASTRONOMICAL_LABELS[ASTRONOMICAL_ROW_COUNT] = {
 
 static String astronomicalValues[ASTRONOMICAL_ROW_COUNT];
 static String renderedAstronomicalValues[ASTRONOMICAL_ROW_COUNT];
+static String upcomingValues[ASTRONOMICAL_UPCOMING_COUNT];
+static String renderedUpcomingValues[ASTRONOMICAL_UPCOMING_COUNT];
 static String daylightValue;
 static String renderedDaylightValue;
 static bool forceAstronomicalRender = true;
 static String lastAstronomicalPayload;
 
-static TextTablePage astronomicalPage(const TextTableRow *rows)
+static TextTablePage astronomicalPage(const TextTableRow *rows,
+                                      const char *const *upcoming)
 {
     return {
         "Astronomical",
         CYD_NAVY,
-        150,
+        ASTRONOMICAL_VALUE_COLUMN_X,
         rows,
         rows ? ASTRONOMICAL_DISPLAY_ROW_COUNT : 0,
         enterDetailsScreen,
         {nullptr, nullptr},
         {nullptr, nullptr},
+        {
+            ASTRONOMICAL_UPCOMING_COLUMN_X,
+            ASTRONOMICAL_UPCOMING_FIRST_ROW,
+            upcoming,
+            rows && upcoming ? ASTRONOMICAL_UPCOMING_COUNT : 0,
+            TextTableColor::White,
+        },
     };
 }
 
@@ -63,6 +78,14 @@ static void updateAstronomicalRows(bool redrawPage)
             astronomicalValues[i] = "--";
         changed = changed || astronomicalValues[i] != renderedAstronomicalValues[i];
     }
+    for (size_t i = 0; i < ASTRONOMICAL_UPCOMING_COUNT; ++i)
+    {
+        upcomingValues[i] = available && !error
+            ? String(pageValues[ASTRONOMICAL_ROW_COUNT + i].data()) : String("--");
+        if (upcomingValues[i].isEmpty())
+            upcomingValues[i] = "--";
+        changed = changed || upcomingValues[i] != renderedUpcomingValues[i];
+    }
     char daylight[6];
     snprintf(daylight, sizeof(daylight), "%d:%02d", daylightMinutes / 60, daylightMinutes % 60);
     daylightValue = available && !error ? String(daylight) : String("--");
@@ -70,11 +93,12 @@ static void updateAstronomicalRows(bool redrawPage)
     if (!changed)
         return;
 
+    // Feed order -> display row; Moon Phase sits above Moonrise/Moonset.
+    static const size_t DISPLAY_ROWS[ASTRONOMICAL_ROW_COUNT] = {0, 1, 5, 6, 4, 8, 9, 10};
     TextTableRow rows[ASTRONOMICAL_DISPLAY_ROW_COUNT] = {};
     for (size_t i = 0; i < ASTRONOMICAL_ROW_COUNT; ++i)
     {
-        const size_t displayRow = i + (i >= 2 ? 2 : 0) + (i >= 4 ? 1 : 0);
-        rows[displayRow] = {
+        rows[DISPLAY_ROWS[i]] = {
             ASTRONOMICAL_LABELS[i],
             astronomicalValues[i].c_str(),
             i < 2 ? TextTableColor::Yellow : TextTableColor::Cyan,
@@ -88,7 +112,11 @@ static void updateAstronomicalRows(bool redrawPage)
         TextTableColor::White,
     };
 
-    const TextTablePage page = astronomicalPage(rows);
+    const char *upcoming[ASTRONOMICAL_UPCOMING_COUNT];
+    for (size_t i = 0; i < ASTRONOMICAL_UPCOMING_COUNT; ++i)
+        upcoming[i] = upcomingValues[i].c_str();
+
+    const TextTablePage page = astronomicalPage(rows, upcoming);
     const bool rendered = redrawPage
         ? drawTextTablePage(page)
         : refreshTextTablePageRows(page);
@@ -96,6 +124,8 @@ static void updateAstronomicalRows(bool redrawPage)
     {
         for (size_t i = 0; i < ASTRONOMICAL_ROW_COUNT; ++i)
             renderedAstronomicalValues[i] = astronomicalValues[i];
+        for (size_t i = 0; i < ASTRONOMICAL_UPCOMING_COUNT; ++i)
+            renderedUpcomingValues[i] = upcomingValues[i];
         renderedDaylightValue = daylightValue;
         forceAstronomicalRender = false;
     }
@@ -120,7 +150,7 @@ void enterAstronomicalScreen()
 
 void handleAstronomicalTouch(int x, int y)
 {
-    handleTextTablePageTouch(astronomicalPage(nullptr), x, y);
+    handleTextTablePageTouch(astronomicalPage(nullptr, nullptr), x, y);
 }
 
 void refreshAstronomicalResults()
