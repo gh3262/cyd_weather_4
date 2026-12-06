@@ -965,9 +965,10 @@ in-flight request. If navigation deactivates a page feed while its request is
 in flight, the response is discarded. On-demand forecast/alert caching is
 unchanged.
 
-Astronomical shows Sunrise, Sunset, Daylight, Moonrise, Moonset, and Moon Phase using
-`pages.p05-astro`, an array of five strings in sunrise, sunset, moonrise,
-moonset, moon phase order. Times are already local clock strings such as
+Astronomical shows Sunrise, Sunset, Daylight, Moonrise, Moonset, Moon Phase,
+Illumination, Moon Age, and Moon Angle using `pages4.p05-astro`, an array of
+eight values in sunrise, sunset, moonrise, moonset, moon phase, illumination,
+moon age, and moon angle order. Times are already local clock strings such as
 `6:23 AM`; moon phase is already a readable name such as `Waning Crescent`.
 Missing values show
 `--`. Sun labels are yellow and moon labels are cyan. Feeds are activated
@@ -976,6 +977,8 @@ Back returns to Details; Home returns directly to Home.
 Daylight is calculated from the sunrise and sunset clock values and displayed
 as hours and minutes (`10:38` for `6:23 AM` to `5:01 PM`). Invalid sunrise/sunset
 strings reject the snapshot with a logged error and show `--`.
+Blank rows separate Daylight from Moonrise and Moonset from Moon Phase; the
+three new moon values follow Moon Phase.
 Blank rows separate Daylight
 from Moonrise and Moonset from Moon Phase.
 

@@ -63,7 +63,7 @@ inline const char *parseWeatherPageValues(const char *json,
 
 using WindPageValues = WeatherPageValues<18>;
 using BarometerPageValues = WeatherPageValues<12>;
-using AstronomicalPageValues = WeatherPageValues<5>;
+using AstronomicalPageValues = WeatherPageValues<8>;
 
 inline const char *parseWindPageValues(const char *json, WindPageValues &values)
 {

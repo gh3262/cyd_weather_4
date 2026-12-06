@@ -2,7 +2,7 @@
 
 #include "app.h"
 
-static const size_t TEXT_TABLE_MAX_ROWS = 8;
+static const size_t TEXT_TABLE_MAX_ROWS = 11;
 static const int TEXT_TABLE_GUTTER_WIDTH = 20;
 static const int TEXT_TABLE_FIRST_BASELINE = 50;
 static const int TEXT_TABLE_ROW_SPACING = 19;

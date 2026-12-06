@@ -5,10 +5,10 @@
 #include "screens/weather_page_values.h"
 
 static const char *const ASTRONOMICAL_FEED_KEYS[] = {
-    "pages.p05-astro",
+    "pages4.p05-astro",
 };
 
-static const size_t ASTRONOMICAL_ROW_COUNT = 5;
+static const size_t ASTRONOMICAL_ROW_COUNT = 8;
 static const size_t ASTRONOMICAL_DISPLAY_ROW_COUNT = ASTRONOMICAL_ROW_COUNT + 3;
 
 static const char *const ASTRONOMICAL_LABELS[ASTRONOMICAL_ROW_COUNT] = {
@@ -17,6 +17,9 @@ static const char *const ASTRONOMICAL_LABELS[ASTRONOMICAL_ROW_COUNT] = {
     "Moonrise",
     "Moonset",
     "Moon Phase",
+    "Illumination",
+    "Moon Age",
+    "Moon Angle",
 };
 
 static String astronomicalValues[ASTRONOMICAL_ROW_COUNT];
@@ -103,7 +106,7 @@ void drawAstronomicalScreen()
     if (!adafruitIOManager.setActiveFeeds(
             ASTRONOMICAL_FEED_KEYS, 1))
     {
-        Serial.println("Astronomical: could not activate pages.p05-astro.");
+        Serial.println("Astronomical: could not activate pages4.p05-astro.");
     }
     forceAstronomicalRender = true;
     updateAstronomicalRows(true);

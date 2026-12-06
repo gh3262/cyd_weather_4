@@ -241,7 +241,8 @@ static const char *baroPage =
     "[\"1013.03\",\"falling\",\"1013.02\",\"falling\",\"1012.65\",\"falling\","
     "\"1014.04\",\"rising\",\"1015.74\",\"steady\",\"1019.44\",\"steady\"]";
 static const char *astroPage =
-    "[\"6:23 AM\",\"5:01 PM\",\"3:49 AM\",\"3:19 PM\",\"Waning Crescent\"]";
+    "[\"6:23 AM\",\"5:01 PM\",\"3:49 AM\",\"3:19 PM\",\"Waning Crescent\","
+    "\"78%\",\"12.4 days\",\"143.2 degrees\"]";
 static const char *humidityPage =
     "[\"74\",\"33.6\",\"41.3\",\"75\",\"33.5\",\"40.8\","
     "\"77\",\"33.4\",\"40.0\",\"82\",\"33.4\",\"38.4\","
@@ -266,7 +267,7 @@ static const char *parsePayload(const std::string &key, const char *payload)
     if (key == "pages.p02-precipitation") return parsePrecipitationPageValues(payload, precipitation);
     if (key == "pages.p03-wind") return parseWindPageValues(payload, wind);
     if (key == "pages.p04-baro") return parseBarometerPageValues(payload, barometer);
-    if (key == "pages.p05-astro") return parseAstronomicalPageValues(payload, astronomical, daylight);
+    if (key == "pages4.p05-astro") return parseAstronomicalPageValues(payload, astronomical, daylight);
     SnapshotHistoryResult histories[3];
     if (key == "pages.baro-trend" || key == "pages.baro-forecasttrend")
         return parseBarometerTrendHistory(payload, histories);
@@ -640,12 +641,13 @@ int main(int argc, char **argv)
           parseAstronomicalClock("12:00 PM", minutes) && minutes == 720,
           "12 AM/PM boundary conversion");
     check(!parseAstronomicalPageValues(
-        "[\"11:30 PM\",\"1:00 AM\",\"\",\"\",\"Full Moon\"]", astronomical, daylight) &&
+        "[\"11:30 PM\",\"1:00 AM\",\"\",\"\",\"Full Moon\",\"\",\"\",\"\"]",
+        astronomical, daylight) &&
           daylight == 90, "overnight clock duration and absent moon events");
     const AstronomicalPageValues previousAstro = astronomical;
     for (const char *invalid : {"{}", "[]", "[1,2,3,4,5]",
-        "[\"6:23 AM\",\"25:00 PM\",\"\",\"\",\"Full Moon\"]",
-        "[\"0:23 AM\",\"5:01 PM\",\"\",\"\",\"Full Moon\"]"})
+        "[\"6:23 AM\",\"25:00 PM\",\"\",\"\",\"Full Moon\",\"\",\"\",\"\"]",
+        "[\"0:23 AM\",\"5:01 PM\",\"\",\"\",\"Full Moon\",\"\",\"\",\"\"]"})
     {
         check(parseAstronomicalPageValues(invalid, astronomical, daylight) != nullptr &&
               astronomical == previousAstro && daylight == 90, "invalid Astro is rejected atomically");
@@ -1770,13 +1772,15 @@ int main(int argc, char **argv)
     handleCloudsTouch(1, 0);
     check(state.currentScreen == SCREEN_DETAILS, "Clouds Back returns to Details");
 
-    cache("pages.p05-astro", astroPage);
+    cache("pages4.p05-astro", astroPage);
     enterAstronomicalScreen();
-    assertOnlyFeed("pages.p05-astro");
-    check(tableValues.size() == 8 && tableValues[0] == "6:23 AM" &&
-          tableValues[2] == "10:38" && tableValues[7] == "Waning Crescent",
-          "Astro retains layout, local clock strings, daylight, and moon phase");
-    cache("pages.p05-astro", "[]");
+    assertOnlyFeed("pages4.p05-astro");
+    check(tableValues.size() == 11 && tableValues[0] == "6:23 AM" &&
+          tableValues[2] == "10:38" && tableValues[7] == "Waning Crescent" &&
+          tableValues[8] == "78%" && tableValues[9] == "12.4 days" &&
+          tableValues[10] == "143.2 degrees",
+          "Astro uses updated feed and displays moon details below phase");
+    cache("pages4.p05-astro", "[]");
     refreshAstronomicalResults();
     check(tableValues[0] == "--" && tableValues[2] == "--", "bad Astro shows explicit missing values");
     handleAstronomicalTouch(1, 0);
