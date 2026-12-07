@@ -591,11 +591,11 @@ to distinguish allocation/JSON failures, HTTP errors, and retry delays.
 
 Details provides a two-column, five-row button grid in the left two-thirds
 of the content area. The left column contains **Temperature**, **Barometer**, **Precipitation**,
-and **Astro**, opening Temperatures, Barometer, Precipitation, and Astronomical,
+and **Astronomical**, opening Temperatures, Barometer, Precipitation, and Astronomical,
 respectively. The top-right **Wind** button opens Wind; **Clouds** directly
 below it opens Clouds. The fourth-row **AQI** button opens Air Quality;
 the slot above it is **Humidity**, opening the Humidity page.
-The fifth row contains **Degree Days** on the left and **Desc** on the right,
+The fifth row contains **Degree Days** on the left and **Conditions** on the right,
 opening Degree Days Summary and Weather Outlook respectively. Only Back and Home
 remain in the bottom navigation bar. The right third shows the
 thermometer using `feed-avg` in red and `currenttemperatureapparent` in cyan,
@@ -604,7 +604,7 @@ ticks on the left and Celsius ticks on the right (enabled by
 `ThermometerWidgetOptions::showCelsiusScale`). Until a temperature is available it shows `-- F`
 instead of a default reading.
 
-**Desc** reads the `pages4.om-weatherdesc` JSON array once per minute while
+**Conditions** reads the `pages4.om-weatherdesc` JSON array once per minute while
 open. Each object's `wthr` text is drawn in its `clr` color, including day
 separators. The first 12 entries appear on the left and the next 12 on the
 right; long lines are shortened and `+ more` indicates additional entries.

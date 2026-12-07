@@ -25,10 +25,10 @@ static const TextTableButton DETAIL_BUTTONS[GRID_COLUMNS * GRID_ROWS] = {
     {"Clouds", enterCloudsScreen},
     {"Precipitation", enterPrecipitationScreen},
     {"Humidity", enterHumidityScreen},
-    {"Astro", enterAstronomicalScreen},
+    {"Astronomical", enterAstronomicalScreen},
     {"AQI", enterAqiScreen},
     {"Degree Days", enterDegreeDaysSummaryScreen},
-    {"Desc", enterEightHourOutlookScreen},
+    {"Conditions", enterEightHourOutlookScreen},
 };
 
 static String renderedTemperature;
