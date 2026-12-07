@@ -98,6 +98,7 @@ src/
     feed_catalog.cpp     Compiled feed definitions
     numeric_history.*    Timestamp parsing, bucketing, and aggregation
     numeric_history_page.h  Shared JSON page parser (firmware and tests)
+    random_facts.*       Editable fact-feed list and random latest-text selection
   audio/
     sound_manager.*     Non-blocking sound playback
   screens/
@@ -110,7 +111,7 @@ src/
     wind_direction_stats.*  Speed-weighted mean, range, steadiness, wind rose
     wind_direction_snapshot.h  Precomputed wind graphic JSON contract
     Weather screens:
-    home_screen.cpp     Clock, temperature, weather word, navigation
+    home_screen.cpp     Clock, temperature, weather word, random fact, navigation
     snapshot_screen.cpp, summary_screen.cpp, forecast_screen.cpp
     historic_temps_screen.cpp  Historic vs. today temperature text page
     details_screen.cpp  Hub for the detail pages below
@@ -149,6 +150,7 @@ data supply a `poll` function. Every 250 ms the router checks a thread-safe
 feed-cache revision; it calls the visible screen's poll only after cached data
 or history availability changes, or after a page/background-job redraw.
 Unchanged fetches and failed requests do not trigger repeated formatting.
+Home also checks its fact-rotation timer every 250 ms independently of cache changes.
 Screens still compare displayed values before drawing; `refreshResults` is reserved for one-off
 redraws when a background ping or NTP job finishes. Shared device
 features are exposed through the CYD and sound helper headers.
@@ -183,6 +185,39 @@ text, and line offsets/lengths. Scrolling and repeated draws of unchanged text
 reuse this layout without sanitizing, measuring, or allocating per-line strings.
 Changing text rebuilds the cache; blank paragraphs, long-word splitting, line
 counts, and overflow indicators retain the same behavior.
+
+### Random facts
+
+Home shows a random fact just above the navigation buttons in the left
+two-thirds of the screen, using the built-in small font and up to three
+left-aligned lines. Facts exceeding all three lines end with
+an ellipsis. The weather word or alert shortcut retains its own area above it.
+A fact is selected on Home entry (or when the first text arrives) and every
+five minutes while Home remains visible. Selection can repeat the same fact.
+The main time, temperature, and calculated condition are stacked at the upper
+left below the header. Home's hour has no leading zero; the shared header
+clock keeps its existing format. Active alerts replace the condition with a
+left-aligned alert shortcut.
+The right third uses the same thermometer widget as Details: a 10–100 F
+range, Fahrenheit and Celsius scales, and an apparent-temperature overlay.
+On both pages, the bulb diameter is approximately 15% wider than the tube,
+rounded to the nearest drawable pixel radius.
+It reads `feed-avg` and `currenttemperatureapparent`, redraws only when these
+values change, and shows `-- F` when the actual temperature is unavailable.
+Text and fact redraws stay within the left column to preserve the thermometer.
+
+Edit `FACT_FEEDS` in `src/adafruitio/random_facts.cpp` to change the source list.
+Initially it contains `pages.lifehacks`, `pages.todayfact`, and
+`pages.uselessfacts`. These feeds have no history: only their latest text is
+used. They are polled every four minutes in the background, so other pages can
+also call `chooseRandomFact(String &text)` without changing page subscriptions.
+The helper chooses equally among cached, nonblank feeds and returns `false`
+if none is available yet; it does not perform network requests.
+
+To add a source, add its key to `FACT_FEEDS`, register it in both
+`src/adafruitio/feed_catalog.cpp` and `src/adafruitio/feed_catalog.csv` with
+`Periodic` refresh, and update `AIO_FEED_CAPACITY` in the manager header.
+Rebuild/upload to apply edits.
 
 `src/widgets/thermometer_widget.h` provides a resizable thermometer drawing
 primitive. Configure its position, size, temperature range, colors, and

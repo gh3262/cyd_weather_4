@@ -1,6 +1,20 @@
 
 This directory is intended for PlatformIO Test Runner and project tests.
 
+Random facts and Home native tests
+---------------------------------
+Checks unavailable/blank feeds, selection across all sources, delayed arrival,
+five-minute rotation without cache changes, page entry and timer rollover,
+three-line wrapping, left alignment, bounds/ellipsis, shorter replacements,
+and alert-strip separation.
+Also checks the upper-left time/temperature/condition stack, hour formatting,
+clock-only redraw bounds, and the relocated alert shortcut.
+Runs the real thermometer renderer to check right-panel bounds, apparent-only
+updates, missing data, and non-overlapping text/fact redraws.
+
+g++ -std=c++11 -Wall -Wextra -Werror -Itest\random_facts\stubs -Itest\numeric_history\stubs -Isrc src\adafruitio\random_facts.cpp src\screens\home_screen.cpp src\widgets\thermometer_widget.cpp test\random_facts\test_main.cpp -o "$env:TEMP\cyd-random-facts-tests.exe"
+if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-random-facts-tests.exe" }
+
 WiFi setup native tests
 -----------------------
 Runs the production connection state machine and setup screen against fake WiFi,

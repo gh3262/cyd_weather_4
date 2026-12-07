@@ -248,6 +248,10 @@ static void pollCurrentScreen()
         return;
     lastPoll = millis();
 
+    // Fact rotation is time-based even when the feed cache has not changed.
+    if (state.currentScreen == SCREEN_HOME)
+        refreshHomeFact();
+
     static uint32_t lastRevision = 0;
     const uint32_t revision = adafruitIOManager.getCacheRevision();
     if (!screenPollPending && revision == lastRevision &&

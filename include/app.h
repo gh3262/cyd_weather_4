@@ -91,6 +91,7 @@ void handleHomeTouch(int x, int y);
 void refreshHomeTime();
 void refreshHomeTemperature();
 void refreshHomeScreen();
+void refreshHomeFact();
 
 // snapshot_screen.cpp
 void drawSnapshotScreen();

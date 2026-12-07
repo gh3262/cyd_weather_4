@@ -87,6 +87,7 @@ public:
     }
     String substring(size_t first) const { return String(_text.substr(first)); }
     long toInt() const { return std::strtol(c_str(), nullptr, 10); }
+    float toFloat() const { return std::strtof(c_str(), nullptr); }
     String &operator+=(const String &other) { _text += other._text; return *this; }
     friend String operator+(const String &a, const String &b)
     {

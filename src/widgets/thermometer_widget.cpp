@@ -70,7 +70,9 @@ bool drawThermometerWidget(const ThermometerWidgetOptions &options)
         : options.width * 2 / 3);
     const int labelRight = tubeX - 8;
     const int top = options.y + 7;
-    const int bulbRadius = max(8, min(options.width / 6, options.height / 10));
+    // A raster circle spans 2 * radius + 1 pixels.
+    const int bulbRadius =
+        static_cast<int>(lroundf((tubeWidth * 1.15f - 1.0f) / 2.0f));
     const int bulbCenterX = tubeX + tubeWidth / 2;
     const int bulbCenterY = options.y + options.height - bulbRadius - 2;
     const int bottom = bulbCenterY;

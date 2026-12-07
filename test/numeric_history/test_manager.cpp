@@ -75,6 +75,51 @@ static void testActiveFeedPriority()
           "navigation away restores background selection and skips inactive pages");
 }
 
+static void testFactLatestPolling()
+{
+    AdafruitIOManager manager;
+    check(manager.begin(), "start latest-only fact manager");
+    const uint32_t startedAt = testMillis;
+    for (size_t i = 0; i < AIO_FEED_COUNT; ++i)
+    {
+        manager._feedCache[i].attempted = true;
+        manager._feedCache[i].lastAttempt = startedAt;
+    }
+    const char *keys[] = {"pages.lifehacks", "pages.todayfact", "pages.uselessfacts"};
+    for (const char *key : keys)
+    {
+        const int index = manager.findFeed(key);
+        check(index >= 0, "fact feed is registered");
+        const char *active[] = {key};
+        check(manager.setActiveFeeds(active, 1), "activate fact");
+        testResponses.push_back({200, "{\"value\":\"Latest fact\"}", {}});
+        std::vector<String> fetched;
+        int status = 0;
+        uint32_t retry = 0;
+        check(manager.fetchLatestValues(index, 1, fetched, status, retry),
+              "read latest fact without history");
+        check(testUrls.back().find(std::string("/feeds/") + key + "/data/last") !=
+                  std::string::npos,
+              "fact request uses last-value endpoint, not a history list");
+        manager.publishLatestValues(index, 1, fetched, true);
+        check(manager.setActiveFeeds(nullptr, 0), "leave fact page");
+        String value;
+        check(manager.getFeedValue(key, value) && value == "Latest fact",
+              "latest fact stays available to other pages");
+    }
+    size_t count = 0;
+    testMillis = startedAt + 239999;
+    for (size_t i = 0; i < AIO_FEED_COUNT; ++i)
+        if (strcmp(AIO_FEEDS[i].category, "Facts") != 0)
+            manager._feedCache[i].lastAttempt = testMillis;
+    check(manager.findDueFeed(testMillis, count) == -1,
+          "background facts do not poll before four minutes");
+    ++testMillis;
+    check(manager.findDueFeed(testMillis, count) == manager.findFeed(keys[0]) && count == 1,
+          "background facts poll at four minutes without enabling history");
+    testMillis = startedAt;
+}
+
 int main()
 {
     AdafruitIOManager manager;
@@ -489,6 +534,7 @@ int main()
                   "no page String allocation remains after leaving all pages");
     check(testResponses.empty(), "all HTTP fixtures consumed");
     testActiveFeedPriority();
+    testFactLatestPolling();
     std::printf("PASS: %zu history manager checks\n", checks);
     return 0;
 }
