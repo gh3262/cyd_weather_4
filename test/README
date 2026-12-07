@@ -16,6 +16,8 @@ five-pixel cardinal and three-pixel diagonal ticks, top placement,
 cardinal/diagonal arrow orientation, centered rounded speed, invalid/missing
 values, active feed selection, and protection from clock/temperature/condition
 redraws, including clock font fitting.
+Checks the Home thermometer's 10-pixel and wind dial's 20-pixel rightward
+shifts, and the wider 340-pixel fact area.
 
 g++ -std=c++11 -Wall -Wextra -Werror -Itest\random_facts\stubs -Itest\numeric_history\stubs -Isrc src\adafruitio\random_facts.cpp src\screens\home_screen.cpp src\screens\wind_direction_stats.cpp src\widgets\thermometer_widget.cpp src\widgets\wind_widget.cpp test\random_facts\test_main.cpp -o "$env:TEMP\cyd-random-facts-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-random-facts-tests.exe" }

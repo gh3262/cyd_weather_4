@@ -12,7 +12,8 @@
 #include <stdlib.h>
 
 static const int HOME_CONTENT_LEFT = 6;
-static const int HOME_TEXT_WIDTH = SCREEN_WIDTH * 2 / 3;
+// Widening the left area 20 px shifts the centered thermometer 10 px right.
+static const int HOME_TEXT_WIDTH = SCREEN_WIDTH * 2 / 3 + 20;
 static const int HOME_WIND_CENTER_X = HOME_TEXT_WIDTH - 44;
 static const int HOME_WIND_X = HOME_WIND_CENTER_X - WIND_WIDGET_BACKGROUND_DIAMETER / 2;
 static const int HOME_WIND_Y = HEADER_HEIGHT + 5;

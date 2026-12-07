@@ -46,10 +46,10 @@ static std::vector<TestGraphics::Text> factLines()
 {
     std::vector<TestGraphics::Text> lines;
     for (const auto &text : gfx->texts)
-        if (text.y >= NAV_Y - 29 && text.x < 320)
+        if (text.y >= NAV_Y - 29 && text.x < 340)
         {
             assert(text.font == nullptr && text.size == 1);
-            assert(text.x == 6 && text.x + text.value.size() * 6 <= 320 - 6);
+            assert(text.x == 6 && text.x + text.value.size() * 6 <= 340 - 6);
             assert(text.y + 8 <= NAV_Y - 2);
             lines.push_back(text);
         }
@@ -102,24 +102,24 @@ int main()
     values["pages.lifehacks"] = std::string(250, 'x');
     drawHomeScreen();
     lines = factLines();
-    assert(lines.size() == 3 && lines[0].value.size() == 51);
-    assert(lines[1].value.size() == 51 && lines[2].value.substr(48) == "...");
-    values["pages.lifehacks"] = std::string(51, 'x') + " " + std::string(51, 'y') + " " +
-        std::string(45, 'y') + std::string(6, ' ') + "more";
+    assert(lines.size() == 3 && lines[0].value.size() == 54);
+    assert(lines[1].value.size() == 54 && lines[2].value.substr(51) == "...");
+    values["pages.lifehacks"] = std::string(54, 'x') + " " + std::string(54, 'y') + " " +
+        std::string(48, 'y') + std::string(6, ' ') + "more";
     drawHomeScreen();
-    assert(factLines()[2].value == std::string(45, 'y') + "...");
+    assert(factLines()[2].value == std::string(48, 'y') + "...");
     values["pages.lifehacks"] =
-        std::string(35, 'a') + " first line " +
-        std::string(35, 'b') + " second line Third line stays complete.";
+        std::string(38, 'a') + " first line " +
+        std::string(38, 'b') + " second line Third line stays complete.";
     drawHomeScreen();
     lines = factLines();
     assert(lines.size() == 3);
     assert(lines[0].value + " " + lines[1].value + " " + lines[2].value ==
            values["pages.lifehacks"].c_str());
     assert(lines[1].y == lines[0].y + 9 && lines[2].y == lines[1].y + 9);
-    values["pages.lifehacks"] = std::string(153, 'x');
+    values["pages.lifehacks"] = std::string(162, 'x');
     drawHomeScreen();
-    assert(factLines().size() == 3 && factLines()[2].value == std::string(51, 'x'));
+    assert(factLines().size() == 3 && factLines()[2].value == std::string(54, 'x'));
     gfx->texts.clear();
     gfx->rects.clear();
     values["pages.lifehacks"] = "Short replacement";
@@ -127,7 +127,7 @@ int main()
     refreshHomeFact();
     assert(factLines().size() == 1 && factLines()[0].value == "Short replacement");
     assert(gfx->rects.size() == 1 && gfx->rects[0].y == NAV_Y - 29 &&
-           gfx->rects[0].h == 27 && gfx->rects[0].w == 320);
+           gfx->rects[0].h == 27 && gfx->rects[0].w == 340);
 
     // Alert/weather redraws must not erase or overlap the fact strip.
     values["alerts.nbr-alerts"] = "2";
@@ -166,7 +166,7 @@ int main()
     refreshHomeTime();
     assert(gfx->texts.back().value == "12:05 PM");
     assert(gfx->texts.back().font == FONT_SANS_LARGE);
-    assert(gfx->texts.back().x + 2 + 8 * 20 < 231);
+    assert(gfx->texts.back().x + 2 + 8 * 20 < 251);
     testTime = "No Time";
     refreshHomeTime();
     assert(gfx->texts.back().value == "No Time");
@@ -175,6 +175,9 @@ int main()
                      "currenttemperatureapparent") != activeFeeds.end());
     assert(gfx->roundRects.size() == 1 && gfx->circles.size() == 2);
     const auto bulb = gfx->circles[0];
+    assert(gfx->roundRects[0].x == 402 && bulb.x == 411);
+    assert(gfx->circles[1].x == 296);
+    assert(bulb.x == 401 + 10 && gfx->circles[1].x == 276 + 20);
     assert(std::fabs((bulb.radius * 2 + 1) - gfx->roundRects[0].w * 1.15f) <= 1.0f);
     assert(bulb.x - bulb.radius >= 320 && bulb.y + bulb.radius < NAV_Y);
     gfx->rects.clear();
@@ -184,7 +187,7 @@ int main()
     values["currenttemperatureapparent"] = "80";
     refreshHomeScreen();
     assert(gfx->roundRects.size() == 1);
-    assert(gfx->rects[0].x == 322 && gfx->rects[0].w == 158);
+    assert(gfx->rects[0].x == 342 && gfx->rects[0].w == 138);
     assert(gfx->rects[0].y == HEADER_HEIGHT &&
            gfx->rects[0].h == NAV_Y - HEADER_HEIGHT);
     assert(gfx->rects.size() == 3); // Clear, actual fill, apparent fill.
@@ -193,14 +196,14 @@ int main()
     values["feed-avg"] = "73";
     refreshHomeScreen();
     assert(gfx->roundRects.size() == 1);
-    assert(gfx->rects[0].x == 0 && gfx->rects[0].w < 239);
+    assert(gfx->rects[0].x == 0 && gfx->rects[0].w == 245);
     gfx->rects.clear();
     refreshHomeTime();
-    assert(gfx->rects[0].x + gfx->rects[0].w <= 320);
+    assert(gfx->rects[0].x + gfx->rects[0].w <= 245);
     values["pages.lifehacks"] = "Another fact";
     drawHomeScreen();
     for (const auto &rect : gfx->rects)
-        assert(rect.x >= 322 || rect.x + rect.w <= 322);
+        assert(rect.x >= 342 || rect.x + rect.w <= 342);
     values.erase("feed-avg");
     gfx->roundRects.clear();
     refreshHomeScreen();
@@ -288,25 +291,25 @@ int main()
     assert(std::find(activeFeeds.begin(), activeFeeds.end(), "currentwinddirection") != activeFeeds.end());
     assert(gfx->texts.back().value == "13");
     assert(gfx->triangles.size() == 1);
-    assert(gfx->triangles[0].x0 > 276 && gfx->triangles[0].y0 < 80);
+    assert(gfx->triangles[0].x0 > 296 && gfx->triangles[0].y0 < 80);
     gfx->rects.clear();
     refreshHomeTime();
     for (const auto &rect : gfx->rects)
-        assert(rect.x + rect.w <= 225);
+        assert(rect.x + rect.w <= 245);
     gfx->rects.clear();
     gfx->triangles.clear();
     refreshHomeScreen();
     assert(gfx->rects.empty() && gfx->triangles.empty());
     values["currentwinddirection"] = "S";
     refreshHomeScreen();
-    assert(gfx->rects[0].x == 231 && gfx->rects[0].y == HEADER_HEIGHT + 5);
+    assert(gfx->rects[0].x == 251 && gfx->rects[0].y == HEADER_HEIGHT + 5);
     assert(gfx->triangles.size() == 1 && gfx->triangles[0].y0 > 80);
     gfx->rects.clear();
     values["feed-avg"] = "73";
     values["currentpressure"] = "1030";
     refreshHomeScreen();
     for (const auto &rect : gfx->rects)
-        assert(rect.x >= 322 || rect.x + rect.w <= 225);
+        assert(rect.x >= 342 || rect.x + rect.w <= 245);
     gfx->triangles.clear();
     values["currentwinddirection"] = "bad direction";
     values["currentwindspeed"] = "-1";
@@ -315,6 +318,6 @@ int main()
     values["currentwinddirection"] = "W";
     values["currentwindspeed"] = "0";
     refreshHomeScreen();
-    assert(gfx->texts.back().value == "0" && gfx->triangles.back().x0 < 276);
+    assert(gfx->texts.back().value == "0" && gfx->triangles.back().x0 < 296);
     std::puts("Random fact selection and Home layout/timer tests passed.");
 }

@@ -121,7 +121,7 @@ void drawPrecipitationHistoryScreen()
     if (!feedActive)
         Serial.printf("Hourly Precip: could not activate %s.\n", HOURLY_PRECIPITATION_FEED);
     clearScreen(COLOR_BACKGROUND);
-    titleBar("Hourly Precip");
+    titleBar("Hourly Precipitation");
     drawNav1("Back");
     drawNav2("Daily");
     drawNav5("Home");

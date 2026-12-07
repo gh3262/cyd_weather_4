@@ -189,8 +189,8 @@ counts, and overflow indicators retain the same behavior.
 
 ### Random facts
 
-Home shows a random fact just above the navigation buttons in the left
-two-thirds of the screen, using the built-in small font and up to three
+Home shows a random fact just above the navigation buttons in a 340-pixel-wide
+left area, using the built-in small font and up to three
 left-aligned lines. Facts exceeding all three lines end with
 an ellipsis. The weather word or alert shortcut retains its own area above it.
 A fact is selected on Home entry (or when the first text arrives) and every
@@ -199,7 +199,7 @@ The main time, temperature, and calculated condition are stacked at the upper
 left below the header. Home's hour has no leading zero; the shared header
 clock keeps its existing format. Active alerts replace the condition with a
 left-aligned alert shortcut.
-The right third uses the same thermometer widget as Details: a 10–100 F
+The right side uses the same thermometer widget as Details: a 10–100 F
 range, Fahrenheit and Celsius scales, and an apparent-temperature overlay.
 On both pages, the bulb diameter is approximately 15% wider than the tube,
 rounded to the nearest drawable pixel radius.
@@ -208,8 +208,10 @@ values change, and shows `-- F` when the actual temperature is unavailable.
 Text and fact redraws stay within the left column to preserve the thermometer.
 Home also shows an 85-pixel wind dial centered on a brown circle with a
 45-pixel radius (nominal 90-pixel diameter), starting five pixels below the
-header. Its horizontal center stays immediately left of the thermometer,
-which is inset two pixels to avoid overlap. It has five-pixel ticks at N/E/S/W,
+header. Its horizontal center is x=296, immediately left of the thermometer's
+138-pixel-wide drawing panel starting at x=342. The thermometer tube and bulb
+are centered at x=411; their drawing bounds do not overlap the wind background.
+It has five-pixel ticks at N/E/S/W,
 three-pixel diagonal ticks at NE/SE/SW/NW, and a cyan arrow
 pointing toward the reported direction (N points up), and rounded whole-number
 wind speed in mph at its center. The arrow reads the 16-point compass text in
@@ -588,12 +590,12 @@ and the wind feed's stages. Include the existing failure messages in the capture
 to distinguish allocation/JSON failures, HTTP errors, and retry delays.
 
 Details provides a two-column, five-row button grid in the left two-thirds
-of the content area. The left column contains **Temps**, **Baro**, **Precip**,
+of the content area. The left column contains **Temperature**, **Barometer**, **Precipitation**,
 and **Astro**, opening Temperatures, Barometer, Precipitation, and Astronomical,
 respectively. The top-right **Wind** button opens Wind; **Clouds** directly
 below it opens Clouds. The fourth-row **AQI** button opens Air Quality;
-the slot above it is **Humid**, opening the Humidity page.
-The fifth row contains **Deg Day** on the left and **Desc** on the right,
+the slot above it is **Humidity**, opening the Humidity page.
+The fifth row contains **Degree Days** on the left and **Desc** on the right,
 opening Degree Days Summary and Weather Outlook respectively. Only Back and Home
 remain in the bottom navigation bar. The right third shows the
 thermometer using `feed-avg` in red and `currenttemperatureapparent` in cyan,
@@ -607,7 +609,7 @@ open. Each object's `wthr` text is drawn in its `clr` color, including day
 separators. The first 12 entries appear on the left and the next 12 on the
 right; long lines are shortened and `+ more` indicates additional entries.
 
-**Deg Day** opens Degree Days Summary. Its **Chart** button opens Degree Days,
+**Degree Days** opens Degree Days Summary. Its **Chart** button opens Degree Days,
 a 28-day chart from `pages.om-hdd` (refreshed
 hourly while open). Red bars show heating degree days (HDD), blue bars cooling
 degree days (CDD), and the white line shows the sum of `Historic_HDD` and
@@ -695,7 +697,7 @@ display limit, and amount its inches formatting. Malformed snapshots are logged
 and show `--` across the table.
 
 Precipitation has an **Hourly** button in navigation position 4. It opens
-**Hourly Precip**, showing the latest `pages.om-hrlyprec` snapshot as three
+**Hourly Precipitation**, showing the latest `pages.om-hrlyprec` snapshot as three
 dated rows, each spanning midnight to midnight in 24 hourly slots. Type 0
 is a yellow baseline, rain is cyan, showers are magenta, and snow is white.
 Black vertical lines mark each hour, with time labels every three hours.
@@ -708,7 +710,7 @@ WiFi loss or a receipt older than two hours also marks it stale. Back returns
 to Precipitation; Daily opens Daily Precipitation; Home returns Home.
 
 Precipitation also has a **Daily** button in navigation position 2. It opens
-**Daily Precip - 28 Days**, using only the latest `pages.om-precip` snapshot,
+**Daily Precipitation - 28 Days**, using only the latest `pages.om-precip` snapshot,
 fetched on entry and refreshed hourly while the page is open. The producer
 updates the feed every six hours. The supplied ordered local `YYYYMMDD` dates
 cover 14 past days and 14 forecast days, including today; they are not sorted,
@@ -726,7 +728,7 @@ the date changes, even without a new feed value. With no local clock the bars
 remain cyan and the divider is omitted. Invalid dates, ordering, missing or
 non-numeric fields, negative amounts, and hours outside 0-24 are rejected
 atomically; the last valid data stays visible as stale. Back returns to
-Precipitation, Hourly opens Hourly Precip, and Home returns Home.
+Precipitation, Hourly opens Hourly Precipitation, and Home returns Home.
 
 Temperatures has an **Hourly** button in position 3 and a **Daily** button in
 navigation position 2, alongside the

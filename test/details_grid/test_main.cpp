@@ -59,8 +59,8 @@ int main()
     assert(buttons.size() == 10);
     assert((navLabels == std::vector<std::string>{"Back", "Home"}));
     const char *labels[] = {
-        "Temps", "Wind", "Baro", "Clouds", "Precip", "Humid", "Astro", "AQI",
-        "Deg Day", "Desc"
+        "Temperature", "Wind", "Barometer", "Clouds", "Precipitation", "Humidity", "Astro", "AQI",
+        "Degree Days", "Desc"
     };
     const Screen targets[] = {
         SCREEN_TEMPERATURES, SCREEN_WIND, SCREEN_BAROMETER, SCREEN_CLOUDS,

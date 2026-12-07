@@ -15,7 +15,7 @@ static HistoryChartScale precipitationDailyScale(double, double)
 static HistoryChartPage precipitationDailyPage()
 {
     return {
-        "Daily Precip - 28 Days", DAILY_PRECIPITATION_SERIES, 3,
+        "Daily Precipitation - 28 Days", DAILY_PRECIPITATION_SERIES, 3,
         28U * 86400U, 86400, "28 days", " hr", 0, 0, true,
         precipitationDailyScale, HistoryChartStyle::DailyPrecipitationBars,
     };

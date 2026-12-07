@@ -19,15 +19,15 @@ static const int GRID_BUTTON_HEIGHT =
     (NAV_Y - HEADER_HEIGHT - (GRID_ROWS + 1) * GRID_GAP) / GRID_ROWS;
 
 static const TextTableButton DETAIL_BUTTONS[GRID_COLUMNS * GRID_ROWS] = {
-    {"Temps", enterTemperaturesScreen},
+    {"Temperature", enterTemperaturesScreen},
     {"Wind", enterWindScreen},
-    {"Baro", enterBarometerScreen},
+    {"Barometer", enterBarometerScreen},
     {"Clouds", enterCloudsScreen},
-    {"Precip", enterPrecipitationScreen},
-    {"Humid", enterHumidityScreen},
+    {"Precipitation", enterPrecipitationScreen},
+    {"Humidity", enterHumidityScreen},
     {"Astro", enterAstronomicalScreen},
     {"AQI", enterAqiScreen},
-    {"Deg Day", enterDegreeDaysSummaryScreen},
+    {"Degree Days", enterDegreeDaysSummaryScreen},
     {"Desc", enterEightHourOutlookScreen},
 };
 
