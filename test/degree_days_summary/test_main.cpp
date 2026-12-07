@@ -146,27 +146,51 @@ int main(int argc, char **argv)
     check(state.currentScreen == SCREEN_DEGREE_DAYS_SUMMARY &&
           activeFeed == "pages.p09-hdd" && navLabels[1] == "Chart",
           "Summary activates its feed and offers Chart");
-    check(hasTextAt("--", 78) && hasTextAt("--", 183),
+    check(graphics.textRecords[0].text == "Time frame" && graphics.textRecords[0].x == 19,
+          "summary label heading shifts 15 pixels right");
+    for (size_t i = 1; i < 5; ++i)
+    {
+        const auto &heading = graphics.textRecords[i];
+        int16_t x1, y1;
+        uint16_t width, height;
+        graphics.setFont(heading.font);
+        graphics.getTextBounds(heading.text.c_str(), 0, 0, &x1, &y1, &width, &height);
+        const int center = i == 1 || i == 3 ? 255 : 375;
+        check(heading.x + x1 + width / 2 == center,
+              "heating/cooling headings shift 15 pixels right");
+    }
+    check(hasTextAt("--", 78) && hasTextAt("--", 225),
           "unavailable feed displays placeholders");
     payload = sample;
     feedAvailable = true;
     graphics.textRecords.clear();
     refreshDegreeDaysSummaryResults();
-    const char *const labels[] = {"Today", "-Today (hst)", "Month to Date",
-        "-Month to Date (hst)", "Past 30 Days", "-Past 30 Days (hst)"};
+    const char *const labels[] = {"Today", "- Today (hst)", "Month to Date",
+        "- Month to Date (hst)", "Past 30 Days", "- Past 30 Days (hst)"};
     const char *const heating[] = {"19.1", "19.5", "0.0", "0.0", "380.3", "385.3"};
     const char *const cooling[] = {"0.0", "0.0", "0.0", "0.0", "7.1", "8.2"};
     check(graphics.textRecords.size() == 18, "render three cells per row");
     for (size_t row = 0; row < 6; ++row)
     {
-        const int baseline = 78 + static_cast<int>(row) * 21;
+        const int baselines[] = {78, 99, 141, 162, 204, 225};
+        const int baseline = baselines[row];
         const TestGraphics::Text &label = graphics.textRecords[row * 3];
         const TestGraphics::Text &heat = graphics.textRecords[row * 3 + 1];
         const TestGraphics::Text &cool = graphics.textRecords[row * 3 + 2];
-        check(label.text == labels[row] && label.y == baseline && label.x == 4 &&
+        check(label.text == labels[row] && label.y == baseline && label.x == 19 &&
               heat.text == heating[row] && heat.y == baseline && heat.x > label.x &&
               cool.text == cooling[row] && cool.y == baseline && cool.x > heat.x,
               "render each requested row in label/heating/cooling order");
+        for (const auto *cell : {&heat, &cool})
+        {
+            int16_t x1, y1;
+            uint16_t width, height;
+            graphics.setFont(cell->font);
+            graphics.getTextBounds(cell->text.c_str(), 0, 0, &x1, &y1, &width, &height);
+            check(cell->x + x1 + width / 2 == (cell == &heat ? 255 : 375) &&
+                  cell->y + y1 + height < NAV_Y,
+                  "values shift 15 pixels right and spaced groups remain above navigation");
+        }
         const uint16_t valueColor = row % 2 == 0 ? CYD_YELLOW : CYD_WHITE;
         check(label.color == valueColor && heat.color == valueColor && cool.color == valueColor,
               "current rows are yellow and historic rows are white");
@@ -176,11 +200,11 @@ int main(int argc, char **argv)
     check(graphics.textRecords.empty(), "unchanged feed does not redraw rows");
     payload = "{}";
     refreshDegreeDaysSummaryResults();
-    check(hasTextAt("--", 78) && hasTextAt("--", 183),
+    check(hasTextAt("--", 78) && hasTextAt("--", 225),
           "invalid update displays placeholders");
     payload = sample;
     refreshDegreeDaysSummaryResults();
-    check(hasTextAt("385.3", 183), "valid update recovers");
+    check(hasTextAt("385.3", 225), "valid update recovers");
     handleDegreeDaysSummaryTouch(2, 0);
     check(state.currentScreen == SCREEN_DEGREE_DAYS && activeFeed == "pages.om-hdd",
           "Chart opens the graphic and its feed");

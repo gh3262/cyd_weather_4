@@ -9,8 +9,11 @@ static const char *const SUMMARY_ROWS[] = {
     "Past 30 Days", "- Past 30 Days (hst)",
 };
 static const size_t SUMMARY_ROW_COUNT = sizeof(SUMMARY_ROWS) / sizeof(SUMMARY_ROWS[0]);
+static const int SUMMARY_OFFSET_X = 15;
+static const int SUMMARY_LABEL_X = 4 + SUMMARY_OFFSET_X;
+static const int SUMMARY_ROW_SPACING = 21;
 static const int SUMMARY_VALUE_CENTERS[] = {
-    SCREEN_WIDTH / 2, SCREEN_WIDTH * 3 / 4
+    SCREEN_WIDTH / 2 + SUMMARY_OFFSET_X, SCREEN_WIDTH * 3 / 4 + SUMMARY_OFFSET_X
 };
 static String renderedValues[SUMMARY_ROW_COUNT][2];
 static String lastPayload;
@@ -49,10 +52,11 @@ void refreshDegreeDaysSummaryResults()
         if (!changed)
             continue;
 
-        const int baseline = 78 + static_cast<int>(row) * 21;
-        gfx->fillRect(0, baseline - 14, SCREEN_WIDTH, 21, COLOR_BACKGROUND);
+        const int baseline = 78 + static_cast<int>(row + row / 2) * SUMMARY_ROW_SPACING;
+        gfx->fillRect(SUMMARY_OFFSET_X, baseline - 14,
+                      SCREEN_WIDTH - SUMMARY_OFFSET_X, SUMMARY_ROW_SPACING, COLOR_BACKGROUND);
         gfx->setTextColor(row % 2 == 0 ? CYD_YELLOW : CYD_WHITE);
-        gfx->setCursor(4, baseline);
+        gfx->setCursor(SUMMARY_LABEL_X, baseline);
         gfx->print(SUMMARY_ROWS[row]);
         for (size_t column = 0; column < 2; ++column)
         {
@@ -76,7 +80,7 @@ void drawDegreeDaysSummaryScreen()
     setBodyFont();
     gfx->setTextSize(1);
     gfx->setTextColor(CYD_CYAN);
-    gfx->setCursor(4, 50);
+    gfx->setCursor(SUMMARY_LABEL_X, 50);
     gfx->print("Time frame");
     printCentered("Heating", SUMMARY_VALUE_CENTERS[0], 44);
     printCentered("Cooling", SUMMARY_VALUE_CENTERS[1], 44);

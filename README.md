@@ -609,7 +609,9 @@ open. Each object's `wthr` text is drawn in its `clr` color, including day
 separators. The first 12 entries appear on the left and the next 12 on the
 right; long lines are shortened and `+ more` indicates additional entries.
 
-**Degree Days** opens Degree Days Summary. Its **Chart** button opens Degree Days,
+**Degree Days** opens Degree Days Summary. The Summary table is shifted
+15 pixels right, with a blank row before Month to Date and Past 30 Days to
+separate the three time frames. Its **Chart** button opens Degree Days,
 a 28-day chart from `pages.om-hdd` (refreshed
 hourly while open). Red bars show heating degree days (HDD), blue bars cooling
 degree days (CDD), and the white line shows the sum of `Historic_HDD` and
