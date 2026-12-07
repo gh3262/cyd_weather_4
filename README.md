@@ -133,6 +133,7 @@ src/
     touch_calibration_screen.cpp
   widgets/
     thermometer_widget.* Resizable thermometer graphic
+    wind_widget.*        Small current-wind dial for Home
     line_chart_widget.*  Line, bar, range, precipitation, and overlay charts with Y scale
 test/
   README                Native test build/run commands
@@ -205,6 +206,19 @@ rounded to the nearest drawable pixel radius.
 It reads `feed-avg` and `currenttemperatureapparent`, redraws only when these
 values change, and shows `-- F` when the actual temperature is unavailable.
 Text and fact redraws stay within the left column to preserve the thermometer.
+Home also shows an 85-pixel wind dial centered on a brown circle with a
+45-pixel radius (nominal 90-pixel diameter), starting five pixels below the
+header. Its horizontal center stays immediately left of the thermometer,
+which is inset two pixels to avoid overlap. It has five-pixel ticks at N/E/S/W,
+three-pixel diagonal ticks at NE/SE/SW/NW, and a cyan arrow
+pointing toward the reported direction (N points up), and rounded whole-number
+wind speed in mph at its center. The arrow reads the 16-point compass text in
+`currentwinddirection`; speed comes from `currentwindspeed` (0–999 mph).
+Missing or invalid speed displays `--`; missing or invalid direction omits
+the arrow. Malformed values are logged. The dial redraws only when its feeds
+change, and clock/temperature/condition redraws stop before it.
+Home uses the smaller 18-point clock font only when the time would otherwise
+extend into the circle.
 
 Edit `FACT_FEEDS` in `src/adafruitio/random_facts.cpp` to change the source list.
 Initially it contains `pages.lifehacks`, `pages.todayfact`, and

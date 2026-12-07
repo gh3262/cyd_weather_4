@@ -11,8 +11,13 @@ Also checks the upper-left time/temperature/condition stack, hour formatting,
 clock-only redraw bounds, and the relocated alert shortcut.
 Runs the real thermometer renderer to check right-panel bounds, apparent-only
 updates, missing data, and non-overlapping text/fact redraws.
+Also checks the real wind dial's 85-pixel outline, centered brown background,
+five-pixel cardinal and three-pixel diagonal ticks, top placement,
+cardinal/diagonal arrow orientation, centered rounded speed, invalid/missing
+values, active feed selection, and protection from clock/temperature/condition
+redraws, including clock font fitting.
 
-g++ -std=c++11 -Wall -Wextra -Werror -Itest\random_facts\stubs -Itest\numeric_history\stubs -Isrc src\adafruitio\random_facts.cpp src\screens\home_screen.cpp src\widgets\thermometer_widget.cpp test\random_facts\test_main.cpp -o "$env:TEMP\cyd-random-facts-tests.exe"
+g++ -std=c++11 -Wall -Wextra -Werror -Itest\random_facts\stubs -Itest\numeric_history\stubs -Isrc src\adafruitio\random_facts.cpp src\screens\home_screen.cpp src\screens\wind_direction_stats.cpp src\widgets\thermometer_widget.cpp src\widgets\wind_widget.cpp test\random_facts\test_main.cpp -o "$env:TEMP\cyd-random-facts-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-random-facts-tests.exe" }
 
 WiFi setup native tests

@@ -17,16 +17,34 @@ static const uint16_t COLOR_BACKGROUND = 0, COLOR_TEXT = 1;
 static const uint16_t COLOR_HEADER_BG = 2, COLOR_HEADER_TEXT = 3;
 static const uint16_t CYD_RED = 4, CYD_WHITE = 5, CYD_CYAN = 6;
 static const uint16_t CYD_NAVY = COLOR_BACKGROUND;
+static const uint16_t CYD_BROWN = 0xA145;
 
 struct TestGraphics
 {
     struct Text { std::string value; int x, y, size; const void *font; };
-    struct Rect { int x, y, w, h; };
+    struct Rect
+    {
+        int x, y, w, h;
+        uint16_t color;
+        Rect(int left, int top, int width, int height, uint16_t tint = 0)
+            : x(left), y(top), w(width), h(height), color(tint) {}
+    };
     std::vector<Text> texts;
     std::vector<Rect> rects;
     std::vector<Rect> roundRects;
-    struct Circle { int x, y, radius; };
+    struct Circle
+    {
+        int x, y, radius;
+        uint16_t color;
+        Circle(int left, int top, int r, uint16_t tint = 0)
+            : x(left), y(top), radius(r), color(tint) {}
+    };
     std::vector<Circle> circles;
+    std::vector<Circle> outlines;
+    struct Line { int x0, y0, x1, y1; };
+    std::vector<Line> lines;
+    struct Triangle { int x0, y0, x1, y1, x2, y2; };
+    std::vector<Triangle> triangles;
     int x = 0, y = 0, size = 1;
     const void *font = nullptr;
     bool wrap = true;
@@ -35,25 +53,30 @@ struct TestGraphics
     void setTextColor(uint16_t) {}
     void setTextWrap(bool value) { wrap = value; }
     void setCursor(int left, int top) { x = left; y = top; }
-    void fillRect(int left, int top, int w, int h, uint16_t)
-    { rects.push_back({left, top, w, h}); }
+    void fillRect(int left, int top, int w, int h, uint16_t color)
+    { rects.push_back({left, top, w, h, color}); }
     void getTextBounds(const char *text, int left, int top, int16_t *x1,
                        int16_t *y1, uint16_t *w, uint16_t *h)
     {
         *x1 = left + (font ? 2 : 0);
         *y1 = top - (font == FONT_EXTRA_LARGE ? 34 : font ? 25 : 0);
-        *w = strlen(text) * 6;
-        *h = font == FONT_EXTRA_LARGE ? 47 : font ? 35 : 8;
+        *w = strlen(text) * (font == FONT_EXTRA_LARGE ? 30 :
+                            font ? 20 : 6 * size);
+        *h = font == FONT_EXTRA_LARGE ? 47 : font ? 35 : 8 * size;
     }
     void print(const char *text) { texts.push_back({text, x, y, size, font}); }
     void print(const String &text) { print(text.c_str()); }
     void print(int value) { print(String(value)); }
     void drawRoundRect(int left, int top, int w, int h, int, uint16_t)
     { roundRects.push_back({left, top, w, h}); }
-    void drawLine(int, int, int, int, uint16_t) {}
-    void fillCircle(int left, int top, int radius, uint16_t)
-    { circles.push_back({left, top, radius}); }
-    void drawCircle(int, int, int, uint16_t) {}
+    void drawLine(int x0, int y0, int x1, int y1, uint16_t)
+    { lines.push_back({x0, y0, x1, y1}); }
+    void fillCircle(int left, int top, int radius, uint16_t color)
+    { circles.push_back({left, top, radius, color}); }
+    void drawCircle(int left, int top, int radius, uint16_t)
+    { outlines.push_back({left, top, radius}); }
+    void fillTriangle(int x0, int y0, int x1, int y1, int x2, int y2, uint16_t)
+    { triangles.push_back({x0, y0, x1, y1, x2, y2}); }
 };
 extern TestGraphics *gfx;
 void drawHomeScreen();
@@ -73,6 +96,9 @@ inline void clearScreen(uint16_t)
     gfx->rects.clear();
     gfx->roundRects.clear();
     gfx->circles.clear();
+    gfx->outlines.clear();
+    gfx->lines.clear();
+    gfx->triangles.clear();
 }
 inline void titleBar(const char *, uint16_t, uint16_t) {}
 inline void setDefaultFont() { gfx->setFont(nullptr); }

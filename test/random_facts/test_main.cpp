@@ -2,6 +2,7 @@
 #include "adafruitio/adafruitio_manager.h"
 #include "adafruitio/random_facts.h"
 #include "widgets/thermometer_widget.h"
+#include "widgets/wind_widget.h"
 #include <cassert>
 #include <map>
 
@@ -164,13 +165,15 @@ int main()
     testTime = "12:05 PM";
     refreshHomeTime();
     assert(gfx->texts.back().value == "12:05 PM");
+    assert(gfx->texts.back().font == FONT_SANS_LARGE);
+    assert(gfx->texts.back().x + 2 + 8 * 20 < 231);
     testTime = "No Time";
     refreshHomeTime();
     assert(gfx->texts.back().value == "No Time");
 
     assert(std::find(activeFeeds.begin(), activeFeeds.end(),
                      "currenttemperatureapparent") != activeFeeds.end());
-    assert(gfx->roundRects.size() == 1 && gfx->circles.size() == 1);
+    assert(gfx->roundRects.size() == 1 && gfx->circles.size() == 2);
     const auto bulb = gfx->circles[0];
     assert(std::fabs((bulb.radius * 2 + 1) - gfx->roundRects[0].w * 1.15f) <= 1.0f);
     assert(bulb.x - bulb.radius >= 320 && bulb.y + bulb.radius < NAV_Y);
@@ -181,7 +184,7 @@ int main()
     values["currenttemperatureapparent"] = "80";
     refreshHomeScreen();
     assert(gfx->roundRects.size() == 1);
-    assert(gfx->rects[0].x == 320 && gfx->rects[0].w == 160);
+    assert(gfx->rects[0].x == 322 && gfx->rects[0].w == 158);
     assert(gfx->rects[0].y == HEADER_HEIGHT &&
            gfx->rects[0].h == NAV_Y - HEADER_HEIGHT);
     assert(gfx->rects.size() == 3); // Clear, actual fill, apparent fill.
@@ -190,14 +193,14 @@ int main()
     values["feed-avg"] = "73";
     refreshHomeScreen();
     assert(gfx->roundRects.size() == 1);
-    assert(gfx->rects[0].x == 0 && gfx->rects[0].w == 320);
+    assert(gfx->rects[0].x == 0 && gfx->rects[0].w < 239);
     gfx->rects.clear();
     refreshHomeTime();
     assert(gfx->rects[0].x + gfx->rects[0].w <= 320);
     values["pages.lifehacks"] = "Another fact";
     drawHomeScreen();
     for (const auto &rect : gfx->rects)
-        assert(rect.x >= 320 || rect.x + rect.w <= 320);
+        assert(rect.x >= 322 || rect.x + rect.w <= 322);
     values.erase("feed-avg");
     gfx->roundRects.clear();
     refreshHomeScreen();
@@ -237,5 +240,81 @@ int main()
             assert(circle.y + circle.radius < options.y + options.height);
         }
     }
+    // The standalone dial has an 85-pixel outline on a brown background,
+    // four five-pixel cardinal ticks and four three-pixel diagonal ticks,
+    // and an arrow whose tip follows compass bearings.
+    const int expectedTipX[] = {0, 34, 0, -34};
+    const int expectedTipY[] = {-34, 0, 34, 0};
+    for (int i = 0; i < 4; ++i)
+    {
+        clearScreen(0);
+        assert(drawWindWidget(231, 35, 12, i * 90.0f));
+        assert(gfx->outlines.size() == 1 && gfx->outlines[0].radius == 42);
+        assert(gfx->circles.size() == 1 && gfx->circles[0].radius == 45);
+        assert(gfx->circles[0].x == 276 && gfx->circles[0].y == 80 &&
+               gfx->circles[0].color == CYD_BROWN);
+        assert(gfx->lines.size() == 9 && gfx->triangles.size() == 1);
+        for (size_t tick = 0; tick < 4; ++tick)
+        {
+            const auto line = gfx->lines[tick];
+            assert(std::abs(line.x1 - line.x0) + std::abs(line.y1 - line.y0) + 1 == 5);
+        }
+        for (size_t tick = 4; tick < 8; ++tick)
+        {
+            const auto line = gfx->lines[tick];
+            assert(std::abs(line.x1 - line.x0) + 1 == 3);
+            assert(std::abs(line.y1 - line.y0) + 1 == 3);
+        }
+        const auto tip = gfx->triangles[0];
+        assert(tip.x0 == 276 + expectedTipX[i] && tip.y0 == 80 + expectedTipY[i]);
+        const auto speed = gfx->texts[0];
+        assert(speed.value == "12" && speed.x + 12 == 276 && speed.y + 8 == 80);
+        assert(gfx->rects.back().color == CYD_BROWN);
+        for (const auto &rect : gfx->rects)
+            assert(rect.x >= 231 && rect.x + rect.w <= 322 &&
+                   rect.y >= 35 && rect.y + rect.h <= 126);
+    }
+    clearScreen(0);
+    assert(drawWindWidget(231, 35, -1, NAN));
+    assert(gfx->triangles.empty() && gfx->texts[0].value == "--");
+    clearScreen(0);
+    assert(!drawWindWidget(231, 35, -2, 0));
+    assert(gfx->rects.empty());
+
+    values["currentwindspeed"] = "12.6";
+    values["currentwinddirection"] = " ne ";
+    drawHomeScreen();
+    assert(std::find(activeFeeds.begin(), activeFeeds.end(), "currentwindspeed") != activeFeeds.end());
+    assert(std::find(activeFeeds.begin(), activeFeeds.end(), "currentwinddirection") != activeFeeds.end());
+    assert(gfx->texts.back().value == "13");
+    assert(gfx->triangles.size() == 1);
+    assert(gfx->triangles[0].x0 > 276 && gfx->triangles[0].y0 < 80);
+    gfx->rects.clear();
+    refreshHomeTime();
+    for (const auto &rect : gfx->rects)
+        assert(rect.x + rect.w <= 225);
+    gfx->rects.clear();
+    gfx->triangles.clear();
+    refreshHomeScreen();
+    assert(gfx->rects.empty() && gfx->triangles.empty());
+    values["currentwinddirection"] = "S";
+    refreshHomeScreen();
+    assert(gfx->rects[0].x == 231 && gfx->rects[0].y == HEADER_HEIGHT + 5);
+    assert(gfx->triangles.size() == 1 && gfx->triangles[0].y0 > 80);
+    gfx->rects.clear();
+    values["feed-avg"] = "73";
+    values["currentpressure"] = "1030";
+    refreshHomeScreen();
+    for (const auto &rect : gfx->rects)
+        assert(rect.x >= 322 || rect.x + rect.w <= 225);
+    gfx->triangles.clear();
+    values["currentwinddirection"] = "bad direction";
+    values["currentwindspeed"] = "-1";
+    refreshHomeScreen();
+    assert(gfx->triangles.empty() && gfx->texts.back().value == "--");
+    values["currentwinddirection"] = "W";
+    values["currentwindspeed"] = "0";
+    refreshHomeScreen();
+    assert(gfx->texts.back().value == "0" && gfx->triangles.back().x0 < 276);
     std::puts("Random fact selection and Home layout/timer tests passed.");
 }

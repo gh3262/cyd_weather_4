@@ -3,6 +3,8 @@
 #include "adafruitio/random_facts.h"
 #include "screens/weather_descriptor.h"
 #include "widgets/thermometer_widget.h"
+#include "widgets/wind_widget.h"
+#include "screens/wind_direction_stats.h"
 
 #include <Fonts/FreeSans18pt7b.h>
 #include <ctype.h>
@@ -11,6 +13,11 @@
 
 static const int HOME_CONTENT_LEFT = 6;
 static const int HOME_TEXT_WIDTH = SCREEN_WIDTH * 2 / 3;
+static const int HOME_WIND_CENTER_X = HOME_TEXT_WIDTH - 44;
+static const int HOME_WIND_X = HOME_WIND_CENTER_X - WIND_WIDGET_BACKGROUND_DIAMETER / 2;
+static const int HOME_WIND_Y = HEADER_HEIGHT + 5;
+static const int HOME_THERMOMETER_X =
+    HOME_WIND_X + WIND_WIDGET_BACKGROUND_DIAMETER + 1;
 static const int HOME_TIME_TOP = HEADER_HEIGHT + 6;
 static const int HOME_TIME_BOTTOM = HOME_TIME_TOP + 60;
 static const int HOME_TEMPERATURE_TOP = HOME_TIME_BOTTOM;
@@ -39,6 +46,59 @@ static bool factAttempted = false;
 static String renderedThermometerTemperature;
 static String renderedThermometerApparent;
 static bool forceThermometerRender = true;
+static String renderedWindSpeed;
+static String renderedWindDirection;
+static bool forceWindRender = true;
+
+static void refreshHomeWind()
+{
+    String speedText;
+    String direction;
+    adafruitIOManager.getFeedValue("currentwindspeed", speedText);
+    adafruitIOManager.getFeedValue("currentwinddirection", direction);
+    speedText.trim();
+    direction.trim();
+    if (!forceWindRender && speedText == renderedWindSpeed &&
+        direction == renderedWindDirection)
+        return;
+
+    int speed = -1;
+    if (!speedText.isEmpty())
+    {
+        char *end = nullptr;
+        const float value = strtof(speedText.c_str(), &end);
+        if (end != speedText.c_str() && !*end && isfinite(value) &&
+            value >= 0 && value <= 999)
+            speed = static_cast<int>(lroundf(value));
+        else
+            Serial.println("Home: invalid currentwindspeed; wind speed unavailable.");
+    }
+    float bearing = NAN;
+    if (!direction.isEmpty())
+    {
+        char compass[4] = {};
+        if (direction.length() < sizeof(compass))
+        {
+            for (size_t i = 0; i < direction.length(); ++i)
+                compass[i] = toupper(static_cast<unsigned char>(direction.c_str()[i]));
+            for (size_t sector = 0; sector < WIND_ROSE_SECTORS; ++sector)
+            {
+                if (strcmp(compass, windCompassPoint(sector * 22.5)) == 0)
+                {
+                    bearing = sector * 22.5f;
+                    break;
+                }
+            }
+        }
+        if (isnan(bearing))
+            Serial.println("Home: invalid currentwinddirection; wind arrow unavailable.");
+    }
+    if (!drawWindWidget(HOME_WIND_X, HOME_WIND_Y, speed, bearing))
+        return;
+    renderedWindSpeed = std::move(speedText);
+    renderedWindDirection = std::move(direction);
+    forceWindRender = false;
+}
 
 static void refreshHomeThermometer()
 {
@@ -54,8 +114,8 @@ static void refreshHomeThermometer()
         return;
 
     ThermometerWidgetOptions options;
-    options.x = HOME_TEXT_WIDTH;
-    options.width = SCREEN_WIDTH - HOME_TEXT_WIDTH;
+    options.x = HOME_THERMOMETER_X;
+    options.width = SCREEN_WIDTH - HOME_THERMOMETER_X;
     options.minimumTemperature = 10.0f;
     options.maximumTemperature = 100.0f;
     options.showCelsiusScale = true;
@@ -164,7 +224,7 @@ void refreshHomeTime()
     gfx->fillRect(
         0,
         HOME_TIME_TOP,
-        HOME_TEXT_WIDTH,
+        HOME_WIND_X - HOME_CONTENT_LEFT,
         HOME_TIME_BOTTOM - HOME_TIME_TOP,
         COLOR_BACKGROUND);
 
@@ -178,6 +238,11 @@ void refreshHomeTime()
     int16_t x1, y1;
     uint16_t width, height;
     gfx->getTextBounds(time, 0, 0, &x1, &y1, &width, &height);
+    if (width > HOME_WIND_X - 2 * HOME_CONTENT_LEFT)
+    {
+        gfx->setFont(FONT_SANS_LARGE);
+        gfx->getTextBounds(time, 0, 0, &x1, &y1, &width, &height);
+    }
     gfx->setCursor(
         HOME_CONTENT_LEFT - x1,
         HOME_TIME_TOP - y1);
@@ -204,7 +269,7 @@ void refreshHomeTemperature()
     gfx->fillRect(
         0,
         HOME_TEMPERATURE_TOP,
-        HOME_TEXT_WIDTH,
+        HOME_WIND_X - HOME_CONTENT_LEFT,
         HOME_TEMPERATURE_BOTTOM - HOME_TEMPERATURE_TOP,
         COLOR_BACKGROUND);
 
@@ -279,7 +344,7 @@ static void refreshHomeWeather()
     gfx->fillRect(
         0,
         HOME_ALERT_AREA_TOP,
-        HOME_TEXT_WIDTH,
+        HOME_WIND_X - HOME_CONTENT_LEFT,
         HOME_ALERT_AREA_BOTTOM - HOME_ALERT_AREA_TOP,
         COLOR_BACKGROUND);
 
@@ -320,6 +385,7 @@ void refreshHomeScreen()
     refreshHomeTemperature();
     refreshHomeWeather();
     refreshHomeThermometer();
+    refreshHomeWind();
 }
 
 void drawHomeScreen()
@@ -333,6 +399,7 @@ void drawHomeScreen()
     factAttempted = false;
     factSelectedAt = millis();
     forceThermometerRender = true;
+    forceWindRender = true;
 
     titleBar(
         "Home",
@@ -342,6 +409,7 @@ void drawHomeScreen()
     const char *activeFeeds[] = {
         "feed-avg", "currentpressure", "hours24pressure",
         "currenttemperatureapparent",
+        "currentwindspeed", "currentwinddirection",
     };
     if (!adafruitIOManager.setActiveFeeds(
             activeFeeds, sizeof(activeFeeds) / sizeof(activeFeeds[0])))
@@ -352,6 +420,7 @@ void drawHomeScreen()
     refreshHomeWeather();
     refreshHomeFact();
     refreshHomeThermometer();
+    refreshHomeWind();
 
     drawNav1("Now");
     drawNav2("Forecast");
