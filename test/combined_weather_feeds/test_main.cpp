@@ -139,7 +139,8 @@ static void checkNear(double value, double expected, const char *message)
 }
 
 void clearScreen(uint16_t) { graphics.printed.clear(); }
-void titleBar(const char *) {}
+static std::string pageTitle;
+void titleBar(const char *title) { pageTitle = title; }
 void setDefaultFont() { gfx->setFont(0); }
 void drawNav1(const char *text) { navLabels[0] = text; }
 void drawNav2(const char *text) { navLabels[1] = text; }
@@ -311,6 +312,7 @@ static void testAqiScreen()
         "\"Primary: CO\",\"PM2.5: 5.4\",\"PM10:  5.6\",\"CO:    164.0\","
         "\"O3:    44.0\",\"NO2:   6.9\",\"SO2:   0.5\"]";
     enterAqiScreen();
+    check(pageTitle == "Air Quality (AQI)", "AQI uses the expanded page title");
     assertOnlyFeed("pages.p06-aqi", 30);
     {
         const int feed = adafruitIOManager.findFeed("pages.p06-aqi");
@@ -351,8 +353,8 @@ static void testAqiScreen()
               graphics.textRecords[i * 3 + 1].text == readings[i] &&
               graphics.textRecords[i * 3 + 2].text == "Good",
               "AQI uses the specified current/today/tomorrow indices and skips the timestamp");
-        check(rect.color == 0x0720 && rect.x >= 8 &&
-              rect.x + rect.width <= SCREEN_WIDTH - 8 && rect.y > HEADER_HEIGHT,
+        check(rect.color == 0x0720 && rect.x >= 20 &&
+              rect.x + rect.width <= SCREEN_WIDTH - 20 && rect.y > HEADER_HEIGHT,
               "AQI cards convert the supplied RGB color and respect margins");
         if (i)
             check(rect.x - (graphics.roundedRects[i - 1].x + rect.width) == 4,
@@ -375,10 +377,10 @@ static void testAqiScreen()
     for (size_t i = 0; i < 7; ++i)
     {
         const auto &text = graphics.textRecords[9 + i];
-        check(text.text == pollutants[i] && text.size == 1 && text.font == 0 &&
-              text.y + 8 <= NAV_Y - 8 &&
-              text.y == HEADER_HEIGHT + 78 + static_cast<int>(i) * 11,
-              "all supplied pollutant lines preserve labels, spacing and order above navigation");
+        check(text.text == pollutants[i] && text.size == 1 && text.font == 2 &&
+              text.x + 1 == 20 && text.y + 4 <= NAV_Y - 8 &&
+              text.y == HEADER_HEIGHT + 78 + 14 + static_cast<int>(i) * 19,
+              "pollutant lines use the body font, x=20, and 19-pixel rows above navigation");
     }
     const auto &footer = graphics.textRecords.back();
     check(footer.text == "21:00 11/16/2026" && footer.size == 1 && footer.font == 0 &&
@@ -432,11 +434,26 @@ static void testAqiScreen()
     cache("pages.p06-aqi", payload.c_str());
     graphics.textRecords.clear();
     refreshAqiResults();
-    check(graphics.textRecords.size() == 24 &&
-          graphics.textRecords[graphics.textRecords.size() - 2].y + 8 <=
+    check(graphics.textRecords.size() == 19 &&
+          graphics.textRecords[graphics.textRecords.size() - 2].y + 4 <=
               graphics.textRecords.back().y &&
           graphics.textRecords.back().text == "21:00 11/16/2026",
-          "all pollutant lines fit above the timestamp footer");
+          "only pollutant lines that fit in the larger font appear above the footer");
+    document[10] = std::string(100, 'W');
+    payload.clear();
+    serializeJson(document, payload);
+    cache("pages.p06-aqi", payload.c_str());
+    graphics.textRecords.clear();
+    refreshAqiResults();
+    const auto &longPollutant = graphics.textRecords[10];
+    graphics.setFont(longPollutant.font);
+    int16_t x1, y1;
+    uint16_t width, height;
+    graphics.getTextBounds(longPollutant.text.c_str(), 0, 0, &x1, &y1, &width, &height);
+    check(longPollutant.text.size() < 100 &&
+          longPollutant.text.substr(longPollutant.text.size() - 3) == "..." &&
+          longPollutant.x + x1 == 20 && width <= SCREEN_WIDTH - 40,
+          "long pollutant text is measured and ellipsized within the 20-pixel margins");
     for (const char *invalid : {"[]", "{}", "[1,2,3,4,5,6,7,8,9,10]",
         "[\"1\",\"Good\",\"#00gg00\",\"ts\",\"2\",\"Good\",\"#00ff00\",\"3\",\"Good\",\"#00ff00\"]"})
         check(parsePayload("pages.p06-aqi", invalid),
@@ -571,6 +588,13 @@ int main(int argc, char **argv)
     setenv("TZ", "CST6CDT,M3.2.0,M11.1.0", 1);
     tzset();
 #endif
+    if (argc == 2 && std::strcmp(argv[1], "--aqi-only") == 0)
+    {
+        check(adafruitIOManager.begin(), "fake manager starts");
+        testAqiScreen();
+        std::printf("PASS: %zu AQI page checks\n", checks);
+        return 0;
+    }
     if (argc == 2)
     {
         const std::string payload((std::istreambuf_iterator<char>(std::cin)),

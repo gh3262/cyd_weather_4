@@ -1034,15 +1034,16 @@ The four upcoming phases are drawn at 15 px right of center (x=255), starting
 on that blank row and continuing beside Illumination, Moon Age, and Moon Angle.
 No date shares a row with the long Moon Phase name.
 
-AQI reads `pages.p06-aqi` on entry and every 30 minutes while open. Its text
+The **Air Quality (AQI)** page reads `pages.p06-aqi` on entry and every 30 minutes while open. Its text
 array contains current AQI/category/`#RRGGBB` color, the data timestamp, today's
 forecast AQI/category/color, then tomorrow's forecast AQI/category/color.
 Any remaining strings are optional, already-labeled pollutant lines, displayed
 in supplied order while they fit above navigation. Now, Today, and Tomorrow
 appear in three colored rounded rectangles, with centered values and wrapped
 categories below. Labels, AQI values, and categories use the same proportional
-FreeSans 9pt body font as Temperatures; pollutant lines and the timestamp stay
-in the small system font. Longer
+FreeSans 9pt body font as Temperatures. Pollutant lines also use this font,
+left-aligned at x=20 with 19-pixel row spacing and measured ellipsis at the
+right margin; the timestamp stays in the small system font. Longer
 categories move the pollutant list down, showing only the lines that fit.
 The feed timestamp appears in small text above navigation as
 `hh:mm mm/dd/yyyy` (24-hour time, preserving the feed's timezone). All seven
