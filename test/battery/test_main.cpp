@@ -1,5 +1,7 @@
 #include "app.h"
+#include "battery/battery_charge.h"
 #include "battery/battery_history.h"
+#include "battery/battery_monitor.h"
 #include "widgets/line_chart_widget.h"
 
 #include <cmath>
@@ -28,6 +30,7 @@ static int toolsVisits;
 #ifndef BATTERY_REAL_CHART
 static std::vector<LineChartPoint> chartPoints;
 static LineChartWidgetOptions *recordedChart;
+static bool failChart = false;
 #endif
 
 void clearScreen(uint16_t) { graphics.voltage.clear(); }
@@ -63,12 +66,42 @@ bool drawLineChartWidget(const LineChartWidgetOptions &options,
     copy = options;
     recordedChart = &copy;
     chartPoints.assign(points, points + count);
-    return true;
+    return !failChart;
 }
 #endif
 
 int main()
 {
+    struct ChargeCase { uint32_t millivolts; unsigned int percent; };
+    const ChargeCase chargeCases[] = {
+        {0, 0}, {3300, 0}, {3400, 4}, {3500, 8}, {3600, 16}, {3700, 23},
+        {3800, 40}, {3850, 50}, {3900, 60}, {3982, 76}, {4000, 80},
+        {4100, 90}, {4200, 100}, {6600, 100}, {UINT32_MAX, 100},
+    };
+    for (const auto &item : chargeCases)
+        check(batteryChargePercent(item.millivolts) == item.percent,
+              "charge estimate interpolates and clamps the specified voltage curve");
+    check(batteryStatus(3851) == BatteryStatus::Green &&
+          batteryStatus(3850) == BatteryStatus::Yellow &&
+          batteryStatus(3650) == BatteryStatus::Yellow &&
+          batteryStatus(3649) == BatteryStatus::Red &&
+          batteryStatus(3400) == BatteryStatus::Red &&
+          batteryStatus(3399) == BatteryStatus::Critical,
+          "battery indicator uses the specified voltage boundaries");
+    BatteryMonitor monitor;
+    monitor.record(1000, 3400);
+    check(!monitor.due(5999) && monitor.due(6000),
+          "indicator requests a new voltage every five seconds");
+    check(monitor.visible(500), "steady red stays visible");
+    monitor.record(6000, 3399);
+    check(monitor.visible(0) && monitor.visible(499) &&
+          !monitor.visible(500) && !monitor.visible(999) && monitor.visible(1000),
+          "critical indicator flashes red at half-second intervals");
+    monitor.record(UINT32_MAX - 2000, 4000);
+    check(monitor.status() == BatteryStatus::Green && monitor.visible(500),
+          "recovery from critical restores a steady green indicator");
+    check(!monitor.due(2998) && monitor.due(2999),
+          "indicator sampling handles millis rollover");
     BatteryHistory history;
     history.begin(1000, 4000);
     check(!history.due(60999) && history.due(61000), "one-minute boundary");
@@ -101,7 +134,13 @@ int main()
     batteryHistory.record(180000, 4200);
     enterBatteryScreen();
     check(state.currentScreen == SCREEN_BATTERY && voltageReads == 1 &&
-          graphics.voltage == "Voltage: 4.120 V", "page opens with current voltage");
+          graphics.voltage == "Voltage: 4.120 V (92%)", "page opens with current voltage and charge");
+    check(graphics.panelFills.size() == 1 && graphics.panelOutlines.size() == 1 &&
+          graphics.panelFills[0].x == 5 && graphics.panelFills[0].y == 35 &&
+          graphics.panelFills[0].width == 470 && graphics.panelFills[0].height == 246 &&
+          graphics.panelFills[0].color == COLOR_PANEL_FILL &&
+          graphics.panelOutlines[0].color == COLOR_PANEL_OUTLINE,
+          "battery screen uses the shared panel");
 #ifndef BATTERY_REAL_CHART
     check(chartPoints.size() == 4 && chartPoints[0].x == -3 &&
           chartPoints[0].y == 4.0 && std::isnan(chartPoints[1].y) &&
@@ -110,12 +149,29 @@ int main()
     check(recordedChart->minimumX == -1439 && recordedChart->maximumX == 0 &&
           recordedChart->minimumY < 4.0 && recordedChart->maximumY > 4.2,
           "chart has a 24-hour axis and fits the readings");
+    check(recordedChart->x == 12 && recordedChart->y == 65 &&
+          recordedChart->width == 456 && recordedChart->height == 197 &&
+          recordedChart->backgroundColor == COLOR_PANEL_FILL,
+          "chart fits within the panel and uses the theme fill");
 #else
     check(graphics.pixels == 2, "actual chart draws both readings around the gap");
+    check(!graphics.rects.empty() && graphics.rects.back().x == 12 &&
+          graphics.rects.back().y == 65 && graphics.rects.back().width == 456 &&
+          graphics.rects.back().height == 197 &&
+          graphics.rects.back().color == COLOR_PANEL_FILL && graphics.outsideChart == 0,
+          "actual chart and its background stay inside the panel");
 #endif
+    check(graphics.texts.size() >= 3 &&
+          graphics.texts[graphics.texts.size() - 2].value == "24h ago" &&
+          graphics.texts[graphics.texts.size() - 2].x == 12 &&
+          graphics.texts[graphics.texts.size() - 2].y == NAV_Y - 18 &&
+          graphics.texts.back().value == "Now" &&
+          graphics.texts.back().x == SCREEN_WIDTH - 30 &&
+          graphics.texts.back().y == NAV_Y - 18,
+          "time labels fit inside the panel");
     voltage = 3982;
     drawBatteryScreen();
-    check(voltageReads == 2 && graphics.voltage == "Voltage: 3.982 V",
+    check(voltageReads == 2 && graphics.voltage == "Voltage: 3.982 V (76%)",
           "redraw takes a fresh voltage reading");
     handleBatteryTouch(1, 1);
     check(toolsVisits == 1, "Back returns to Tools");
@@ -128,6 +184,13 @@ int main()
     drawBatteryScreen();
     check(graphics.pixels - previousPixels == static_cast<int>(BatteryHistory::CAPACITY),
           "actual chart renders all 24 hours over the full ADC voltage range");
+    check(graphics.outsideChart == 0, "full chart stays inside the panel");
+#else
+    failChart = true;
+    drawBatteryScreen();
+    check(graphics.texts.back().value == "Could not draw history" &&
+          graphics.panelOutlines.back().color == COLOR_PANEL_OUTLINE,
+          "chart errors remain visible inside the themed panel");
 #endif
     std::puts("Battery tests passed");
     return 0;

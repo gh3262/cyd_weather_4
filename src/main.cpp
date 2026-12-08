@@ -16,6 +16,7 @@
 AppState state = {SCREEN_HOME, PING_NOT_RUN, PING_NOT_RUN};
 AdafruitIOManager adafruitIOManager;
 BatteryHistory batteryHistory;
+BatteryMonitor batteryMonitor;
 bool headerAlertActive = false;
 
 static const unsigned long BACKLIGHT_IDLE_TIMEOUT_MS = 5UL * 60UL * 1000UL;
@@ -29,11 +30,15 @@ static void logBatteryVoltage()
 {
     const uint32_t adcMillivolts = analogReadMilliVolts(BATTERY_ADC);
     const uint32_t batteryMillivolts = batteryMillivoltsFromAdc(adcMillivolts);
-    batteryHistory.begin(millis(), static_cast<uint16_t>(batteryMillivolts));
+    const uint32_t now = millis();
+    batteryMonitor.record(now, batteryMillivolts);
+    batteryHistory.begin(now, static_cast<uint16_t>(batteryMillivolts));
     Serial.printf("Battery estimate: %lu.%03lu V (GPIO34: %lu mV)\n",
                   static_cast<unsigned long>(batteryMillivolts / 1000),
                   static_cast<unsigned long>(batteryMillivolts % 1000),
                   static_cast<unsigned long>(adcMillivolts));
+    if (batteryMonitor.status() == BatteryStatus::Critical)
+        Serial.println("Battery: critical voltage; shutdown warning (no automatic shutdown).");
 }
 
 void setup()
@@ -348,11 +353,28 @@ void loop()
 #endif
 
     const uint32_t batteryNow = millis();
-    if (batteryHistory.due(batteryNow))
+    const bool historyDue = batteryHistory.due(batteryNow);
+    if (historyDue || batteryMonitor.due(batteryNow))
     {
-        batteryHistory.record(batteryNow, static_cast<uint16_t>(batteryVoltageMillivolts()));
-        if (state.currentScreen == SCREEN_BATTERY)
-            drawCurrentScreen();
+        const BatteryStatus previousStatus = batteryMonitor.status();
+        const uint32_t millivolts = batteryVoltageMillivolts();
+        batteryMonitor.record(batteryNow, millivolts);
+        if (previousStatus != BatteryStatus::Critical &&
+            batteryMonitor.status() == BatteryStatus::Critical)
+            Serial.println("Battery: critical voltage; shutdown warning (no automatic shutdown).");
+        if (historyDue)
+        {
+            batteryHistory.record(batteryNow, static_cast<uint16_t>(millivolts));
+            if (state.currentScreen == SCREEN_BATTERY)
+                drawCurrentScreen();
+        }
+    }
+    static uint16_t renderedBatteryColor = COLOR_HEADER_BG;
+    const uint16_t batteryColor = batteryIndicatorColor(batteryNow);
+    if (batteryColor != renderedBatteryColor)
+    {
+        renderedBatteryColor = batteryColor;
+        drawBatteryIndicator(batteryNow);
     }
 
     maintainWiFi();

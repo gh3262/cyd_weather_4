@@ -1,5 +1,7 @@
 #include "app.h"
+#include "battery/battery_charge.h"
 #include "battery/battery_history.h"
+#include "screens/content_panel.h"
 #include "widgets/line_chart_widget.h"
 
 #include <math.h>
@@ -10,18 +12,20 @@ void drawBatteryScreen()
 {
     clearScreen(COLOR_BACKGROUND);
     titleBar("BATTERY");
+    drawContentPanel();
     drawNav1("Back");
     drawNav5("Home");
 
     const uint32_t millivolts = batteryVoltageMillivolts();
     char voltage[32];
-    snprintf(voltage, sizeof(voltage), "Voltage: %lu.%03lu V",
+    snprintf(voltage, sizeof(voltage), "Voltage: %lu.%03lu V (%u%%)",
              static_cast<unsigned long>(millivolts / 1000),
-             static_cast<unsigned long>(millivolts % 1000));
+             static_cast<unsigned long>(millivolts % 1000),
+             batteryChargePercent(millivolts));
     setBodyFont();
     gfx->setTextSize(1);
     gfx->setTextColor(COLOR_TEXT);
-    gfx->setCursor(10, 52);
+    gfx->setCursor(15, 54);
     gfx->print(voltage);
 
     const size_t count = batteryHistory.size();
@@ -29,7 +33,7 @@ void drawBatteryScreen()
     if (!points && count != 0)
     {
         Serial.println("Battery: insufficient memory for chart.");
-        gfx->setCursor(10, 100);
+        gfx->setCursor(15, 100);
         gfx->print("Not enough memory for chart");
         return;
     }
@@ -49,8 +53,11 @@ void drawBatteryScreen()
     }
 
     LineChartWidgetOptions chart;
+    chart.x = 12;
     chart.y = 65;
-    chart.height = NAV_Y - chart.y - 14;
+    chart.width = SCREEN_WIDTH - 24;
+    chart.height = NAV_Y - chart.y - 24;
+    chart.backgroundColor = COLOR_PANEL_FILL;
     chart.minimumX = -static_cast<double>(BatteryHistory::CAPACITY - 1);
     chart.maximumX = 0;
     chart.minimumY = fmax(0.0, minimum - 0.1);
@@ -65,7 +72,7 @@ void drawBatteryScreen()
     {
         Serial.println("Battery: could not draw chart.");
         setBodyFont();
-        gfx->setCursor(10, 100);
+        gfx->setCursor(15, 100);
         gfx->print("Could not draw history");
         return;
     }
@@ -73,9 +80,9 @@ void drawBatteryScreen()
     setDefaultFont();
     gfx->setTextSize(1);
     gfx->setTextColor(COLOR_TEXT);
-    gfx->setCursor(4, NAV_Y - 11);
+    gfx->setCursor(12, NAV_Y - 18);
     gfx->print("24h ago");
-    gfx->setCursor(SCREEN_WIDTH - 22, NAV_Y - 11);
+    gfx->setCursor(SCREEN_WIDTH - 30, NAV_Y - 18);
     gfx->print("Now");
 }
 

@@ -39,11 +39,21 @@ clock building blocks alongside weather screens.
   The serial monitor (115200 baud) shows the calibrated ADC pin voltage and
   an estimated battery voltage using a 100 kΩ / 100 kΩ divider (2:1).
   Sampling continues once per minute regardless of the current screen or
-  backlight state. Tools > Battery shows the current voltage and a rolling
-  24-hour graph. History is kept in RAM and cleared on restart; missed sampling
+  backlight state. Tools > Battery shows the current voltage, estimated charge,
+  and a rolling 24-hour graph. History is kept in RAM and cleared on restart; missed sampling
   intervals appear as gaps.
+  A circle at the right of the header checks voltage every five seconds:
+  green above 3.85 V, yellow from 3.65 V through 3.85 V, red from 3.40 V
+  to below 3.65 V, and flashing red below 3.40 V (500 ms on, 500 ms off). Flashing indicates a
+  shutdown warning; the firmware does not automatically shut down. The
+  warning is also logged when the voltage first enters the critical range.
   Verify the estimate against a multimeter; ADC and resistor tolerances affect
   accuracy, and the reading alone does not establish that a battery is present.
+  The percentage is a rough voltage-based LiPo estimate, not a fuel gauge; load,
+  charging, temperature, and battery condition affect it. It linearly interpolates
+  between 3.30 V (0%), 3.50 V (8%), 3.70 V (23%), 3.80 V (40%), 3.90 V (60%),
+  4.00 V (80%), and 4.20 V (100%), rounds to the nearest percent, and clamps
+  outside that range.
 - **WiFi connection:** asynchronously scans at startup and on retry. It prefers
   the last successfully saved touchscreen network, then the strongest known
   network from `credentials.h`. WiFi Status offers a network scanner and
@@ -64,7 +74,7 @@ clock building blocks alongside weather screens.
   how to compose screens with the shared navigation layout.
 
 The Home, Details, shared text-table, Barometer, Precipitation, Wind, Humidity,
-AQI, Weather Outlook, Degree Days Summary, System, WiFi Status, Tools, Summary,
+AQI, Weather Outlook, Degree Days Summary, System, WiFi Status, Tools, Battery, Summary,
 Forecast, Wind Direction, and shared history chart
 screens' rounded panels use `COLOR_PANEL_FILL` and
 `COLOR_PANEL_OUTLINE` in `include/cyd_theme.h`. Change these theme colors to
@@ -587,7 +597,7 @@ decodes to one literal quote. Malformed payloads are logged and the last valid
 page is retained; before the first value arrives the page shows `Loading...`.
 Back returns to Snapshot and Home returns Home.
 
-System shows the estimated **Battery Voltage** below the MAC address, sampled
+System shows the estimated **Battery Voltage** and charge percentage below the MAC address, sampled
 when the page opens or **Refresh** is pressed. System also shows **Largest
 Block**, the largest currently available contiguous
 internal 8-bit heap allocation in KB, and **AIO Stack Free**, the minimum

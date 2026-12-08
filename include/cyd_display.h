@@ -8,6 +8,7 @@
 #include "cyd_helpers.h"
 #include "cyd_theme.h"
 #include "cyd_time.h"
+#include "battery/battery_monitor.h"
 // ====================================================
 // Display Objects
 // ====================================================
@@ -56,21 +57,21 @@ inline void drawClock()
 
     // Clear only the clock area
     gfx->fillRect(
-        SCREEN_WIDTH - 75,
+        SCREEN_WIDTH - 95,
         5,
         75,
         25,
         COLOR_HEADER_BG);
 
-    gfx->setCursor(SCREEN_WIDTH - 72, 5);
+    gfx->setCursor(SCREEN_WIDTH - 92, 5);
     gfx->print(currentDateString());
-    gfx->setCursor(SCREEN_WIDTH - 72, 15);
+    gfx->setCursor(SCREEN_WIDTH - 92, 15);
     gfx->print(currentTimeString());
 }
 // Set from the Adafruit IO 'nbr-alerts' feed; shown on every title bar.
 extern bool headerAlertActive;
 
-static const int ALERT_INDICATOR_X = SCREEN_WIDTH - 91;
+static const int ALERT_INDICATOR_X = SCREEN_WIDTH - 111;
 static const int ALERT_INDICATOR_Y = 14;
 static const int ALERT_INDICATOR_RADIUS = 8;
 
@@ -82,6 +83,31 @@ inline void drawAlertIndicator()
         ALERT_INDICATOR_Y,
         ALERT_INDICATOR_RADIUS,
         headerAlertActive ? CYD_BRIGHTRED : COLOR_HEADER_BG);
+}
+
+extern BatteryMonitor batteryMonitor;
+static const int BATTERY_INDICATOR_X = SCREEN_WIDTH - 11;
+static const int BATTERY_INDICATOR_Y = 14;
+static const int BATTERY_INDICATOR_RADIUS = 8;
+
+inline uint16_t batteryIndicatorColor(uint32_t now)
+{
+    if (!batteryMonitor.visible(now))
+        return COLOR_HEADER_BG;
+    switch (batteryMonitor.status())
+    {
+    case BatteryStatus::Green: return CYD_GREEN;
+    case BatteryStatus::Yellow: return CYD_YELLOW;
+    case BatteryStatus::Red:
+    case BatteryStatus::Critical: return CYD_RED;
+    }
+    return CYD_RED;
+}
+
+inline void drawBatteryIndicator(uint32_t now = millis())
+{
+    gfx->fillCircle(BATTERY_INDICATOR_X, BATTERY_INDICATOR_Y,
+                    BATTERY_INDICATOR_RADIUS, batteryIndicatorColor(now));
 }
 
 inline void titleBar(
@@ -102,6 +128,7 @@ inline void titleBar(
     // The header was just filled, so only an active alert needs drawing.
     if (headerAlertActive)
         drawAlertIndicator();
+    drawBatteryIndicator();
 }
 
 inline void centerText(

@@ -1,5 +1,6 @@
 #include "app.h"
 #include "adafruitio/adafruitio_manager.h"
+#include "battery/battery_charge.h"
 #include "screens/content_panel.h"
 #include <esp_heap_caps.h>
 
@@ -86,10 +87,11 @@ void drawSystemScreen()
     gfx->print(WiFi.macAddress());
 
     const uint32_t batteryMillivolts = batteryVoltageMillivolts();
-    char batteryVoltage[20];
-    snprintf(batteryVoltage, sizeof(batteryVoltage), "%lu.%03lu V",
+    char batteryVoltage[32];
+    snprintf(batteryVoltage, sizeof(batteryVoltage), "%lu.%03lu V (%u%%)",
              static_cast<unsigned long>(batteryMillivolts / 1000),
-             static_cast<unsigned long>(batteryMillivolts % 1000));
+             static_cast<unsigned long>(batteryMillivolts % 1000),
+             batteryChargePercent(batteryMillivolts));
     gfx->setCursor(SYSTEM_TEXT_X, 209 + SYSTEM_TEXT_Y_OFFSET);
     gfx->setTextColor(COLOR_LABEL_TEXT);
     gfx->print("Battery Voltage: ");
