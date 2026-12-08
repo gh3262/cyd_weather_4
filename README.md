@@ -272,6 +272,9 @@ reading to leave a gap rather than draw a zero. Empty data draws just the
 chart background/grid/axes; a single in-range point is visible as a pixel.
 It also provides bar, floating-range, precipitation, and multi-series line
 combinations used by the daily history screens.
+The shared history chart pages place their plots, summaries, and dates inside
+the rounded content panel. Their panel fill and outline use `COLOR_PANEL_FILL`
+and `COLOR_PANEL_OUTLINE` from `include/cyd_theme.h`.
 
 The widget clips line segments at all four plot edges, preserves their slopes,
 and never draws outside its rectangle. Axes, quarter-interval grid lines, point

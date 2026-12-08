@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "widgets/line_chart_widget.h"
+#include "screens/content_panel.h"
 #include "screens/weather_snapshot_history.h"
 #include "screens/barometer_trend_history.h"
 #include "screens/hourly_forecast.h"
@@ -23,8 +24,7 @@ static int64_t renderedPressureForecastBucket = 0;
 
 static void drawHistoryMessage(const char *message)
 {
-    gfx->fillRect(0, HEADER_HEIGHT, SCREEN_WIDTH, NAV_Y - HEADER_HEIGHT,
-                  COLOR_BACKGROUND);
+    drawContentPanel();
     setDefaultFont();
     centerText(message, 105, COLOR_TEXT, 1);
     gfx->setTextSize(2);
@@ -39,11 +39,11 @@ static void drawHistoryTimes(const History &history, bool dailyBars)
     struct tm local;
     char label[24];
     const char *format = dailyBars ? "%m/%d" : "%m/%d %H:%M";
-    gfx->setCursor(4, NAV_Y - 11);
+    gfx->setCursor(12, NAV_Y - 18);
     if ((dailyBars ? gmtime_r(&first, &local) : localtime_r(&first, &local)) &&
         strftime(label, sizeof(label), format, &local))
         gfx->print(label);
-    gfx->setCursor(SCREEN_WIDTH - (dailyBars ? 34 : 76), NAV_Y - 11);
+    gfx->setCursor(SCREEN_WIDTH - (dailyBars ? 42 : 84), NAV_Y - 18);
     if ((dailyBars ? gmtime_r(&last, &local) : localtime_r(&last, &local)) &&
         strftime(label, sizeof(label), format, &local))
         gfx->print(label);
@@ -54,7 +54,7 @@ static void drawHistorySummary(const HistoryChartPage &page,
                                const History *histories,
                                double minimum, double maximum)
 {
-    gfx->setCursor(4, HEADER_HEIGHT + 3);
+    gfx->setCursor(12, HEADER_HEIGHT + 10);
     if (page.style == HistoryChartStyle::HourlyTemperatureBand)
     {
         gfx->setTextColor(CYD_CYAN);
@@ -360,8 +360,11 @@ static void refreshHistoryChartResults(const HistoryChartPage &page,
             }
         }
         LineChartWidgetOptions chart;
-        chart.y = HEADER_HEIGHT + 16;
-        chart.height = NAV_Y - chart.y - 14;
+        chart.x = 12;
+        chart.y = HEADER_HEIGHT + 25;
+        chart.width = SCREEN_WIDTH - 24;
+        chart.height = NAV_Y - chart.y - 24;
+        chart.backgroundColor = COLOR_PANEL_FILL;
         chart.minimumX = static_cast<double>(window.startUtc);
         chart.maximumX = static_cast<double>(window.endUtc);
         chart.minimumY = page.zeroBasedY ? 0.0 : minimum - page.yPadding;
@@ -410,6 +413,17 @@ static void refreshHistoryChartResults(const HistoryChartPage &page,
             else
                 Serial.printf("%s: local bucket unavailable for Past/Forecast divider.\n", page.title);
         }
+        // The smaller panel may need fewer scale labels than the full-width chart.
+        const int plotHeight = chart.height - 9 - (isnan(chart.pastForecastX) ? 0 : 12);
+        const double rangeY = chart.maximumY - chart.minimumY;
+        while (isfinite(rangeY) && isfinite(chart.yLabelInterval) &&
+               chart.yLabelInterval > 0.0 &&
+               rangeY / chart.yLabelInterval > plotHeight / 8.0)
+            chart.yLabelInterval *= 2.0;
+        while (isfinite(rangeY) && isfinite(chart.yTickInterval) &&
+               chart.yTickInterval > 0.0 &&
+               rangeY / chart.yTickInterval > plotHeight)
+            chart.yTickInterval *= 2.0;
         const bool drawn = hourlyForecast
             ? drawFloatingBarLineChartWidget(chart, points[0].get(), points[1].get(),
                                              points[2].get(), window.buckets.size(),
@@ -445,15 +459,15 @@ static void refreshHistoryChartResults(const HistoryChartPage &page,
             return;
         }
         logMemoryDiagnostic(page.title, "chart-draw-ready", startedAt, pointBytes);
-        gfx->fillRect(0, HEADER_HEIGHT, SCREEN_WIDTH, 16, COLOR_BACKGROUND);
-        gfx->fillRect(0, NAV_Y - 14, SCREEN_WIDTH, 14, COLOR_BACKGROUND);
+        gfx->fillRect(12, HEADER_HEIGHT + 10, SCREEN_WIDTH - 24, 15, COLOR_PANEL_FILL);
+        gfx->fillRect(12, NAV_Y - 22, SCREEN_WIDTH - 24, 13, COLOR_PANEL_FILL);
         setDefaultFont();
         gfx->setTextSize(1);
         drawHistorySummary(page, histories, minimum, maximum);
         if (stale)
         {
             gfx->setTextColor(COLOR_WARNING);
-            gfx->setCursor(SCREEN_WIDTH - 34, HEADER_HEIGHT + 3);
+            gfx->setCursor(SCREEN_WIDTH - 42, HEADER_HEIGHT + 10);
             gfx->print("Stale");
         }
         gfx->setTextColor(COLOR_TEXT);
@@ -462,11 +476,11 @@ static void refreshHistoryChartResults(const HistoryChartPage &page,
             const time_t date = static_cast<time_t>(window.startUtc);
             struct tm calendar;
             char label[16];
-            gfx->setCursor(4, NAV_Y - 11);
+            gfx->setCursor(12, NAV_Y - 18);
             if (gmtime_r(&date, &calendar) &&
                 strftime(label, sizeof(label), "%m/%d 00:00", &calendar))
                 gfx->print(label);
-            gfx->setCursor(SCREEN_WIDTH - 34, NAV_Y - 11);
+            gfx->setCursor(SCREEN_WIDTH - 42, NAV_Y - 18);
             gfx->print("24:00");
         }
         else
@@ -477,7 +491,7 @@ static void refreshHistoryChartResults(const HistoryChartPage &page,
                 String(window.buckets.size()) + " days" :
             dailyBars || clouds || precipitation || degreeDays || forecastLine ? String(window.buckets.size()) + " days" :
                         String(sampleCount) + " pts";
-        centerText(count.c_str(), NAV_Y - 11, COLOR_TEXT, 1);
+        centerText(count.c_str(), NAV_Y - 18, COLOR_TEXT, 1);
         gfx->setTextSize(2);
     }
     logMemoryDiagnostic(page.title, "chart-end", startedAt);

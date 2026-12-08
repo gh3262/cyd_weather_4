@@ -176,10 +176,10 @@ int main()
     options.x = -1;
     expectInvalid(options, diagonal, 2);
     options = testOptions();
-    options.x = 300;
+    options.x = SCREEN_WIDTH - 20;
     expectInvalid(options, diagonal, 2);
     options = testOptions();
-    options.y = 200;
+    options.y = SCREEN_HEIGHT - 40;
     expectInvalid(options, diagonal, 2);
     options = testOptions();
     options.minimumY = options.maximumY;
@@ -664,10 +664,11 @@ int main()
           "bar/line chart draws today's white divider above both series");
 
     options = testOptions();
-    options.x = 0;
-    options.y = HEADER_HEIGHT + 16;
-    options.width = SCREEN_WIDTH;
-    options.height = NAV_Y - options.y - 14;
+    options.x = 12;
+    options.y = HEADER_HEIGHT + 25;
+    options.width = SCREEN_WIDTH - 24;
+    options.height = NAV_Y - options.y - 24;
+    options.backgroundColor = CYD_GREEN;
     options.maximumX = 28;
     options.maximumY = 100;
     options.showYScale = true;
@@ -685,6 +686,23 @@ int main()
     check(drawBarLineChartWidget(options, dailySunshine, dailyClouds, 28, 0.75, CYD_RED) &&
           graphics.rectangles.size() == 29,
           "all 28 sunshine bars render at the production chart dimensions");
+    check(graphics.rectangles[0].x == options.x &&
+          graphics.rectangles[0].y == options.y &&
+          graphics.rectangles[0].width == options.width &&
+          graphics.rectangles[0].height == options.height &&
+          graphics.rectangles[0].color == options.backgroundColor,
+          "themed chart clears only its panel-colored rectangle");
+    for (const auto &text : graphics.texts)
+        check(text.x >= options.x && text.y >= options.y &&
+              text.x + static_cast<int>(text.value.size()) * 6 <= options.x + options.width &&
+              text.y + 8 <= options.y + options.height,
+              "scale and forecast labels fit within the chart");
+    for (const auto &line : graphics.lines)
+        check(line.x0 >= options.x && line.x0 < options.x + options.width &&
+              line.x1 >= options.x && line.x1 < options.x + options.width &&
+              line.y0 >= options.y && line.y0 < options.y + options.height &&
+              line.y1 >= options.y && line.y1 < options.y + options.height,
+              "chart lines stay within the panel");
     for (size_t i = 1; i < 28; ++i)
     {
         const auto &previous = graphics.rectangles[i];
@@ -1012,6 +1030,32 @@ int main()
           "null band and temperature readings remain independent; unavailable clock keeps magenta");
     options.futureLineStartX = INFINITY;
     expectInvalid(options, diagonal, 2);
+
+    options.x = 12;
+    options.y = HEADER_HEIGHT + 25;
+    options.width = SCREEN_WIDTH - 24;
+    options.height = NAV_Y - options.y - 24;
+    options.showYScale = true;
+    options.yTickInterval = 5;
+    options.yLabelInterval = 10;
+    options.futureLineStartX = 10;
+    hourlyLower[0].y = 20;
+    hourlyTemperature[1].y = 80;
+    graphics.reset();
+    check(drawFloatingBarLineChartWidget(options, hourlyLower, hourlyUpper, hourlyTemperature,
+                                         24, 1, CYD_MAGENTA) &&
+          graphics.rectangles.size() == 25,
+          "all 24 hourly bands render inside the themed chart dimensions");
+    for (const auto &rect : graphics.rectangles)
+        check(rect.x >= options.x && rect.y >= options.y &&
+              rect.x + rect.width <= options.x + options.width &&
+              rect.y + rect.height <= options.y + options.height,
+              "hourly bands stay inside the chart");
+    for (const auto &text : graphics.texts)
+        check(text.x >= options.x && text.y >= options.y &&
+              text.x + static_cast<int>(text.value.size()) * 6 <= options.x + options.width &&
+              text.y + 8 <= options.y + options.height,
+              "hourly scale labels fit inside the chart");
     std::printf("PASS: %zu line-chart checks\n", checks);
     return 0;
 }

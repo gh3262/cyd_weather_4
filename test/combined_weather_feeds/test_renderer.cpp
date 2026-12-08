@@ -44,6 +44,7 @@ static double hourlyTemperatureCutoff = NAN;
 static size_t hourlyHumidityDraws = 0;
 static size_t degreeDaysDraws = 0;
 static double hourlyHumidityCutoff = NAN;
+static bool checkDenseScale = false;
 
 static void setTestTimezone(const char *zone)
 {
@@ -84,10 +85,18 @@ void centerText(const char *text, int, uint16_t, int) { graphics.printed.emplace
 void drawNav1(const char *) {}
 void drawNav5(const char *) {}
 
+static void checkChartPanel(const LineChartWidgetOptions &chart)
+{
+    check(chart.x == 12 && chart.y == 55 && chart.width == 456 &&
+          chart.height == 207 && chart.backgroundColor == COLOR_PANEL_FILL,
+          "chart fits inside the themed panel and uses its fill color");
+}
+
 bool drawPrecipitationChartWidget(const LineChartWidgetOptions &chart,
                                   const LineChartPoint *rain, const LineChartPoint *showers,
                                   const LineChartPoint *hours, size_t count, double width)
 {
+    checkChartPanel(chart);
     ++precipitationDraws;
     int64_t today = 0;
     check(completedHistoryEndUtc(static_cast<int64_t>(time(nullptr)), today) &&
@@ -104,12 +113,20 @@ bool drawPrecipitationChartWidget(const LineChartWidgetOptions &chart,
 }
 
 LineChartWidgetOptions::LineChartWidgetOptions()
-    : pastForecastX(NAN), forecastBarInterval(0.0), referenceLineY(NAN),
+    : backgroundColor(COLOR_BACKGROUND), pastForecastX(NAN), forecastBarInterval(0.0), referenceLineY(NAN),
       referenceLineColor(CYD_RED), futureLineStartX(NAN), futureLineColor(CYD_YELLOW),
       rangeBarsStartAtX(false), lineWidth(1) {}
 bool drawLineChartSeriesWidget(const LineChartWidgetOptions &chart,
                                const LineChartSeries *series, size_t count)
 {
+    checkChartPanel(chart);
+    if (checkDenseScale)
+    {
+        check(chart.maximumY - chart.minimumY == 124 &&
+              chart.yLabelInterval == 10 && chart.yTickInterval == 1,
+              "panel adapts an overcrowded scale without changing the data range");
+        return true;
+    }
     if (chart.referenceLineY == 32)
     {
         ++draws;
@@ -148,11 +165,12 @@ bool drawLineChartSeriesWidget(const LineChartWidgetOptions &chart,
           "renderer preserves values and leading null without aggregation");
     return true;
 }
-bool drawBarChartWidget(const LineChartWidgetOptions &, const LineChartPoint *, size_t,
-                        double, int) { ++draws; return true; }
+bool drawBarChartWidget(const LineChartWidgetOptions &chart, const LineChartPoint *, size_t,
+                        double, int) { checkChartPanel(chart); ++draws; return true; }
 bool drawFloatingBarChartWidget(const LineChartWidgetOptions &chart, const LineChartPoint *lows,
                                 const LineChartPoint *highs, size_t count, double width)
 {
+    checkChartPanel(chart);
     ++draws;
     if (!std::isnan(chart.pastForecastX))
     {
@@ -194,6 +212,7 @@ bool drawTwoBarLineChartWidget(const LineChartWidgetOptions &chart,
                                const LineChartPoint *historic, size_t count,
                                double width, uint16_t coolingColor, uint16_t lineColor)
 {
+    checkChartPanel(chart);
     ++degreeDaysDraws;
     int64_t today = 0;
     check(completedHistoryEndUtc(static_cast<int64_t>(time(nullptr)), today) &&
@@ -212,6 +231,7 @@ bool drawBarLineChartWidget(const LineChartWidgetOptions &chart,
                             const LineChartPoint *cloudCover, size_t count,
                             double width, uint16_t lineColor)
 {
+    checkChartPanel(chart);
     ++cloudDraws;
     int64_t today = 0;
     check(completedHistoryEndUtc(static_cast<int64_t>(time(nullptr)), today) &&
@@ -238,6 +258,7 @@ bool drawPressureTrendChartWidget(const LineChartWidgetOptions &chart,
                                   const LineChartPoint *highs,
                                   const LineChartPoint *averages, size_t count, double width)
 {
+    checkChartPanel(chart);
     ++trendDraws;
     if (pressureForecastTest)
     {
@@ -272,6 +293,7 @@ bool drawFloatingBarLineChartWidget(const LineChartWidgetOptions &chart,
                                     const LineChartPoint *line, size_t count,
                                     double width, uint16_t color)
 {
+    checkChartPanel(chart);
     if (chart.referenceLineY == 32)
     {
         ++hourlyTemperatureDraws;
@@ -342,8 +364,32 @@ int main()
     degreeStatus.hasData = true;
     degreeStatus.revision = 1;
     drawHistoryChartFrame(degreePage);
+    check(!graphics.roundedRects.empty() && !graphics.roundedOutlines.empty() &&
+          graphics.roundedRects.back().x == 5 && graphics.roundedRects.back().y == 35 &&
+          graphics.roundedRects.back().width == 470 && graphics.roundedRects.back().height == 246 &&
+          graphics.roundedRects.back().color == COLOR_PANEL_FILL &&
+          graphics.roundedOutlines.back().color == COLOR_PANEL_OUTLINE,
+          "loading state draws the themed rounded panel");
     refreshHistoryChartData(degreePage, degreeHistory, degreeStatus, false);
     check(degreeDaysDraws == 1, "degree days chart renders");
+    check(graphics.rects.size() >= 2 &&
+          graphics.rects[graphics.rects.size() - 2].x == 12 &&
+          graphics.rects[graphics.rects.size() - 2].y == 40 &&
+          graphics.rects[graphics.rects.size() - 2].width == 456 &&
+          graphics.rects[graphics.rects.size() - 2].height == 15 &&
+          graphics.rects.back().x == 12 && graphics.rects.back().y == 264 &&
+          graphics.rects.back().width == 456 && graphics.rects.back().height == 13 &&
+          graphics.rects.back().color == COLOR_PANEL_FILL,
+          "summary and footer refresh within the panel");
+    check(std::find_if(graphics.textRecords.begin(), graphics.textRecords.end(),
+                       [](const TestGraphics::Text &text) {
+                           return text.text == "HDD" && text.x == 12 && text.y == 40;
+                       }) != graphics.textRecords.end() &&
+          std::find_if(graphics.textRecords.begin(), graphics.textRecords.end(),
+                       [](const TestGraphics::Text &text) {
+                           return text.text == "11/30" && text.x == 12 && text.y == 268;
+                       }) != graphics.textRecords.end(),
+          "summary and date labels are inset from the panel border");
 
     static const HistoryChartSeries series[] = {
         {"pages.wind-line", HistoryAggregation::Average, CYD_CYAN, "Speed"},
@@ -371,6 +417,9 @@ int main()
     check(draws == 0 &&
           graphics.printed.back() == "Not enough memory for chart",
           "chart allocation failure is visible and does not abort");
+    check(graphics.roundedRects.back().color == COLOR_PANEL_FILL &&
+          graphics.roundedOutlines.back().color == COLOR_PANEL_OUTLINE,
+          "error state redraws the themed panel");
     refreshHistoryChartData(page, histories, status, false);
     check(draws == 1, "same revision can redraw after memory becomes available");
     refreshHistoryChartData(page, histories, status, false);
@@ -379,6 +428,11 @@ int main()
     check(draws == 2 &&
           std::find(graphics.printed.begin(), graphics.printed.end(), "Stale") != graphics.printed.end(),
           "stale retained data still redraws after renderer refactor");
+    check(std::find_if(graphics.textRecords.begin(), graphics.textRecords.end(),
+                       [](const TestGraphics::Text &text) {
+                           return text.text == "Stale" && text.x == 438 && text.y == 40;
+                       }) != graphics.textRecords.end(),
+          "stale indicator stays inside the panel");
     NumericHistoryResult rawHistories[2];
     for (size_t s = 0; s < 2; ++s)
     {
@@ -401,6 +455,11 @@ int main()
     ++status.revision;
     refreshHistoryChartData(page, rawHistories, status, false);
     check(draws == 3, "legacy numeric histories still render with unchanged point values");
+    histories[0].maximum = 122;
+    ++status.revision;
+    checkDenseScale = true;
+    refreshHistoryChartData(page, histories, status, false);
+    checkDenseScale = false;
     static const HistoryChartSeries temperatureSeries[] = {
         {"pages.temp-line", HistoryAggregation::Average, CYD_CYAN, nullptr},
     };

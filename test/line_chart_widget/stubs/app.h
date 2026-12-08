@@ -9,10 +9,10 @@
 using std::max;
 using std::min;
 
-static const int SCREEN_WIDTH = 320;
-static const int SCREEN_HEIGHT = 240;
+static const int SCREEN_WIDTH = 480;
+static const int SCREEN_HEIGHT = 320;
 static const int HEADER_HEIGHT = 30;
-static const int NAV_Y = 200;
+static const int NAV_Y = 286;
 static const uint16_t COLOR_BACKGROUND = 1;
 static const uint16_t CYD_CYAN = 2;
 static const uint16_t CYD_OLIVE_GREEN = 13;

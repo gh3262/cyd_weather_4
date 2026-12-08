@@ -371,7 +371,7 @@ An installed Python ziglang package can run these commands as
 
 The production shared renderer has a separate low-memory test. It checks safe
 point-allocation failure/retry, direct supplied values, leading nulls, revision
-caching, and stale-data redraw:
+caching, stale-data redraw, and themed panel bounds and scale adaptation:
 
 g++ -std=c++11 -Wall -Wextra -Werror -Itest\combined_weather_feeds\stubs -Itest\numeric_history\stubs -Isrc -Isrc\adafruitio "-I.pio\libdeps\esp32dev\ArduinoJson\src" src\adafruitio\adafruitio_manager.cpp src\adafruitio\feed_catalog.cpp src\adafruitio\numeric_history.cpp src\screens\history_chart_page.cpp test\combined_weather_feeds\test_renderer.cpp -o "$env:TEMP\cyd-memory-renderer-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-memory-renderer-tests.exe" }
