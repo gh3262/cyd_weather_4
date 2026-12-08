@@ -14,10 +14,16 @@ TestGraphics *gfx = &graphics;
 static String payload;
 static bool available = false;
 static bool snapshotOpened = false;
+static bool subscribed = false;
 
-bool AdafruitIOManager::getFeedValue(const char *key, String &value)
+bool AdafruitIOManager::setActiveFeeds(const char *const *keys, size_t count)
 {
-    assert(std::strcmp(key, "pages.p08-hist") == 0);
+    subscribed = count == 1 && std::strcmp(keys[0], "pages4.p08-hist") == 0;
+    return subscribed;
+}
+bool AdafruitIOManager::getFeedValue(const char *key, String &value) const
+{
+    assert(std::strcmp(key, "pages4.p08-hist") == 0);
     if (!available)
         return false;
     value = payload;
@@ -58,16 +64,25 @@ static std::map<int, std::string> displayedLines()
 
 int main()
 {
+    bool catalogEntry = false;
+    for (size_t i = 0; i < AIO_FEED_COUNT; ++i)
+        if (std::strcmp(AIO_FEEDS[i].key, "pages4.p08-hist") == 0)
+            catalogEntry = AIO_FEEDS[i].type == AdafruitIOValueType::LongText &&
+                AIO_FEEDS[i].mayExceed45Chars &&
+                AIO_FEEDS[i].refreshPolicy == AdafruitIORefreshPolicy::PagePeriodic &&
+                AIO_FEEDS[i].refreshIntervalMinutes == 60;
+    assert(catalogEntry);
     drawHistoricTempsScreen();
+    assert(subscribed);
     assert(graphics.roundedRects.back().color == COLOR_PANEL_FILL &&
            graphics.roundedOutlines.back().color == COLOR_PANEL_OUTLINE);
     assert(displayedLines()[52] == "Loading...");
 
     payload = "\"Historic Temps\",\"Average historic temperature: 46 F\n"
               " - Average temperature today: 47 F\n"
-              "  > 0.6 F degrees warmer than average\n"
+              "  > 0.6 F degrees warmer than average\n\n"
               "Record high: 72 F (1998)\n"
-              " - Maximum temperature today: 59 F\n"
+              " - Maximum temperature today: 59 F\n\n"
               "Record low: 25 F (2013)\n"
               " - Minimum temperature today: 36 F\"";
     available = true;
@@ -75,10 +90,10 @@ int main()
     refreshHistoricTempsResults();
     auto lines = displayedLines();
     assert(lines[90] == "> 0.6 F degrees warmer than average" &&
-           lines[109] == "Record high: 72 F (1998)" &&
-           lines[128] == "- Maximum temperature today: 59 F" &&
-           lines[147] == "Record low: 25 F (2013)" &&
-           lines[166] == "- Minimum temperature today: 36 F");
+           lines[128] == "Record high: 72 F (1998)" &&
+           lines[147] == "- Maximum temperature today: 59 F" &&
+           lines[185] == "Record low: 25 F (2013)" &&
+           lines[204] == "- Minimum temperature today: 36 F");
     assert(graphics.roundedRects.back().x == 5 && graphics.roundedRects.back().y == 35 &&
            graphics.roundedRects.back().width == 470 && graphics.roundedRects.back().height == 246 &&
            graphics.roundedOutlines.back().color == COLOR_PANEL_OUTLINE);

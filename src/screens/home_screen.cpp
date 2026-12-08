@@ -2,6 +2,7 @@
 #include "adafruitio/adafruitio_manager.h"
 #include "adafruitio/random_facts.h"
 #include "screens/weather_descriptor.h"
+#include "screens/weather_outlook_data.h"
 #include "widgets/thermometer_widget.h"
 #include "widgets/wind_widget.h"
 #include "widgets/barometer_widget.h"
@@ -43,6 +44,10 @@ static const uint32_t HOME_FACT_INTERVAL_MS = 5UL * 60UL * 1000UL;
 static const int HOME_ALERT_AREA_TOP = HOME_TEMPERATURE_BOTTOM - 10;
 static const int HOME_WEATHER_TOP = HOME_ALERT_AREA_TOP - 5;
 static const int HOME_ALERT_AREA_BOTTOM = HOME_ALERT_AREA_TOP + 44;
+static const int HOME_OUTLOOK_X = HOME_FACT_LEFT;
+static const int HOME_OUTLOOK_Y = HOME_ALERT_AREA_BOTTOM + 5;
+static const int HOME_OUTLOOK_WIDTH = HOME_WIND_X - HOME_OUTLOOK_X - 5;
+static const int HOME_OUTLOOK_HEIGHT = HOME_FACT_TOP - HOME_OUTLOOK_Y - 3;
 static const int HOME_ALERT_BUTTON_W = 200;
 static const int HOME_ALERT_BUTTON_H = 36;
 static const int HOME_ALERT_BUTTON_X = HOME_CONTENT_LEFT - 5;
@@ -66,6 +71,102 @@ static bool forceWindRender = true;
 static String renderedBarometerPressure;
 static String renderedBarometerTrend;
 static bool forceBarometerRender = true;
+static String renderedOutlookPayload;
+static bool renderedOutlookAvailable = false;
+static bool forceOutlookRender = true;
+
+static bool isOutlookDaySeparator(const char *text)
+{
+    while (isspace(static_cast<unsigned char>(*text)))
+        ++text;
+    const size_t length = strlen(text);
+    if (length < 6 || strncmp(text, "---", 3) != 0)
+        return false;
+    const char *end = text + length;
+    while (end > text && isspace(static_cast<unsigned char>(end[-1])))
+        --end;
+    return end - text >= 6 && strncmp(end - 3, "---", 3) == 0;
+}
+
+static void drawHomeOutlookLine(const char *source, uint16_t color, int row)
+{
+    static const size_t columns = (HOME_OUTLOOK_WIDTH - 12) / 6;
+    char text[columns + 1];
+    size_t length = 0;
+    bool truncated = false;
+    for (const unsigned char *p = reinterpret_cast<const unsigned char *>(source); *p; ++p)
+    {
+        if (*p < 0x20 || *p >= 0x7f)
+            continue;
+        if (length == columns)
+        {
+            truncated = true;
+            break;
+        }
+        text[length++] = static_cast<char>(*p);
+    }
+    if (truncated)
+    {
+        length = columns - 3;
+        memcpy(text + length, "...", 3);
+        length += 3;
+    }
+    text[length] = '\0';
+    gfx->setTextColor(color);
+    gfx->setCursor(HOME_OUTLOOK_X + 6, HOME_OUTLOOK_Y + 5 + row * 16);
+    gfx->print(text);
+}
+
+static void refreshHomeOutlook()
+{
+    String payload;
+    const bool available = adafruitIOManager.getFeedValue(WEATHER_OUTLOOK_FEED, payload);
+    if (!forceOutlookRender && available == renderedOutlookAvailable &&
+        (!available || payload == renderedOutlookPayload))
+        return;
+    renderedOutlookAvailable = available;
+    renderedOutlookPayload = payload;
+    forceOutlookRender = false;
+
+    JsonDocument document;
+    const char *error = nullptr;
+    if (available)
+    {
+        const DeserializationError jsonError = deserializeJson(document, payload.c_str());
+        error = jsonError ? jsonError.c_str() : validateWeatherOutlook(document);
+        if (error)
+            Serial.printf("Home: invalid %s: %s.\n", WEATHER_OUTLOOK_FEED, error);
+    }
+
+    gfx->fillRoundRect(HOME_OUTLOOK_X, HOME_OUTLOOK_Y, HOME_OUTLOOK_WIDTH,
+                       HOME_OUTLOOK_HEIGHT, 8, CYD_DARK_PURPLE);
+    setDefaultFont();
+    gfx->setTextSize(1);
+    gfx->setTextWrap(false);
+    if (!available || error)
+        drawHomeOutlookLine(!available ? "Loading..." : "Invalid outlook data", COLOR_TEXT, 0);
+    else
+    {
+        int row = 0;
+        for (JsonVariantConst entry : document.as<JsonArrayConst>())
+        {
+            const char *text = entry["wthr"].as<const char *>();
+            if (isOutlookDaySeparator(text))
+                continue;
+            uint16_t color;
+            weatherOutlookColor(entry["clr"].as<const char *>(), color);
+            drawHomeOutlookLine(text, color, row++);
+            if (row == 3)
+                break;
+        }
+        if (row == 0)
+            drawHomeOutlookLine("No outlook data", COLOR_TEXT, 0);
+    }
+    gfx->setTextWrap(true);
+    gfx->setTextColor(COLOR_TEXT);
+    setDefaultFont();
+    gfx->setTextSize(FONT_NORMAL);
+}
 
 static void refreshHomeBarometer()
 {
@@ -452,6 +553,7 @@ void refreshHomeScreen()
     refreshHomeThermometer();
     refreshHomeWind();
     refreshHomeBarometer();
+    refreshHomeOutlook();
 }
 
 void drawHomeScreen()
@@ -467,6 +569,7 @@ void drawHomeScreen()
     forceThermometerRender = true;
     forceWindRender = true;
     forceBarometerRender = true;
+    forceOutlookRender = true;
 
     titleBar(
         "Home",
@@ -482,6 +585,7 @@ void drawHomeScreen()
         "feed-avg", "currentpressure", "currentpressuretrend", "hours24pressure",
         "currenttemperatureapparent",
         "currentwindspeed", "currentwinddirection",
+        WEATHER_OUTLOOK_FEED,
     };
     if (!adafruitIOManager.setActiveFeeds(
             activeFeeds, sizeof(activeFeeds) / sizeof(activeFeeds[0])))
@@ -494,6 +598,7 @@ void drawHomeScreen()
     refreshHomeThermometer();
     refreshHomeWind();
     refreshHomeBarometer();
+    refreshHomeOutlook();
 
     drawNav1("Now");
     drawNav2("Forecast");

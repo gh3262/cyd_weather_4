@@ -4,7 +4,7 @@
 #include "screens/historic_temps_page.h"
 #include "screens/text_block_page.h"
 
-static const char *const HISTORIC_TEMPS_FEED_KEYS[] = {"pages.p08-hist"};
+static const char *const HISTORIC_TEMPS_FEED_KEYS[] = {"pages4.p08-hist"};
 
 static HistoricTempsPage historicTemps;
 static bool historicTempsValid = false;
@@ -48,7 +48,7 @@ static bool readHistoricTemps()
     const char *error = parseHistoricTempsPage(payload.c_str(), historicTemps);
     if (error)
     {
-        Serial.printf("Historic temps: invalid pages.p08-hist: %s.\n", error);
+        Serial.printf("Historic temps: invalid pages4.p08-hist: %s.\n", error);
         return false;
     }
     historicTempsValid = true;
@@ -86,7 +86,7 @@ void drawHistoricTempsScreen()
             HISTORIC_TEMPS_FEED_KEYS,
             sizeof(HISTORIC_TEMPS_FEED_KEYS) / sizeof(HISTORIC_TEMPS_FEED_KEYS[0])))
     {
-        Serial.println("Historic temps: could not activate pages.p08-hist.");
+        Serial.println("Historic temps: could not activate pages4.p08-hist.");
     }
     readHistoricTemps();
     historicScrollable = false;

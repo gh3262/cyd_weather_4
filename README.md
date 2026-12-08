@@ -263,6 +263,11 @@ It reads `currentpressure` and `currentpressuretrend` and updates when either
 changes. Missing or invalid pressure shows `--`; an unavailable or unrecognized
 trend uses a plain box instead of an arrow. Invalid feed values are logged.
 
+Below the condition, a dark-purple rounded widget shows the first three weather
+entries from `pages4.om-weatherdesc` in their supplied colors. Day separators
+are skipped; long entries are shortened with an ellipsis. Loading, invalid, and
+empty data are shown explicitly.
+
 Edit `FACT_FEEDS` in `src/adafruitio/random_facts.cpp` to change the source list.
 Initially it contains `pages.lifehacks`, `pages.todayfact`, and
 `pages.uselessfacts`. These feeds have no history: only their latest text is
@@ -594,7 +599,7 @@ button at the upper right, opens battery history with **Battery**, and opens
 touchscreen calibration with **Cali TS**. Battery's Back button returns to Tools.
 
 Snapshot's **History** button opens **Historic Temps**, a text page using the
-shared rounded panel and forecast font. It reads `pages.p08-hist`, two double-quoted
+shared rounded panel and forecast font. It reads `pages4.p08-hist`, two double-quoted
 CSV fields: the page title (for example `Historic Temps 11-28`) and the body
 text. The body's embedded line breaks are kept and long lines wrap; when the
 text needs more than 12 lines, the small arrow appears and tapping the text

@@ -68,6 +68,15 @@ static bool hasWidgetText(const char *text)
     return false;
 }
 
+static std::vector<TestGraphics::Text> outlookLines()
+{
+    std::vector<TestGraphics::Text> result;
+    for (const auto &text : graphics.texts)
+        if (text.x == 19 && text.y >= 200 && text.y <= 232)
+            result.push_back(text);
+    return result;
+}
+
 int main()
 {
     checkWidget(BarometerTrend::Rising, "1013", 195);
@@ -144,5 +153,69 @@ int main()
     refreshHomeFact();
     for (const auto &rect : graphics.rects)
         assert(rect.y >= 235);
+
+    values["pages4.om-weatherdesc"] =
+        "[{\"wthr\":\"1 pm Clear sky\",\"clr\":\"CYD_YELLOW\"},"
+        "{\"wthr\":\"--- Sunday ---\",\"clr\":\"CYD_GREEN\"},"
+        "{\"wthr\":\"2 pm Cloudy\",\"clr\":\"CYD_GRAY\"},"
+        "{\"wthr\":\"3 pm Drizzle\",\"clr\":\"CYD_CYAN\"},"
+        "{\"wthr\":\"4 pm Rain\",\"clr\":\"CYD_RED\"}]";
+    drawHomeScreen();
+    assert(std::find(activeFeeds.begin(), activeFeeds.end(), "pages4.om-weatherdesc") != activeFeeds.end());
+    bool foundOutlookPanel = false;
+    for (const auto &rect : graphics.filledRoundRects)
+        if (rect.x == 13 && rect.y == 195 && rect.w == 233 && rect.h == 50 &&
+            rect.color == CYD_DARK_PURPLE)
+            foundOutlookPanel = true;
+    assert(foundOutlookPanel);
+    auto outlook = outlookLines();
+    assert(outlook.size() == 3 && outlook[0].value == "1 pm Clear sky" &&
+           outlook[0].color == CYD_YELLOW && outlook[0].y == 200 &&
+           outlook[1].value == "2 pm Cloudy" && outlook[1].color == CYD_GRAY &&
+           outlook[1].y == 216 && outlook[2].value == "3 pm Drizzle" &&
+           outlook[2].color == CYD_CYAN && outlook[2].y == 232);
+    graphics.texts.clear();
+    graphics.filledRoundRects.clear();
+    refreshHomeScreen();
+    assert(outlookLines().empty() && graphics.filledRoundRects.empty());
+
+    values["pages4.om-weatherdesc"] =
+        "[{\"wthr\":\"A weather description that is far too long to fit in the widget\","
+        "\"clr\":\"CYD_WHITE\"}]";
+    refreshHomeScreen();
+    outlook = outlookLines();
+    assert(outlook.size() == 1 && outlook[0].value.size() == 36 &&
+           outlook[0].value.substr(33) == "..." && outlook[0].color == CYD_WHITE);
+    graphics.texts.clear();
+    values["pages4.om-weatherdesc"] = "[{\"wthr\":\"bad\",\"clr\":\"unknown\"}]";
+    refreshHomeScreen();
+    assert(outlookLines().size() == 1 && outlookLines()[0].value == "Invalid outlook data");
+    graphics.texts.clear();
+    values["pages4.om-weatherdesc"] = "[]";
+    refreshHomeScreen();
+    assert(outlookLines().size() == 1 && outlookLines()[0].value == "No outlook data");
+    graphics.texts.clear();
+    values["pages4.om-weatherdesc"] =
+        "[{\"wthr\":\"  --- Monday ---  \",\"clr\":\"CYD_GREEN\"}]";
+    refreshHomeScreen();
+    assert(outlookLines().size() == 1 && outlookLines()[0].value == "No outlook data");
+    graphics.texts.clear();
+    values.erase("pages4.om-weatherdesc");
+    refreshHomeScreen();
+    assert(outlookLines().size() == 1 && outlookLines()[0].value == "Loading...");
+
+    graphics.rects.clear();
+    values["alerts.nbr-alerts"] = "1";
+    refreshHomeScreen();
+    refreshHomeTime();
+    for (const auto &rect : graphics.rects)
+        assert(rect.x + rect.w <= 13 || rect.x >= 246 ||
+               rect.y + rect.h <= 195 || rect.y >= 245);
+    values["pages.lifehacks"] = "Another fact";
+    testMillis += 300000;
+    graphics.rects.clear();
+    refreshHomeFact();
+    for (const auto &rect : graphics.rects)
+        assert(rect.y >= 245);
     std::puts("Barometer widget and Home integration tests passed.");
 }

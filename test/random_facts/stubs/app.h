@@ -1,6 +1,7 @@
 #ifndef FACT_TEST_APP_H
 #define FACT_TEST_APP_H
 #include <Arduino.h>
+#include "cyd_pins.h"
 #include <vector>
 #include <cmath>
 using std::max;
@@ -16,14 +17,10 @@ static const void *const FONT_SANS_LARGE = reinterpret_cast<void *>(2);
 static const uint16_t COLOR_BACKGROUND = 0, COLOR_TEXT = 1;
 static const uint16_t COLOR_HEADER_BG = 2, COLOR_HEADER_TEXT = 3;
 static const uint16_t COLOR_PANEL_FILL = 7, COLOR_PANEL_OUTLINE = 8;
-static const uint16_t CYD_RED = 4, CYD_WHITE = 5, CYD_CYAN = 6;
-static const uint16_t CYD_NAVY = COLOR_BACKGROUND;
-static const uint16_t CYD_BROWN = 0xA145;
-static const uint16_t CYD_DARK_PURPLE = 0x4010, CYD_YELLOW = 0xFFE0;
 
 struct TestGraphics
 {
-    struct Text { std::string value; int x, y, size; const void *font; };
+    struct Text { std::string value; int x, y, size; const void *font; uint16_t color; };
     struct Rect
     {
         int x, y, w, h;
@@ -34,6 +31,7 @@ struct TestGraphics
     std::vector<Text> texts;
     std::vector<Rect> rects;
     std::vector<Rect> roundRects;
+    std::vector<Rect> filledRoundRects;
     struct Circle
     {
         int x, y, radius;
@@ -50,9 +48,10 @@ struct TestGraphics
     int x = 0, y = 0, size = 1;
     const void *font = nullptr;
     bool wrap = true;
+    uint16_t color = 0;
     void setFont(const void *value = nullptr) { font = value; }
     void setTextSize(int value) { size = value; }
-    void setTextColor(uint16_t) {}
+    void setTextColor(uint16_t value) { color = value; }
     void setTextWrap(bool value) { wrap = value; }
     void setCursor(int left, int top) { x = left; y = top; }
     void fillRect(int left, int top, int w, int h, uint16_t color)
@@ -66,12 +65,13 @@ struct TestGraphics
                             font ? 20 : 6 * size);
         *h = font == FONT_EXTRA_LARGE ? 47 : font ? 35 : 8 * size;
     }
-    void print(const char *text) { texts.push_back({text, x, y, size, font}); }
+    void print(const char *text) { texts.push_back({text, x, y, size, font, color}); }
     void print(const String &text) { print(text.c_str()); }
     void print(int value) { print(String(value)); }
     void drawRoundRect(int left, int top, int w, int h, int, uint16_t)
     { roundRects.push_back({left, top, w, h}); }
-    void fillRoundRect(int, int, int, int, int, uint16_t) {}
+    void fillRoundRect(int left, int top, int w, int h, int, uint16_t tint)
+    { filledRoundRects.push_back({left, top, w, h, tint}); }
     void drawLine(int x0, int y0, int x1, int y1, uint16_t)
     { lines.push_back({x0, y0, x1, y1}); }
     void fillCircle(int left, int top, int radius, uint16_t color)
@@ -98,6 +98,7 @@ inline void clearScreen(uint16_t)
     gfx->texts.clear();
     gfx->rects.clear();
     gfx->roundRects.clear();
+    gfx->filledRoundRects.clear();
     gfx->circles.clear();
     gfx->outlines.clear();
     gfx->lines.clear();

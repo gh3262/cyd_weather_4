@@ -3,7 +3,7 @@
 
 #include <cstddef>
 
-// Parsed pages.p08-hist payload: a quoted page title followed by a quoted
+// Parsed pages4.p08-hist payload: a quoted page title followed by a quoted
 // text block, for example:
 //   "Historic Temps 11-28","Average historic temperature: 46 F
 //    - Average temperature today: 47 F"

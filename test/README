@@ -19,15 +19,16 @@ redraws, including clock font fitting.
 Checks the Home thermometer's 10-pixel and wind dial's 20-pixel rightward
 shifts, and the wider 340-pixel fact area.
 
-g++ -std=c++11 -Wall -Wextra -Werror -Itest\random_facts\stubs -Itest\numeric_history\stubs -Isrc src\adafruitio\random_facts.cpp src\screens\home_screen.cpp src\screens\wind_direction_stats.cpp src\widgets\thermometer_widget.cpp src\widgets\wind_widget.cpp src\widgets\barometer_widget.cpp test\random_facts\test_main.cpp -o "$env:TEMP\cyd-random-facts-tests.exe"
+g++ -std=c++11 -Wall -Wextra -Werror -Itest\random_facts\stubs -Itest\numeric_history\stubs -Iinclude -Isrc "-I.pio\libdeps\esp32dev\ArduinoJson\src" src\adafruitio\random_facts.cpp src\screens\home_screen.cpp src\screens\weather_outlook_data.cpp src\screens\wind_direction_stats.cpp src\widgets\thermometer_widget.cpp src\widgets\wind_widget.cpp src\widgets\barometer_widget.cpp test\random_facts\test_main.cpp -o "$env:TEMP\cyd-random-facts-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-random-facts-tests.exe" }
 
-Home barometer widget native tests
-----------------------------------
+Home barometer and outlook widget native tests
+----------------------------------------------
 Checks the arrow outlines, rounded pressure, feed updates, missing or invalid
-values, and separation from other Home redraws.
+values, and separation from other Home redraws. Also checks the first three
+colored outlook entries, skipped day separators, truncation, and widget bounds.
 
-python -m ziglang c++ -std=c++11 -Wall -Wextra -Werror -Itest\random_facts\stubs -Itest\numeric_history\stubs -Isrc src\adafruitio\random_facts.cpp src\screens\home_screen.cpp src\screens\wind_direction_stats.cpp src\widgets\thermometer_widget.cpp src\widgets\wind_widget.cpp src\widgets\barometer_widget.cpp test\barometer_widget\test_main.cpp -o "$env:TEMP\cyd-barometer-widget-tests.exe"
+python -m ziglang c++ -std=c++11 -Wall -Wextra -Werror -Itest\random_facts\stubs -Itest\numeric_history\stubs -Iinclude -Isrc "-I.pio\libdeps\esp32dev\ArduinoJson\src" src\adafruitio\random_facts.cpp src\screens\home_screen.cpp src\screens\weather_outlook_data.cpp src\screens\wind_direction_stats.cpp src\widgets\thermometer_widget.cpp src\widgets\wind_widget.cpp src\widgets\barometer_widget.cpp test\barometer_widget\test_main.cpp -o "$env:TEMP\cyd-barometer-widget-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-barometer-widget-tests.exe" }
 
 WiFi setup native tests
@@ -116,7 +117,7 @@ Weather outlook native tests
 Checks the JSON feed, per-entry colors, two-column layout, overflow handling,
 invalid input, refresh caching, and navigation using a recording display.
 
-g++ -std=c++11 -Wall -Wextra -Werror -Itest\weather_outlook\stubs -Itest\numeric_history\stubs -Iinclude -Isrc "-I.pio\libdeps\esp32dev\ArduinoJson\src" src\adafruitio\feed_catalog.cpp src\screens\eight_hour_outlook_screen.cpp test\weather_outlook\test_main.cpp -o "$env:TEMP\cyd-weather-outlook-tests.exe"
+g++ -std=c++11 -Wall -Wextra -Werror -Itest\weather_outlook\stubs -Itest\numeric_history\stubs -Iinclude -Isrc "-I.pio\libdeps\esp32dev\ArduinoJson\src" src\adafruitio\feed_catalog.cpp src\screens\weather_outlook_data.cpp src\screens\eight_hour_outlook_screen.cpp test\weather_outlook\test_main.cpp -o "$env:TEMP\cyd-weather-outlook-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-weather-outlook-tests.exe" }
 
 Details grid native tests
@@ -262,7 +263,7 @@ if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-precipitation-page-tests.exe" }
 Historic temps page native tests
 --------------------------------
 historic_temps_page/test_main.cpp tests the production parser for the
-`pages.p08-hist` payload: two double-quoted CSV fields (page title and body
+`pages4.p08-hist` payload: two double-quoted CSV fields (page title and body
 text). It covers the supplied feed sample, preserved embedded line breaks,
 surrounding whitespace, doubled-quote decoding, missing/unterminated fields,
 trailing content, empty fields, oversized fields, exact buffer capacity,
@@ -272,10 +273,10 @@ From the repository root, using g++, clang++, or "zig c++":
 g++ -std=c++11 -Wall -Wextra -Werror -Isrc test\historic_temps_page\test_main.cpp -o "$env:TEMP\cyd-historic-temps-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-historic-temps-tests.exe" }
 
-The screen test runs the real text renderer and checks the rounded panel,
-unchanged feed text, overflow paging, and Back navigation:
+The screen test runs the real text renderer and checks the feed subscription
+and catalog, rounded panel, feed-provided blank lines, overflow paging, and Back navigation:
 
-python -m ziglang c++ -std=c++11 -Wall -Wextra -Werror -Itest\combined_weather_feeds\stubs -Itest\text_block_page\stubs -Itest\numeric_history\stubs -Iinclude -Isrc src\screens\historic_temps_screen.cpp src\screens\text_block_page.cpp test\historic_temps_page\test_screen.cpp -o "$env:TEMP\cyd-historic-screen-tests.exe"
+python -m ziglang c++ -std=c++11 -Wall -Wextra -Werror -Itest\combined_weather_feeds\stubs -Itest\numeric_history\stubs -Iinclude -Isrc src\adafruitio\feed_catalog.cpp src\screens\historic_temps_screen.cpp src\screens\text_block_page.cpp test\historic_temps_page\test_screen.cpp -o "$env:TEMP\cyd-historic-screen-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-historic-screen-tests.exe" }
 
 Hourly temperature snapshot native tests
