@@ -364,6 +364,7 @@ void drawWindDirectionScreen()
     clearScreen(COLOR_BACKGROUND);
     titleBar("Wind Direction");
     drawNav1("Back");
+    drawNav3("Daily");
     drawNav4("Speed");
     drawNav5("Home");
 
@@ -390,6 +391,8 @@ void handleWindDirectionTouch(int x, int y)
 {
     if (navPressed1(x, y))
         enterWindScreen();
+    else if (navPressed3(x, y))
+        enterWindDailyScreen();
     else if (navPressed4(x, y))
         enterWindHistoryScreen();
 }

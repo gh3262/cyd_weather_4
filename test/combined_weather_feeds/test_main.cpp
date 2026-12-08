@@ -840,6 +840,43 @@ static void testTemperatureRounding()
           "temperature page rounds negative values, zero and half degrees");
 }
 
+static void testWindNavigation()
+{
+    state.currentScreen = SCREEN_WIND_DIRECTION;
+    navLabels[1].clear();
+    navLabels[3].clear();
+    enterWindDailyScreen();
+    check(state.currentScreen == SCREEN_WIND_DAILY &&
+          navLabels[1] == "Dir" && navLabels[3] == "Speed",
+          "daily wind exposes Direction and Speed");
+    handleWindDailyTouch(1, 0);
+    check(state.currentScreen == SCREEN_WIND_DIRECTION,
+          "daily wind Back returns to Direction when entered from there");
+
+    enterWindDailyScreen();
+    handleWindDailyTouch(4, 0);
+    check(state.currentScreen == SCREEN_WIND_HISTORY,
+          "daily Speed opens the 72-hour wind chart");
+    handleWindHistoryTouch(4, 0);
+    check(state.currentScreen == SCREEN_WIND_DAILY,
+          "wind history still opens Daily");
+    handleWindDailyTouch(1, 0);
+    check(state.currentScreen == SCREEN_WIND_HISTORY,
+          "daily Back still returns to wind history");
+    handleWindHistoryTouch(4, 0);
+    handleWindDailyTouch(2, 0);
+    check(state.currentScreen == SCREEN_WIND_DIRECTION,
+          "daily Dir opens Wind Direction");
+
+    enterWindScreen();
+    handleWindTouch(3, 0);
+    check(state.currentScreen == SCREEN_WIND_DAILY,
+          "wind table still opens Daily");
+    handleWindDailyTouch(1, 0);
+    check(state.currentScreen == SCREEN_WIND,
+          "daily Back still returns to the wind table");
+}
+
 int main(int argc, char **argv)
 {
 #ifdef _WIN32
@@ -868,6 +905,13 @@ int main(int argc, char **argv)
         check(adafruitIOManager.begin(), "fake manager starts");
         testHumidityPage();
         std::printf("PASS: %zu Humidity page checks\n", checks);
+        return 0;
+    }
+    if (argc == 2 && std::strcmp(argv[1], "--wind-navigation-only") == 0)
+    {
+        check(adafruitIOManager.begin(), "fake manager starts");
+        testWindNavigation();
+        std::printf("PASS: %zu wind navigation checks\n", checks);
         return 0;
     }
     if (argc == 2 && std::strcmp(argv[1], "--wind-only") == 0)

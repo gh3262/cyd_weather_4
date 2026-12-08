@@ -20,16 +20,20 @@ static TestGraphics graphics;
 TestGraphics *gfx = &graphics;
 static size_t checks = 0;
 static int navigation = 0;
+static std::string nav3Label;
 
 void clearScreen(uint16_t) {}
 void titleBar(const char *) {}
 void setDefaultFont() { graphics.setFont(0); }
 void drawNav1(const char *) {}
+void drawNav3(const char *label) { nav3Label = label; }
 void drawNav4(const char *) {}
 void drawNav5(const char *) {}
 bool navPressed1(int x, int) { return x == 1; }
+bool navPressed3(int x, int) { return x == 3; }
 bool navPressed4(int x, int) { return x == 4; }
 void enterWindScreen() { navigation = 1; }
+void enterWindDailyScreen() { navigation = 2; }
 void enterWindHistoryScreen() { navigation = 3; }
 void drawCurrentScreen() { drawWindDirectionScreen(); }
 
@@ -144,6 +148,7 @@ int main(int argc, char **)
     check(adafruitIOManager.requestNumericHistory(rawFeeds, requests, 2),
           "raw history setup before entry");
     drawWindDirectionScreen();
+    check(nav3Label == "Daily", "wind direction exposes the Daily button");
     const int feed = adafruitIOManager.findFeed("pages.winddir-graphic");
     for (size_t i = 0; i < AIO_FEED_COUNT; ++i)
         check(adafruitIOManager._feedCache[i].active == (i == static_cast<size_t>(feed)),
@@ -247,6 +252,8 @@ int main(int argc, char **)
     check(printed("No data in 12h"), "successful empty window is not a fetch failure");
     handleWindDirectionTouch(1, 0);
     check(navigation == 1, "back navigation");
+    handleWindDirectionTouch(3, 0);
+    check(navigation == 2, "daily navigation");
     handleWindDirectionTouch(4, 0);
     check(navigation == 3, "speed navigation");
     leaveWindDirectionScreen();

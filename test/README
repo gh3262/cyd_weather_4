@@ -358,6 +358,7 @@ g++ -std=c++11 -Wall -Wextra -Werror -Itest\combined_weather_feeds\stubs -Itest\
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-combined-weather-tests.exe" }
 
 Pass `--temperature-only` to check the Temperatures page's whole-degree values.
+Pass `--wind-navigation-only` to check the Wind, Direction, Speed, and Daily routes.
 Pass `--multi-column-only` for Barometer and Precipitation panel and refresh checks.
 Pass `--wind-only` to run the Wind table's feed, row, layout, and update checks.
 Pass `--humidity-only` to run the Humidity table's feed, row, layout, and update checks.

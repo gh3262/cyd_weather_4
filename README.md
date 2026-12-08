@@ -528,9 +528,9 @@ produces a logged error and an explanatory Details message, not a truncated list
 | Barometer Trend | Back | Forecast | — | History | Home |
 | Barometer Forecast | Back | Trend | — | History | Home |
 | Wind | Back | Dir | Daily | Speed | Home |
-| Wind Direction | Back | — | — | Speed | Home |
+| Wind Direction | Back | — | Daily | Speed | Home |
 | Wind History | Back | Dir | — | Daily | Home |
-| Daily Wind | Back | — | — | — | Home |
+| Daily Wind | Back | Dir | — | Speed | Home |
 | Clouds | Back | — | — | — | Home |
 | Temperatures | Back | Daily | Hourly | History | Home |
 | Temperature History (72 hours) | Back | Daily | — | Hourly | Home |
@@ -980,7 +980,7 @@ shows a colored legend with each series' min-max range. Both series are
 validated and published together from one latest-value request. Back returns to Wind,
 **Dir** opens Wind Direction, and Home returns Home.
 
-Wind's **Daily** button in position 3 and the Speed page's **Daily** button
+Wind and Wind Direction's **Daily** button in position 3 and the Speed page's **Daily** button
 open **Daily Wind - 28 Days**, using only
 the latest `pages.om-wind` snapshot. It plots the supplied daily
 `wind_speed_10m_mean` in cyan and `wind_gusts_10m_max` in yellow, in mph;
@@ -990,7 +990,8 @@ gaps independently, and zero is a reading. The date-based Past/Forecast
 divider marks the start of today and moves at local midnight. The Y axis starts
 at zero with 2 mph padding above the highest value. The feed is fetched on
 entry and refreshed hourly; malformed or unordered snapshots retain the
-previous chart as stale. Back returns to Speed and Home returns Home.
+previous chart as stale. **Dir** opens Wind Direction, **Speed** opens the
+72-hour wind chart, Back returns to the page that opened Daily, and Home returns Home.
 
 Temperatures uses the text-table layout for Temperature, Feels Like,
 Apparent, Dew Point, Heat Index, and Wind Chill, in that order, from

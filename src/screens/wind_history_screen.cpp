@@ -99,6 +99,8 @@ void refreshWindDailyResults()
 void drawWindDailyScreen()
 {
     drawSnapshotHistoryPage(windDailyPage(), "pages.om-wind", WIND_DAILY_FIELDS);
+    drawNav2("Dir");
+    drawNav4("Speed");
 }
 
 void enterWindDailyScreen()
@@ -114,7 +116,13 @@ void handleWindDailyTouch(int x, int y)
     {
         if (windDailyBackScreen == SCREEN_WIND)
             enterWindScreen();
+        else if (windDailyBackScreen == SCREEN_WIND_DIRECTION)
+            enterWindDirectionScreen();
         else
             enterWindHistoryScreen();
     }
+    else if (navPressed2(x, y))
+        enterWindDirectionScreen();
+    else if (navPressed4(x, y))
+        enterWindHistoryScreen();
 }
