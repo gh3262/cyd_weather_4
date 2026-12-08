@@ -68,8 +68,8 @@ struct TestGraphics
     void print(const char *text) { texts.push_back({text, x, y, size, font, color}); }
     void print(const String &text) { print(text.c_str()); }
     void print(int value) { print(String(value)); }
-    void drawRoundRect(int left, int top, int w, int h, int, uint16_t)
-    { roundRects.push_back({left, top, w, h}); }
+    void drawRoundRect(int left, int top, int w, int h, int, uint16_t tint)
+    { roundRects.push_back({left, top, w, h, tint}); }
     void fillRoundRect(int left, int top, int w, int h, int, uint16_t tint)
     { filledRoundRects.push_back({left, top, w, h, tint}); }
     void drawLine(int x0, int y0, int x1, int y1, uint16_t)
@@ -89,6 +89,7 @@ void refreshHomeTime();
 void handleHomeTouch(int, int);
 void drawCurrentScreen();
 void enterAlertsScreen();
+void enterRandomFactsScreen();
 void enterSnapshotScreen();
 void enterForecastScreen();
 void enterDetailsScreen();

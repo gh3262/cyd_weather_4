@@ -191,6 +191,7 @@ static const ScreenDef screens[] = {
     /* SCREEN_TOUCH_CALIBRATION */ { drawTouchCalibrationScreen, handleTouchCalibrationTouch, nullptr, nullptr,       false },
     /* SCREEN_HUMIDITY    */ { drawHumidityScreen, handleHumidityTouch, nullptr, refreshHumidityResults, true },
     /* SCREEN_HUMIDITY_HOURLY */ { drawHumidityHourlyScreen, handleHumidityHourlyTouch, nullptr, refreshHumidityHourlyResults, true },
+    /* SCREEN_RANDOM_FACTS */ { drawRandomFactsScreen, handleRandomFactsTouch, nullptr, refreshRandomFactsResults, true },
 };
 
 static_assert(sizeof(screens) / sizeof(screens[0]) == SCREEN_COUNT,

@@ -34,6 +34,8 @@ static TextBlockPage alertPage()
         0,
         false,
         0,
+        nullptr,
+        0,
     };
     if (state.currentScreen == SCREEN_ALERT_DETAILS)
     {

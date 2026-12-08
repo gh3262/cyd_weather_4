@@ -31,6 +31,8 @@ static TextBlockPage historicTempsPage()
         0,
         true,
         0,
+        nullptr,
+        0,
     };
     return page;
 }

@@ -50,6 +50,7 @@ enum Screen
     SCREEN_TOUCH_CALIBRATION,
     SCREEN_HUMIDITY,
     SCREEN_HUMIDITY_HOURLY,
+    SCREEN_RANDOM_FACTS,
     SCREEN_COUNT   // keep last
 };
 
@@ -93,6 +94,12 @@ void refreshHomeTime();
 void refreshHomeTemperature();
 void refreshHomeScreen();
 void refreshHomeFact();
+
+// random_facts_screen.cpp
+void drawRandomFactsScreen();
+void enterRandomFactsScreen();
+void handleRandomFactsTouch(int x, int y);
+void refreshRandomFactsResults();
 
 // snapshot_screen.cpp
 void drawSnapshotScreen();

@@ -37,6 +37,7 @@ bool AdafruitIOManager::setActiveFeeds(const char *const keys[], size_t count)
 }
 void drawCurrentScreen() { drawHomeScreen(); }
 void enterAlertsScreen() { alertOpened = true; }
+void enterRandomFactsScreen() {}
 void enterSnapshotScreen() {}
 void enterForecastScreen() {}
 void enterDetailsScreen() {}

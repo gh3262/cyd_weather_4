@@ -214,9 +214,10 @@ second and third buttons for Up/Down scrolling, or set `textTapAction` to
 page when the text is tapped. A small arrow at the bottom right marks text
 continuing below the visible lines. Call
 `refreshTextBlockPageText()` to redraw only the text area when a feed changes.
-Summary and Forecast opt into the shared rounded panel; other text-block pages
-retain their own backgrounds. `yellowSourceLineCount` can color initial source
-paragraphs yellow, including all their wrapped lines. The renderer caches the most recent source text, one packed buffer of wrapped
+Summary, Forecast, Historic Temps, and Random Facts use the shared rounded panel.
+`yellowSourceLineCount` can color initial source paragraphs yellow, and optional
+`colorRanges` can color other source paragraphs, including all their wrapped lines.
+The renderer caches the most recent source text, one packed buffer of wrapped
 text, and line offsets/lengths. Scrolling and repeated draws of unchanged text
 reuse this layout without sanitizing, measuring, or allocating per-line strings.
 Changing text or available width rebuilds the cache; blank paragraphs, long-word splitting, line
@@ -230,6 +231,10 @@ left-aligned lines. Facts exceeding all three lines end with
 an ellipsis. The weather word or alert shortcut retains its own area above it.
 A fact is selected on Home entry (or when the first text arrives) and every
 five minutes while Home remains visible. Selection can repeat the same fact.
+Tap the fact to open Random Facts: history is white, life hack yellow, and
+useless fact pink. The page shows the latest value of each feed in the Forecast
+font, with loading or empty messages where needed. Tap the text to page through
+overflow; Back returns to Home.
 The main time, temperature, and calculated condition are stacked at the upper
 left below the header. Home's hour has no leading zero; the shared header
 clock keeps its existing format. Active alerts replace the condition with a
@@ -263,7 +268,7 @@ It reads `currentpressure` and `currentpressuretrend` and updates when either
 changes. Missing or invalid pressure shows `--`; an unavailable or unrecognized
 trend uses a plain box instead of an arrow. Invalid feed values are logged.
 
-Below the condition, a dark-purple rounded widget shows the first three weather
+Below the condition, a black rounded widget with the shared panel outline shows the first three weather
 entries from `pages4.om-weatherdesc` in their supplied colors. Day separators
 are skipped; long entries are shortened with an ellipsis. Loading, invalid, and
 empty data are shown explicitly.
@@ -537,6 +542,7 @@ produces a logged error and an explanatory Details message, not a truncated list
 | Screen | Button 1 | Button 2 | Button 3 | Button 4 | Button 5 |
 |---|---|---|---|---|---|
 | Home | Now | Forecast | — | Details | System |
+| Random Facts | Back | — | — | — | Home |
 | Details | Back | — | — | — | Home |
 | Weather Outlook | Back | — | — | — | Home |
 | Degree Days | Back | — | — | — | Home |

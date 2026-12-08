@@ -43,13 +43,13 @@ static const uint32_t HOME_FACT_INTERVAL_MS = 5UL * 60UL * 1000UL;
 // Alerts take precedence over the weather word in this shared area.
 static const int HOME_ALERT_AREA_TOP = HOME_TEMPERATURE_BOTTOM - 10;
 static const int HOME_WEATHER_TOP = HOME_ALERT_AREA_TOP - 5;
-static const int HOME_ALERT_AREA_BOTTOM = HOME_ALERT_AREA_TOP + 44;
+static const int HOME_ALERT_AREA_BOTTOM = HOME_ALERT_AREA_TOP + 31;
 static const int HOME_OUTLOOK_X = HOME_FACT_LEFT;
-static const int HOME_OUTLOOK_Y = HOME_ALERT_AREA_BOTTOM + 5;
+static const int HOME_OUTLOOK_Y = HOME_ALERT_AREA_BOTTOM + 3;
 static const int HOME_OUTLOOK_WIDTH = HOME_WIND_X - HOME_OUTLOOK_X - 5;
-static const int HOME_OUTLOOK_HEIGHT = HOME_FACT_TOP - HOME_OUTLOOK_Y - 3;
+static const int HOME_OUTLOOK_HEIGHT = 50;
 static const int HOME_ALERT_BUTTON_W = 200;
-static const int HOME_ALERT_BUTTON_H = 36;
+static const int HOME_ALERT_BUTTON_H = 30;
 static const int HOME_ALERT_BUTTON_X = HOME_CONTENT_LEFT - 5;
 static const int HOME_ALERT_BUTTON_Y =
     (HOME_ALERT_AREA_TOP + HOME_ALERT_AREA_BOTTOM - HOME_ALERT_BUTTON_H) / 2;
@@ -139,7 +139,9 @@ static void refreshHomeOutlook()
     }
 
     gfx->fillRoundRect(HOME_OUTLOOK_X, HOME_OUTLOOK_Y, HOME_OUTLOOK_WIDTH,
-                       HOME_OUTLOOK_HEIGHT, 8, CYD_DARK_PURPLE);
+                       HOME_OUTLOOK_HEIGHT, 8, CYD_BLACK);
+    gfx->drawRoundRect(HOME_OUTLOOK_X, HOME_OUTLOOK_Y, HOME_OUTLOOK_WIDTH,
+                       HOME_OUTLOOK_HEIGHT, 8, COLOR_PANEL_OUTLINE);
     setDefaultFont();
     gfx->setTextSize(1);
     gfx->setTextWrap(false);
@@ -614,6 +616,15 @@ void enterHomeScreen()
 
 void handleHomeTouch(int x, int y)
 {
+    if (!homeFact.isEmpty() &&
+        buttonPressed(x, y, HOME_FACT_LEFT, HOME_FACT_TOP,
+                      ((HOME_FACT_RIGHT - HOME_FACT_LEFT) / 6) * 6,
+                      HOME_FACT_ROWS * 9))
+    {
+        enterRandomFactsScreen();
+        return;
+    }
+
     if (renderedAlertCount > 0 &&
         buttonPressed(x, y, HOME_ALERT_BUTTON_X, HOME_ALERT_BUTTON_Y,
                     HOME_ALERT_BUTTON_W, HOME_ALERT_BUTTON_H))

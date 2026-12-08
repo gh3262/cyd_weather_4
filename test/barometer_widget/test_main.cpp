@@ -13,6 +13,8 @@ static TestGraphics graphics;
 TestGraphics *gfx = &graphics;
 static std::map<std::string, String> values;
 static std::vector<std::string> activeFeeds;
+static bool alertOpened = false;
+static bool factsOpened = false;
 uint32_t esp_random() { return 1; }
 bool AdafruitIOManager::getFeedValue(const char *key, String &value) const
 {
@@ -31,7 +33,8 @@ bool AdafruitIOManager::setActiveFeeds(const char *const keys[], size_t count)
     return true;
 }
 void drawCurrentScreen() { drawHomeScreen(); }
-void enterAlertsScreen() {}
+void enterAlertsScreen() { alertOpened = true; }
+void enterRandomFactsScreen() { factsOpened = true; }
 void enterSnapshotScreen() {}
 void enterForecastScreen() {}
 void enterDetailsScreen() {}
@@ -72,7 +75,7 @@ static std::vector<TestGraphics::Text> outlookLines()
 {
     std::vector<TestGraphics::Text> result;
     for (const auto &text : graphics.texts)
-        if (text.x == 19 && text.y >= 200 && text.y <= 232)
+        if (text.x == 19 && text.y >= 185 && text.y <= 217)
             result.push_back(text);
     return result;
 }
@@ -162,22 +165,36 @@ int main()
         "{\"wthr\":\"4 pm Rain\",\"clr\":\"CYD_RED\"}]";
     drawHomeScreen();
     assert(std::find(activeFeeds.begin(), activeFeeds.end(), "pages4.om-weatherdesc") != activeFeeds.end());
+    handleHomeTouch(20, 250);
+    assert(factsOpened);
+    factsOpened = false;
+    handleHomeTouch(20, 247);
+    handleHomeTouch(356, 250);
+    assert(!factsOpened);
     bool foundOutlookPanel = false;
     for (const auto &rect : graphics.filledRoundRects)
-        if (rect.x == 13 && rect.y == 195 && rect.w == 233 && rect.h == 50 &&
-            rect.color == CYD_DARK_PURPLE)
+        if (rect.x == 13 && rect.y == 180 && rect.w == 233 && rect.h == 50 &&
+            rect.color == CYD_BLACK)
             foundOutlookPanel = true;
     assert(foundOutlookPanel);
+    bool foundOutlookOutline = false;
+    for (const auto &rect : graphics.roundRects)
+        if (rect.x == 13 && rect.y == 180 && rect.w == 233 && rect.h == 50 &&
+            rect.color == COLOR_PANEL_OUTLINE)
+            foundOutlookOutline = true;
+    assert(foundOutlookOutline);
     auto outlook = outlookLines();
     assert(outlook.size() == 3 && outlook[0].value == "1 pm Clear sky" &&
-           outlook[0].color == CYD_YELLOW && outlook[0].y == 200 &&
+           outlook[0].color == CYD_YELLOW && outlook[0].y == 185 &&
            outlook[1].value == "2 pm Cloudy" && outlook[1].color == CYD_GRAY &&
-           outlook[1].y == 216 && outlook[2].value == "3 pm Drizzle" &&
-           outlook[2].color == CYD_CYAN && outlook[2].y == 232);
+           outlook[1].y == 201 && outlook[2].value == "3 pm Drizzle" &&
+           outlook[2].color == CYD_CYAN && outlook[2].y == 217);
     graphics.texts.clear();
     graphics.filledRoundRects.clear();
+    graphics.roundRects.clear();
     refreshHomeScreen();
-    assert(outlookLines().empty() && graphics.filledRoundRects.empty());
+    assert(outlookLines().empty() && graphics.filledRoundRects.empty() &&
+           graphics.roundRects.empty());
 
     values["pages4.om-weatherdesc"] =
         "[{\"wthr\":\"A weather description that is far too long to fit in the widget\","
@@ -186,6 +203,9 @@ int main()
     outlook = outlookLines();
     assert(outlook.size() == 1 && outlook[0].value.size() == 36 &&
            outlook[0].value.substr(33) == "..." && outlook[0].color == CYD_WHITE);
+    assert(graphics.roundRects.size() == 1 && graphics.roundRects[0].x == 13 &&
+           graphics.roundRects[0].y == 180 &&
+           graphics.roundRects[0].color == COLOR_PANEL_OUTLINE);
     graphics.texts.clear();
     values["pages4.om-weatherdesc"] = "[{\"wthr\":\"bad\",\"clr\":\"unknown\"}]";
     refreshHomeScreen();
@@ -210,12 +230,34 @@ int main()
     refreshHomeTime();
     for (const auto &rect : graphics.rects)
         assert(rect.x + rect.w <= 13 || rect.x >= 246 ||
-               rect.y + rect.h <= 195 || rect.y >= 245);
+               rect.y + rect.h <= 180 || rect.y >= 230);
+    handleHomeTouch(20, 174);
+    assert(alertOpened);
+    alertOpened = false;
+    handleHomeTouch(20, 180);
+    assert(!alertOpened);
+    graphics.texts.clear();
+    values["alerts.nbr-alerts"] = "0";
+    values["currentpressure"] = "1013";
+    values["hours24pressure"] = "1013";
+    refreshHomeScreen();
+    bool conditionFits = false;
+    for (const auto &text : graphics.texts)
+        if (text.color == CYD_CYAN && text.font == FONT_SANS_LARGE)
+        {
+            int16_t x1, y1;
+            uint16_t width, height;
+            gfx->setFont(text.font);
+            gfx->getTextBounds(text.value.c_str(), text.x, text.y,
+                               &x1, &y1, &width, &height);
+            conditionFits = y1 + height <= 180;
+        }
+    assert(conditionFits);
     values["pages.lifehacks"] = "Another fact";
     testMillis += 300000;
     graphics.rects.clear();
     refreshHomeFact();
     for (const auto &rect : graphics.rects)
-        assert(rect.y >= 245);
+        assert(rect.y >= 230);
     std::puts("Barometer widget and Home integration tests passed.");
 }

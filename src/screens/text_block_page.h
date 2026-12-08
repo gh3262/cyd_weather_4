@@ -17,6 +17,13 @@ static const size_t TEXT_BLOCK_VISIBLE_LINES =
      TEXT_BLOCK_FIRST_BASELINE) / TEXT_BLOCK_LINE_SPACING + 1;
 static_assert(TEXT_BLOCK_VISIBLE_LINES > 1, "Text block must fit at least two lines");
 
+struct TextBlockColorRange
+{
+    size_t firstSourceLine;
+    size_t sourceLineCount;
+    TextTableColor color;
+};
+
 struct TextBlockPage
 {
     const char *title;
@@ -35,10 +42,13 @@ struct TextBlockPage
     bool useContentPanel;
     // Initial source paragraphs to draw in yellow, including wrapped lines.
     size_t yellowSourceLineCount;
+    const TextBlockColorRange *colorRanges;
+    size_t colorRangeCount;
 };
 
 // lineCount (optional) receives the total number of wrapped lines.
 // The most recent text layout is cached; scrolling reuses its line offsets.
+String sanitizeTextBlockSource(const char *text);
 bool drawTextBlockPage(const TextBlockPage &page, size_t *lineCount = nullptr);
 bool refreshTextBlockPageText(const TextBlockPage &page, size_t *lineCount = nullptr);
 bool handleTextBlockPageTouch(const TextBlockPage &page, int x, int y);

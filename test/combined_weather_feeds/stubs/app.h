@@ -32,7 +32,8 @@ enum Screen
     SCREEN_AQI,
     SCREEN_HUMIDITY,
     SCREEN_HUMIDITY_HOURLY,
-    SCREEN_HISTORIC_TEMPS
+    SCREEN_HISTORIC_TEMPS,
+    SCREEN_RANDOM_FACTS
 };
 struct AppState { Screen currentScreen; };
 extern AppState state;

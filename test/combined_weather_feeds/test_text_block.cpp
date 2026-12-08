@@ -33,7 +33,7 @@ int main()
     TextBlockPage page = {
         "Summary", COLOR_BACKGROUND, wideWord.c_str(), TextTableColor::White,
         0, enterHomeScreen, {nullptr, nullptr}, {nullptr, nullptr}, nullptr,
-        nullptr, 0, false, 0,
+        nullptr, 0, false, 0, nullptr, 0,
     };
     size_t lines = 0;
     assert(drawTextBlockPage(page, &lines) && lines == 1);

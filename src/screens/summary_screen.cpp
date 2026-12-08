@@ -28,6 +28,8 @@ static TextBlockPage summaryPage()
         0,
         true,
         0,
+        nullptr,
+        0,
     };
     if (summaryScrollable)
     {

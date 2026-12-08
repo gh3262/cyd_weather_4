@@ -183,6 +183,8 @@ static TextBlockPage forecastPage()
         0,
         true,
         forecastView.yellowLines,
+        nullptr,
+        0,
     };
     return page;
 }

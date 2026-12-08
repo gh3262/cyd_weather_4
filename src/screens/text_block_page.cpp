@@ -29,12 +29,13 @@ static bool isValidPage(const TextBlockPage &page)
     return page.title &&
            page.backAction &&
            (page.cyanSourceLineCount == 0 || page.cyanSourceLines) &&
+           (page.colorRangeCount == 0 || page.colorRanges) &&
            isValidButton(page.button2) &&
            isValidButton(page.button4);
 }
 
 // The GFX fonts only cover printable ASCII, so normalize feed text first.
-static String sanitizeText(const char *text)
+String sanitizeTextBlockSource(const char *text)
 {
     String result;
     if (!text)
@@ -183,7 +184,7 @@ bool refreshTextBlockPageText(const TextBlockPage &page, size_t *lineCount)
             return false;
         }
         cachedSource = source;
-        if (!layoutText(sanitizeText(source), width))
+        if (!layoutText(sanitizeTextBlockSource(source), width))
         {
             setDefaultFont();
             gfx->setTextSize(2);
@@ -217,10 +218,20 @@ bool refreshTextBlockPageText(const TextBlockPage &page, size_t *lineCount)
                 break;
             }
         }
-        gfx->setTextColor(textTableColorValue(
-            cyan ? TextTableColor::Cyan :
+        TextTableColor color = cyan ? TextTableColor::Cyan :
             line.sourceLine < page.yellowSourceLineCount ? TextTableColor::Yellow :
-            page.textColor));
+            page.textColor;
+        for (size_t i = 0; i < page.colorRangeCount; ++i)
+        {
+            const TextBlockColorRange &range = page.colorRanges[i];
+            if (line.sourceLine >= range.firstSourceLine &&
+                line.sourceLine - range.firstSourceLine < range.sourceLineCount)
+            {
+                color = range.color;
+                break;
+            }
+        }
+        gfx->setTextColor(textTableColorValue(color));
         gfx->setCursor(
             left,
             TEXT_BLOCK_FIRST_BASELINE + (page.useContentPanel ? 2 : 0) +
