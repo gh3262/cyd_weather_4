@@ -273,6 +273,10 @@ entries from `pages4.om-weatherdesc` in their supplied colors. Day separators
 are skipped; long entries are shortened with an ellipsis. Loading, invalid, and
 empty data are shown explicitly.
 
+Tap the Home wind dial, thermometer, barometer, or weather-description box to
+open the corresponding Wind, Temperature, Barometer, or Conditions detail page.
+Their Back buttons continue to return to Details.
+
 Edit `FACT_FEEDS` in `src/adafruitio/random_facts.cpp` to change the source list.
 Initially it contains `pages.lifehacks`, `pages.todayfact`, and
 `pages.uselessfacts`. These feeds have no history: only their latest text is

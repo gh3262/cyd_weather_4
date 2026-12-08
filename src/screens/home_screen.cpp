@@ -32,6 +32,11 @@ static const int HOME_THERMOMETER_X =
     HOME_WIND_X + WIND_WIDGET_BACKGROUND_DIAMETER + 1;
 static const int HOME_THERMOMETER_INSET =
     SCREEN_WIDTH - (HOME_PANEL_X + HOME_PANEL_WIDTH - HOME_PANEL_RADIUS);
+static const int HOME_THERMOMETER_LEFT = HOME_THERMOMETER_X + HOME_THERMOMETER_INSET;
+static const int HOME_THERMOMETER_TOP = HEADER_HEIGHT + 10;
+static const int HOME_THERMOMETER_WIDTH =
+    SCREEN_WIDTH - HOME_THERMOMETER_X - 2 * HOME_THERMOMETER_INSET;
+static const int HOME_THERMOMETER_HEIGHT = NAV_Y - HEADER_HEIGHT - 20;
 static const int HOME_TIME_TOP = HEADER_HEIGHT + 16;
 static const int HOME_TIME_BOTTOM = HEADER_HEIGHT + 66;
 static const int HOME_TEMPERATURE_TOP = HOME_TIME_BOTTOM;
@@ -280,10 +285,10 @@ static void refreshHomeThermometer()
 
     ThermometerWidgetOptions options;
     // Narrow both sides equally to keep the tube centered at its original x.
-    options.x = HOME_THERMOMETER_X + HOME_THERMOMETER_INSET;
-    options.y += 10;
-    options.width = SCREEN_WIDTH - HOME_THERMOMETER_X - 2 * HOME_THERMOMETER_INSET;
-    options.height -= 20;
+    options.x = HOME_THERMOMETER_LEFT;
+    options.y = HOME_THERMOMETER_TOP;
+    options.width = HOME_THERMOMETER_WIDTH;
+    options.height = HOME_THERMOMETER_HEIGHT;
     options.minimumTemperature = 10.0f;
     options.maximumTemperature = 100.0f;
     options.showCelsiusScale = true;
@@ -630,6 +635,38 @@ void handleHomeTouch(int x, int y)
                     HOME_ALERT_BUTTON_W, HOME_ALERT_BUTTON_H))
     {
         enterAlertsScreen();
+        return;
+    }
+
+    const int windRadius = WIND_WIDGET_BACKGROUND_DIAMETER / 2;
+    const int windDx = x - HOME_WIND_CENTER_X;
+    const int windDy = y - (HOME_WIND_Y + windRadius);
+    if (buttonPressed(x, y, HOME_WIND_X, HOME_WIND_Y,
+                      windRadius * 2 + 1, windRadius * 2 + 1) &&
+        windDx * windDx + windDy * windDy <= windRadius * windRadius)
+    {
+        enterWindScreen();
+        return;
+    }
+
+    if (buttonPressed(x, y, HOME_THERMOMETER_LEFT, HOME_THERMOMETER_TOP,
+                      HOME_THERMOMETER_WIDTH, HOME_THERMOMETER_HEIGHT))
+    {
+        enterTemperaturesScreen();
+        return;
+    }
+
+    if (buttonPressed(x, y, HOME_WIND_X, HOME_BAROMETER_Y,
+                      BAROMETER_WIDGET_SIZE, BAROMETER_WIDGET_SIZE))
+    {
+        enterBarometerScreen();
+        return;
+    }
+
+    if (buttonPressed(x, y, HOME_OUTLOOK_X, HOME_OUTLOOK_Y,
+                      HOME_OUTLOOK_WIDTH, HOME_OUTLOOK_HEIGHT))
+    {
+        enterEightHourOutlookScreen();
         return;
     }
 

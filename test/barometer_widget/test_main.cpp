@@ -15,6 +15,8 @@ static std::map<std::string, String> values;
 static std::vector<std::string> activeFeeds;
 static bool alertOpened = false;
 static bool factsOpened = false;
+enum class Destination { None, Wind, Temperatures, Barometer, Conditions };
+static Destination destination = Destination::None;
 uint32_t esp_random() { return 1; }
 bool AdafruitIOManager::getFeedValue(const char *key, String &value) const
 {
@@ -39,6 +41,10 @@ void enterSnapshotScreen() {}
 void enterForecastScreen() {}
 void enterDetailsScreen() {}
 void enterSystemScreen() {}
+void enterWindScreen() { destination = Destination::Wind; }
+void enterTemperaturesScreen() { destination = Destination::Temperatures; }
+void enterBarometerScreen() { destination = Destination::Barometer; }
+void enterEightHourOutlookScreen() { destination = Destination::Conditions; }
 
 static void checkWidget(BarometerTrend trend, const char *label, int expectedY)
 {
@@ -104,6 +110,42 @@ int main()
     values["currentpressuretrend"] = " Rising ";
     values["hours24pressure"] = "1013";
     drawHomeScreen();
+    handleHomeTouch(296, 90);
+    assert(destination == Destination::Wind);
+    destination = Destination::None;
+    handleHomeTouch(251, 45);
+    handleHomeTouch(296, 136);
+    assert(destination == Destination::None);
+    handleHomeTouch(296, 45);
+    assert(destination == Destination::Wind);
+    destination = Destination::None;
+    handleHomeTouch(411, 150);
+    assert(destination == Destination::Temperatures);
+    destination = Destination::None;
+    handleHomeTouch(355, 275);
+    assert(destination == Destination::Temperatures);
+    destination = Destination::None;
+    handleHomeTouch(355, 276);
+    handleHomeTouch(354, 150);
+    assert(destination == Destination::None);
+    handleHomeTouch(296, 189);
+    assert(destination == Destination::Barometer);
+    destination = Destination::None;
+    handleHomeTouch(251, 234);
+    assert(destination == Destination::Barometer);
+    destination = Destination::None;
+    handleHomeTouch(251, 235);
+    assert(destination == Destination::None);
+    handleHomeTouch(20, 200);
+    assert(destination == Destination::Conditions);
+    destination = Destination::None;
+    handleHomeTouch(245, 229);
+    assert(destination == Destination::Conditions);
+    destination = Destination::None;
+    handleHomeTouch(246, 200);
+    handleHomeTouch(20, 230);
+    handleHomeTouch(296, NAV_Y);
+    assert(destination == Destination::None);
     assert(std::find(activeFeeds.begin(), activeFeeds.end(), "currentpressuretrend") != activeFeeds.end());
     assert(widgetWasCleared() && hasWidgetText("1014"));
     graphics.rects.clear();
@@ -167,10 +209,12 @@ int main()
     assert(std::find(activeFeeds.begin(), activeFeeds.end(), "pages4.om-weatherdesc") != activeFeeds.end());
     handleHomeTouch(20, 250);
     assert(factsOpened);
+    assert(destination == Destination::None);
     factsOpened = false;
     handleHomeTouch(20, 247);
     handleHomeTouch(356, 250);
-    assert(!factsOpened);
+    assert(!factsOpened && destination == Destination::Temperatures);
+    destination = Destination::None;
     bool foundOutlookPanel = false;
     for (const auto &rect : graphics.filledRoundRects)
         if (rect.x == 13 && rect.y == 180 && rect.w == 233 && rect.h == 50 &&
@@ -233,9 +277,12 @@ int main()
                rect.y + rect.h <= 180 || rect.y >= 230);
     handleHomeTouch(20, 174);
     assert(alertOpened);
+    assert(destination == Destination::None);
     alertOpened = false;
     handleHomeTouch(20, 180);
     assert(!alertOpened);
+    assert(destination == Destination::Conditions);
+    destination = Destination::None;
     graphics.texts.clear();
     values["alerts.nbr-alerts"] = "0";
     values["currentpressure"] = "1013";

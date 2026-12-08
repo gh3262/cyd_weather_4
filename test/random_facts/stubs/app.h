@@ -94,6 +94,10 @@ void enterSnapshotScreen();
 void enterForecastScreen();
 void enterDetailsScreen();
 void enterSystemScreen();
+void enterWindScreen();
+void enterTemperaturesScreen();
+void enterBarometerScreen();
+void enterEightHourOutlookScreen();
 inline void clearScreen(uint16_t)
 {
     gfx->texts.clear();

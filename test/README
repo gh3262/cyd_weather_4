@@ -35,6 +35,8 @@ Home barometer and outlook widget native tests
 Checks the arrow outlines, rounded pressure, feed updates, missing or invalid
 values, and separation from other Home redraws. Also checks the first three
 colored outlook entries, skipped day separators, truncation, and widget bounds.
+Also checks the Home widget shortcuts, their boundaries, and separation from
+the alert and random-fact touch areas.
 
 python -m ziglang c++ -std=c++11 -Wall -Wextra -Werror -Itest\random_facts\stubs -Itest\numeric_history\stubs -Iinclude -Isrc "-I.pio\libdeps\esp32dev\ArduinoJson\src" src\adafruitio\random_facts.cpp src\screens\home_screen.cpp src\screens\weather_outlook_data.cpp src\screens\wind_direction_stats.cpp src\widgets\thermometer_widget.cpp src\widgets\wind_widget.cpp src\widgets\barometer_widget.cpp test\barometer_widget\test_main.cpp -o "$env:TEMP\cyd-barometer-widget-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-barometer-widget-tests.exe" }
