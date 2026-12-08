@@ -19,17 +19,18 @@ struct WindRow
 
 static const WindRow WIND_ROWS[] = {
     {"Current"}, {"1 Hour"}, {"2 Hours"}, {"6 Hours"}, {"12 Hours"}, {"24 Hours"},
+    {"1D Day"}, {"1D Night"}, {"2D Day"}, {"2D Night"}, {"5D Day"}, {"5D Night"},
 };
 
 static const size_t WIND_ROW_COUNT = sizeof(WIND_ROWS) / sizeof(WIND_ROWS[0]);
 static String renderedWindValues[WIND_ROW_COUNT][WIND_VALUE_COUNT];
 static bool forceWindRender = true;
-static const char *const WIND_FEEDS[] = {"pages.p03-wind"};
+static const char *const WIND_FEEDS[] = {"pages4.p03-wind"};
 static String lastWindPayload;
 
 void refreshWindResults()
 {
-    WindPageValues pageValues;
+    static WindPageValues pageValues;
     String payload;
     const bool available = adafruitIOManager.getFeedValue(WIND_FEEDS[0], payload);
     const char *error = available ? parseWindPageValues(payload.c_str(), pageValues) : nullptr;
@@ -77,7 +78,7 @@ void refreshWindResults()
 void drawWindScreen()
 {
     if (!adafruitIOManager.setActiveFeeds(WIND_FEEDS, 1))
-        Serial.println("Wind: could not activate pages.p03-wind.");
+        Serial.println("Wind: could not activate pages4.p03-wind.");
 
     clearScreen(COLOR_BACKGROUND);
     titleBar("Wind");

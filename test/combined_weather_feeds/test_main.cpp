@@ -246,8 +246,10 @@ static void cache(const char *key, const char *payload)
 }
 
 static const char *windPage =
-    "[\"SSW\",\"4\",\"7\",\"SSW\",\"4\",\"7\",\"SW\",\"4\",\"6\","
-    "\"SSW\",\"3\",\"5\",\"NW\",\"3\",\"5\",\"N\",\"10\",\"17\"]";
+    "[\"N\",\"4\",\"10\",\"N\",\"4\",\"10\",\"NNE\",\"4\",\"9\","
+    "\"NNE\",\"3\",\"7\",\"NE\",\"2\",\"5\",\"NE\",\"2\",\"4\","
+    "\"W\",\"2\",\"10\",\"SSW\",\"4\",\"14\",\"WSW\",\"9\",\"29\","
+    "\"WNW\",\"11\",\"30\",\"SE\",\"7\",\"21\",\"ENE\",\"7\",\"20\"]";
 static const char *baroPage =
     "[\"1013.03\",\"falling\",\"1013.02\",\"falling\",\"1012.65\",\"falling\","
     "\"1014.04\",\"rising\",\"1015.74\",\"steady\",\"1019.44\",\"steady\"]";
@@ -277,7 +279,7 @@ static const char *parsePayload(const std::string &key, const char *payload)
     if (key == "pages.p07-humid") return parseHumidityPageValues(payload, humidity);
     if (key == "pages.p01-temp") return parseTemperaturePageValues(payload, temperatures);
     if (key == "pages.p02-precipitation") return parsePrecipitationPageValues(payload, precipitation);
-    if (key == "pages.p03-wind") return parseWindPageValues(payload, wind);
+    if (key == "pages4.p03-wind") return parseWindPageValues(payload, wind);
     if (key == "pages.p04-baro") return parseBarometerPageValues(payload, barometer);
     if (key == "pages4.p05-astro") return parseAstronomicalPageValues(payload, astronomical, daylight);
     SnapshotHistoryResult histories[3];
@@ -302,6 +304,51 @@ static const char *parsePayload(const std::string &key, const char *payload)
     };
     return parseWeatherSnapshotHistory(payload, fields, key == "pages.wind-line" ? 2 : 1,
                                        key == "pages.prcp-line", histories);
+}
+
+static void testWindPage()
+{
+    WindPageValues parsed;
+    check(!parseWindPageValues(windPage, parsed) &&
+          std::strcmp(parsed[18].data(), "W") == 0 &&
+          std::strcmp(parsed[35].data(), "20") == 0,
+          "all twelve wind triples are parsed in order");
+    const WindPageValues previous = parsed;
+    check(parseWindPageValues("[\"N\",\"4\",\"10\"]", parsed) && parsed == previous,
+          "incomplete wind payload is rejected atomically");
+
+    cache("pages4.p03-wind", windPage);
+    graphics.textRecords.clear();
+    enterWindScreen();
+    assertOnlyFeed("pages4.p03-wind");
+    check(graphics.printed.back() == "20", "wind displays last row from combined snapshot");
+    const char *forecastLabels[] = {"1D Day", "1D Night", "2D Day", "2D Night", "5D Day", "5D Night"};
+    const char *forecastDirections[] = {"W", "SSW", "WSW", "WNW", "SE", "ENE"};
+    const char *forecastSpeeds[] = {"2", "4", "9", "11", "7", "7"};
+    const char *forecastGusts[] = {"10", "14", "29", "30", "21", "20"};
+    for (size_t i = 0; i < 6; ++i)
+    {
+        const int baseline = 47 + static_cast<int>(i + 7) * 19;
+        const char *cells[] = {forecastLabels[i], forecastDirections[i], forecastSpeeds[i], forecastGusts[i]};
+        for (size_t column = 0; column < 4; ++column)
+            check(std::find_if(graphics.textRecords.begin(), graphics.textRecords.end(),
+                  [baseline, column, &cells](const TestGraphics::Text &text) {
+                      return text.text == cells[column] && text.y == baseline &&
+                          text.x == (column == 0 ? 8 : static_cast<int>(column) * 120);
+                  }) != graphics.textRecords.end(),
+                  "forecast cells appear in the expected row and column");
+        check(baseline + 5 < NAV_Y, "forecast row clears navigation bar");
+    }
+
+    graphics.rects.clear();
+    refreshWindResults();
+    check(graphics.rects.empty(), "unchanged wind values do not redraw");
+    std::string changed(windPage);
+    changed.replace(changed.rfind("\"20\""), 4, "\"22\"");
+    cache("pages4.p03-wind", changed.c_str());
+    refreshWindResults();
+    check(graphics.rects.size() == 1 && graphics.rects[0].y == 261 &&
+          graphics.printed.back() == "22", "only the changed forecast row redraws");
 }
 
 static void testAqiScreen()
@@ -588,6 +635,13 @@ int main(int argc, char **argv)
     setenv("TZ", "CST6CDT,M3.2.0,M11.1.0", 1);
     tzset();
 #endif
+    if (argc == 2 && std::strcmp(argv[1], "--wind-only") == 0)
+    {
+        check(adafruitIOManager.begin(), "fake manager starts");
+        testWindPage();
+        std::printf("PASS: %zu Wind page checks\n", checks);
+        return 0;
+    }
     if (argc == 2 && std::strcmp(argv[1], "--aqi-only") == 0)
     {
         check(adafruitIOManager.begin(), "fake manager starts");
@@ -663,9 +717,11 @@ int main(int argc, char **argv)
     AstronomicalPageValues astronomical;
     int daylight = -1;
     check(!parseWindPageValues(windPage, wind) &&
-          std::strcmp(wind[0].data(), "SSW") == 0 &&
-          std::strcmp(wind[15].data(), "N") == 0 &&
-          std::strcmp(wind[17].data(), "17") == 0, "wind row-major Current through 24 Hours");
+          std::strcmp(wind[0].data(), "N") == 0 &&
+          std::strcmp(wind[15].data(), "NE") == 0 &&
+          std::strcmp(wind[18].data(), "W") == 0 &&
+          std::strcmp(wind[33].data(), "ENE") == 0 &&
+          std::strcmp(wind[35].data(), "20") == 0, "wind row-major Current through 5D Night");
     check(!parseBarometerPageValues(baroPage, barometer) &&
           std::strcmp(barometer[0].data(), "1013.03") == 0 &&
           std::strcmp(barometer[10].data(), "1019.44") == 0, "barometer pair ordering");
@@ -1358,10 +1414,7 @@ int main(int argc, char **argv)
     handlePrecipitationHistoryTouch(1, 0);
     check(state.currentScreen == SCREEN_PRECIPITATION, "hourly precipitation Back route");
 
-    cache("pages.p03-wind", windPage);
-    enterWindScreen();
-    assertOnlyFeed("pages.p03-wind");
-    check(graphics.printed.back() == "17", "wind displays last row from combined snapshot");
+    testWindPage();
     handleWindTouch(4, 0);
     assertOnlyFeed("pages.wind-line");
     check(displayedWindow == 72 * 3600 && displayedBucket == 3600, "wind 72-hour hourly frame");
@@ -1447,7 +1500,7 @@ int main(int argc, char **argv)
     assertOnlyFeed("pages.om-wind", 60);
     handleWindDailyTouch(1, 0);
     check(state.currentScreen == SCREEN_WIND, "direct Daily Back returns to Wind");
-    assertOnlyFeed("pages.p03-wind");
+    assertOnlyFeed("pages4.p03-wind");
     enterWindHistoryScreen();
     handleWindHistoryTouch(2, 0);
     check(state.currentScreen == SCREEN_WIND_DIRECTION, "wind Dir route preserved");

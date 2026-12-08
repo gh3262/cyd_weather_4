@@ -865,8 +865,9 @@ those charts, and Home returns Home.
 
 Wind uses the same monospaced layout with cyan **Time**, **Dir**, **Speed**,
 and **Gust** headers. Rows show Current, 1 Hour, 2 Hours, 6 Hours, 12 Hours,
-and 24 Hours. `pages.p03-wind` supplies six direction/speed/gust triples in
-that order;
+24 Hours, and day/night forecasts for one, two, and five days (labeled
+1D Day, 1D Night, 2D Day, 2D Night, 5D Day, and 5D Night).
+`pages4.p03-wind` supplies twelve direction/speed/gust triples in that order;
 speed and gust are in mph. Missing values show `--`, and only changed rows
 are redrawn. Back returns to Details; Home returns to Home.
 
