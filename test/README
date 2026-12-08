@@ -36,10 +36,13 @@ if ($LASTEXITCODE -eq 0) { foreach ($scenario in @('fallback','offline','slow','
 System screen native tests
 --------------------------
 Checks WiFi placement and touch navigation, the removed upper shortcut, the
-battery reading on entry and Refresh, and the unchanged navigation controls.
+battery reading on entry and Refresh, themed panels, and navigation controls.
 
 g++ -std=c++11 -Wall -Wextra -Werror -Itest\system_screen\stubs -Itest\numeric_history\stubs -Iinclude -Isrc src\screens\system_screen.cpp test\system_screen\test_main.cpp -o "$env:TEMP\cyd-system-screen-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-system-screen-tests.exe" }
+
+g++ -std=c++11 -Wall -Wextra -Werror -Itest\system_screen\stubs -Itest\numeric_history\stubs -Iinclude -Isrc src\screens\tools_screen.cpp src\screens\wifi_status_screen.cpp test\system_screen\test_other_screens.cpp -o "$env:TEMP\cyd-tools-wifi-tests.exe"
+if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-tools-wifi-tests.exe" }
 
 Battery history and screen native tests
 ---------------------------------------
@@ -218,6 +221,12 @@ From the repository root, using g++, clang++, or "zig c++":
 g++ -std=c++11 -Wall -Wextra -Werror -Isrc "-I.pio\libdeps\esp32dev\ArduinoJson\src" test\temperature_page_values\test_main.cpp -o "$env:TEMP\cyd-temperature-page-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-temperature-page-tests.exe" }
 
+The shared text-table renderer's rounded panel, shifted columns, clipping,
+and bounded refreshes can be checked with:
+
+g++ -std=c++11 -Wall -Wextra -Werror -Itest\combined_weather_feeds\stubs -Itest\numeric_history\stubs -Iinclude -Isrc src\screens\text_table_page.cpp test\combined_weather_feeds\test_text_table.cpp -o "$env:TEMP\cyd-text-table-tests.exe"
+if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-text-table-tests.exe" }
+
 Precipitation page snapshot native tests
 ----------------------------------------
 precipitation_page_values/test_main.cpp tests the production JSON parser for
@@ -342,6 +351,8 @@ null gaps, 24-hour frame, feed activation and interval, and Back/Hourly routing.
 g++ -std=c++11 -Wall -Wextra -Werror -Itest\combined_weather_feeds\stubs -Itest\numeric_history\stubs -Isrc -Isrc\adafruitio "-I.pio\libdeps\esp32dev\ArduinoJson\src" src\adafruitio\adafruitio_manager.cpp src\adafruitio\feed_catalog.cpp src\adafruitio\numeric_history.cpp src\screens\snapshot_history_page.cpp src\screens\temperatures_screen.cpp src\screens\temperature_history_screen.cpp src\screens\temperature_daily_screen.cpp src\screens\temperature_hourly_screen.cpp src\screens\precipitation_screen.cpp src\screens\precipitation_daily_screen.cpp src\screens\precipitation_history_screen.cpp src\screens\wind_screen.cpp src\screens\wind_history_screen.cpp src\screens\humidity_screen.cpp src\screens\humidity_hourly_screen.cpp src\screens\barometer_screen.cpp src\screens\barometer_history_screen.cpp src\screens\barometer_trend_screen.cpp src\screens\clouds_screen.cpp src\screens\astronomical_screen.cpp src\screens\aqi_screen.cpp test\combined_weather_feeds\test_main.cpp -o "$env:TEMP\cyd-combined-weather-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-combined-weather-tests.exe" }
 
+Pass `--temperature-only` to check the Temperatures page's whole-degree values.
+Pass `--multi-column-only` for Barometer and Precipitation panel and refresh checks.
 Pass `--wind-only` to run the Wind table's feed, row, layout, and update checks.
 Pass `--humidity-only` to run the Humidity table's feed, row, layout, and update checks.
 Pass `--aqi-only` to run just the Air Quality page checks, including its title,

@@ -1,11 +1,14 @@
 #include "app.h"
 #include "adafruitio/adafruitio_manager.h"
+#include "screens/content_panel.h"
 #include <esp_heap_caps.h>
 
 static const int SYSTEM_BUTTON_W = 92;
 static const int SYSTEM_BUTTON_H = 36;
 static const int SYSTEM_BUTTON_X = SCREEN_WIDTH - SYSTEM_BUTTON_W - 10;
 static const int SYSTEM_REFRESH_Y = 91;
+static const int SYSTEM_TEXT_X = 15;
+static const int SYSTEM_TEXT_Y_OFFSET = 10;
 
 static void drawBeepsButton()
 {
@@ -20,41 +23,42 @@ void drawSystemScreen()
     clearScreen(COLOR_BACKGROUND);
 
     titleBar("SYSTEM");
+    drawContentPanel();
 
     drawButton(SYSTEM_BUTTON_X, SYSTEM_REFRESH_Y, SYSTEM_BUTTON_W, SYSTEM_BUTTON_H, "Refresh");
 
     setBodyFont();
     gfx->setTextSize(1);
 
-    gfx->setCursor(10, 49);
+    gfx->setCursor(SYSTEM_TEXT_X, 49 + SYSTEM_TEXT_Y_OFFSET);
     gfx->setTextColor(COLOR_LABEL_TEXT);
     gfx->print("Free Heap: ");
     gfx->setTextColor(COLOR_TEXT);
     gfx->print(ESP.getFreeHeap() / 1024);
     gfx->println(" KB");
 
-    gfx->setCursor(10, 69);
+    gfx->setCursor(SYSTEM_TEXT_X, 69 + SYSTEM_TEXT_Y_OFFSET);
     gfx->setTextColor(COLOR_LABEL_TEXT);
     gfx->print("Sketch Size: ");
     gfx->setTextColor(COLOR_TEXT);
     gfx->print(ESP.getSketchSize() / 1024);
     gfx->println(" KB");
 
-    gfx->setCursor(10, 89);
+    gfx->setCursor(SYSTEM_TEXT_X, 89 + SYSTEM_TEXT_Y_OFFSET);
     gfx->setTextColor(COLOR_LABEL_TEXT);
     gfx->print("Min Heap: ");
     gfx->setTextColor(COLOR_TEXT);
     gfx->print(ESP.getMinFreeHeap() / 1024);
     gfx->println(" KB");
 
-    gfx->setCursor(10, 109);
+    gfx->setCursor(SYSTEM_TEXT_X, 109 + SYSTEM_TEXT_Y_OFFSET);
     gfx->setTextColor(COLOR_LABEL_TEXT);
     gfx->print("Largest Block: ");
     gfx->setTextColor(COLOR_TEXT);
     gfx->print(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) / 1024);
     gfx->println(" KB");
 
-    gfx->setCursor(10, 129);
+    gfx->setCursor(SYSTEM_TEXT_X, 129 + SYSTEM_TEXT_Y_OFFSET);
     gfx->setTextColor(COLOR_LABEL_TEXT);
     gfx->print("AIO Stack Free: ");
     gfx->setTextColor(COLOR_TEXT);
@@ -67,15 +71,15 @@ void drawSystemScreen()
     else
         gfx->println("Not running");
 
-    gfx->setCursor(10, 149);
+    gfx->setCursor(SYSTEM_TEXT_X, 149 + SYSTEM_TEXT_Y_OFFSET);
     gfx->setTextColor(COLOR_LABEL_TEXT);
     gfx->print("Uptime: ");
     gfx->setTextColor(COLOR_TEXT);
     gfx->println(formatUptime());
-    gfx->setCursor(10, 169);
+    gfx->setCursor(SYSTEM_TEXT_X, 169 + SYSTEM_TEXT_Y_OFFSET);
     gfx->println(startDateTimeString());
 
-    gfx->setCursor(10, 189);
+    gfx->setCursor(SYSTEM_TEXT_X, 189 + SYSTEM_TEXT_Y_OFFSET);
     gfx->setTextColor(COLOR_LABEL_TEXT);
     gfx->print("MAC: ");
     gfx->setTextColor(COLOR_TEXT);
@@ -86,7 +90,7 @@ void drawSystemScreen()
     snprintf(batteryVoltage, sizeof(batteryVoltage), "%lu.%03lu V",
              static_cast<unsigned long>(batteryMillivolts / 1000),
              static_cast<unsigned long>(batteryMillivolts % 1000));
-    gfx->setCursor(10, 209);
+    gfx->setCursor(SYSTEM_TEXT_X, 209 + SYSTEM_TEXT_Y_OFFSET);
     gfx->setTextColor(COLOR_LABEL_TEXT);
     gfx->print("Battery Voltage: ");
     gfx->setTextColor(COLOR_TEXT);

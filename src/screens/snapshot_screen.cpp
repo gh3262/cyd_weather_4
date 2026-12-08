@@ -204,7 +204,7 @@ static bool updateSnapshotRows(bool redrawPage)
 
     const TextTablePage page = {
         "Snapshot",
-        CYD_NAVY,
+        COLOR_PANEL_FILL,
         SNAPSHOT_VALUE_COLUMN_X,
         rows,
         SNAPSHOT_ROW_COUNT,
@@ -248,7 +248,7 @@ void handleSnapshotTouch(int x, int y)
 {
     const TextTablePage page = {
         "Snapshot",
-        CYD_NAVY,
+        COLOR_PANEL_FILL,
         SNAPSHOT_VALUE_COLUMN_X,
         nullptr,
         0,

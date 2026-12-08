@@ -1,12 +1,23 @@
 #include "text_table_page.h"
 
 #include "app.h"
+#include "screens/bounded_table_text.h"
 
 static const size_t TEXT_TABLE_MAX_ROWS = 11;
 static const int TEXT_TABLE_GUTTER_WIDTH = 20;
 static const int TEXT_TABLE_FIRST_BASELINE = 50;
 static const int TEXT_TABLE_ROW_SPACING = 19;
 static const int TEXT_TABLE_ROW_ASCENT = 14;
+static const int TEXT_TABLE_PANEL_X = 5;
+static const int TEXT_TABLE_PANEL_Y = HEADER_HEIGHT + 5;
+static const int TEXT_TABLE_PANEL_WIDTH = SCREEN_WIDTH - 10;
+static const int TEXT_TABLE_PANEL_HEIGHT = NAV_Y - 5 - TEXT_TABLE_PANEL_Y;
+static const int TEXT_TABLE_PANEL_RADIUS = 8;
+static const int TEXT_TABLE_PANEL_LEFT = TEXT_TABLE_PANEL_X + 1;
+static const int TEXT_TABLE_PANEL_RIGHT = SCREEN_WIDTH - TEXT_TABLE_PANEL_X - 1;
+static const int TEXT_TABLE_PANEL_TOP = TEXT_TABLE_PANEL_Y + TEXT_TABLE_PANEL_RADIUS;
+static const int TEXT_TABLE_PANEL_BOTTOM = NAV_Y - 5 - TEXT_TABLE_PANEL_RADIUS;
+static const int TEXT_TABLE_COLUMN_OFFSET = 10;
 
 struct RenderedTableRow
 {
@@ -54,7 +65,7 @@ static bool isValidSecondaryColumn(const TextTablePage &page)
     return column.count == 0 ||
            (column.values &&
             column.x > page.valueColumnX &&
-            column.x < SCREEN_WIDTH &&
+            column.x + TEXT_TABLE_COLUMN_OFFSET < TEXT_TABLE_PANEL_RIGHT &&
             column.firstRow < page.rowCount &&
             column.count <= page.rowCount - column.firstRow);
 }
@@ -74,7 +85,7 @@ static bool isValidPage(const TextTablePage &page)
            page.backAction &&
            page.rowCount <= TEXT_TABLE_MAX_ROWS &&
            page.valueColumnX > TEXT_TABLE_GUTTER_WIDTH &&
-           page.valueColumnX < SCREEN_WIDTH &&
+           page.valueColumnX + TEXT_TABLE_COLUMN_OFFSET < TEXT_TABLE_PANEL_RIGHT &&
            (page.rowCount == 0 || page.rows) &&
            isValidSecondaryColumn(page) &&
            isValidButton(page.button2) &&
@@ -84,7 +95,7 @@ static bool isValidPage(const TextTablePage &page)
 bool refreshTextTablePageRows(const TextTablePage &page)
 {
     if (page.valueColumnX <= TEXT_TABLE_GUTTER_WIDTH ||
-        page.valueColumnX >= SCREEN_WIDTH ||
+        page.valueColumnX + TEXT_TABLE_COLUMN_OFFSET >= TEXT_TABLE_PANEL_RIGHT ||
         page.rowCount > TEXT_TABLE_MAX_ROWS ||
         (page.rowCount > 0 && !page.rows) ||
         !isValidSecondaryColumn(page))
@@ -103,14 +114,17 @@ bool refreshTextTablePageRows(const TextTablePage &page)
         renderedSecondaryX != secondaryX ||
         renderedSecondaryFirstRow != secondaryFirstRow ||
         renderedSecondaryCount != secondary.count;
+    const int valueColumnX = page.valueColumnX + TEXT_TABLE_COLUMN_OFFSET;
     if (reset)
     {
-        gfx->fillRect(
-            0, HEADER_HEIGHT, SCREEN_WIDTH, NAV_Y - HEADER_HEIGHT,
-            page.backgroundColor);
+        gfx->fillRect(TEXT_TABLE_PANEL_LEFT, TEXT_TABLE_PANEL_TOP,
+                      TEXT_TABLE_PANEL_RIGHT - TEXT_TABLE_PANEL_LEFT,
+                      TEXT_TABLE_PANEL_BOTTOM - TEXT_TABLE_PANEL_TOP,
+                      page.backgroundColor);
     }
     setBodyFont();
     gfx->setTextSize(1);
+    gfx->setTextWrap(false);
     for (size_t i = 0; i < page.rowCount; ++i)
     {
         const TextTableRow &row = page.rows[i];
@@ -128,14 +142,15 @@ bool refreshTextTablePageRows(const TextTablePage &page)
         if (!labelChanged && !valueChanged && !secondaryChanged)
             continue;
 
-        const int baseline = TEXT_TABLE_FIRST_BASELINE +
+        const int baseline = TEXT_TABLE_FIRST_BASELINE + 10 +
                              static_cast<int>(i) * TEXT_TABLE_ROW_SPACING;
         // Primary redraws stop at the secondary column so its value survives.
-        const int primaryRight = secondaryValue ? secondary.x : SCREEN_WIDTH;
+        const int primaryRight = secondaryValue
+            ? secondary.x + TEXT_TABLE_COLUMN_OFFSET : TEXT_TABLE_PANEL_RIGHT;
 
         if (!reset && (labelChanged || valueChanged))
         {
-            const int clearX = labelChanged ? 0 : page.valueColumnX;
+            const int clearX = labelChanged ? TEXT_TABLE_PANEL_LEFT : valueColumnX;
             gfx->fillRect(
                 clearX, baseline - TEXT_TABLE_ROW_ASCENT,
                 primaryRight - clearX, TEXT_TABLE_ROW_SPACING,
@@ -144,8 +159,9 @@ bool refreshTextTablePageRows(const TextTablePage &page)
         if (!reset && secondaryChanged)
         {
             gfx->fillRect(
-                secondary.x, baseline - TEXT_TABLE_ROW_ASCENT,
-                SCREEN_WIDTH - secondary.x, TEXT_TABLE_ROW_SPACING,
+                secondary.x + TEXT_TABLE_COLUMN_OFFSET, baseline - TEXT_TABLE_ROW_ASCENT,
+                TEXT_TABLE_PANEL_RIGHT - secondary.x - TEXT_TABLE_COLUMN_OFFSET,
+                TEXT_TABLE_ROW_SPACING,
                 page.backgroundColor);
         }
 
@@ -155,7 +171,7 @@ bool refreshTextTablePageRows(const TextTablePage &page)
             uint16_t width, height;
             gfx->getTextBounds(label, 0, 0, &x1, &y1, &width, &height);
             gfx->setTextColor(textTableColorValue(row.labelColor));
-            const int labelRight = page.valueColumnX - TEXT_TABLE_GUTTER_WIDTH;
+            const int labelRight = valueColumnX - TEXT_TABLE_GUTTER_WIDTH;
             gfx->setCursor(labelRight - (x1 + width) + 1, baseline);
             gfx->print(label);
         }
@@ -164,14 +180,13 @@ bool refreshTextTablePageRows(const TextTablePage &page)
         if (labelChanged || valueChanged)
         {
             gfx->setTextColor(textTableColorValue(row.valueColor));
-            gfx->setCursor(page.valueColumnX, baseline);
-            gfx->print(value);
+            drawBoundedTableText(value, valueColumnX, baseline, primaryRight);
         }
         if (secondaryChanged)
         {
             gfx->setTextColor(textTableColorValue(secondary.color));
-            gfx->setCursor(secondary.x, baseline);
-            gfx->print(secondaryValue);
+            drawBoundedTableText(secondaryValue, secondary.x + TEXT_TABLE_COLUMN_OFFSET,
+                                 baseline, TEXT_TABLE_PANEL_RIGHT);
         }
 
         previous.label = label;
@@ -190,6 +205,7 @@ bool refreshTextTablePageRows(const TextTablePage &page)
     tableCacheValid = true;
 
     gfx->setTextColor(COLOR_TEXT);
+    gfx->setTextWrap(true);
     setDefaultFont();
     gfx->setTextSize(2);
     return true;
@@ -203,9 +219,16 @@ bool drawTextTablePage(const TextTablePage &page)
         return false;
     }
 
-    clearScreen(page.backgroundColor);
+    clearScreen(COLOR_BACKGROUND);
     tableCacheValid = false;
     titleBar(page.title);
+
+    gfx->fillRoundRect(TEXT_TABLE_PANEL_X, TEXT_TABLE_PANEL_Y,
+                       TEXT_TABLE_PANEL_WIDTH, TEXT_TABLE_PANEL_HEIGHT,
+                       TEXT_TABLE_PANEL_RADIUS, page.backgroundColor);
+    gfx->drawRoundRect(TEXT_TABLE_PANEL_X, TEXT_TABLE_PANEL_Y,
+                       TEXT_TABLE_PANEL_WIDTH, TEXT_TABLE_PANEL_HEIGHT,
+                       TEXT_TABLE_PANEL_RADIUS, COLOR_PANEL_OUTLINE);
 
     if (!refreshTextTablePageRows(page))
         return false;

@@ -4,6 +4,7 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <cstdio>
+#include <cmath>
 #include <vector>
 
 using std::max;
@@ -50,6 +51,9 @@ static const uint16_t CYD_GRAY = 0x8410;
 static const uint16_t CYD_LIGHT_GRAY = 0xc618;
 static const uint16_t CYD_MAGENTA = 0xf81f;
 static const uint16_t CYD_WHITE = 0xffff;
+static const uint16_t CYD_PINK = 0xf81f;
+static const uint16_t COLOR_PANEL_FILL = CYD_BLACK;
+static const uint16_t COLOR_PANEL_OUTLINE = CYD_WHITE;
 static const int FONT_MONO_SMALL = 1;
 static const int SCREEN_WIDTH = 480;
 static const int SCREEN_HEIGHT = 320;
@@ -63,6 +67,7 @@ struct TestGraphics
     std::vector<std::string> printed;
     std::vector<Text> textRecords;
     std::vector<RoundedRect> roundedRects;
+    std::vector<RoundedRect> roundedOutlines;
     std::vector<RoundedRect> rects;
     int cursorX = 0, cursorY = 0, textSize = 1;
     int currentFont = 0;
@@ -85,6 +90,8 @@ struct TestGraphics
     { rects.push_back({x, y, w, h, color}); }
     void fillRoundRect(int x, int y, int w, int h, int, uint16_t color)
     { roundedRects.push_back({x, y, w, h, color}); }
+    void drawRoundRect(int x, int y, int w, int h, int, uint16_t color)
+    { roundedOutlines.push_back({x, y, w, h, color}); }
     void setCursor(int x, int y) { cursorX = x; cursorY = y; }
     void print(const char *text)
     {
@@ -99,8 +106,12 @@ extern TestGraphics *gfx;
 inline String formatTemperatureValue(float value, unsigned decimals)
 {
     char buffer[64];
-    std::snprintf(buffer, sizeof(buffer), "%.*f F (%.1f C)", decimals,
-                  static_cast<double>(value), (value - 32.0) / 1.8);
+    if (decimals == 0)
+        std::snprintf(buffer, sizeof(buffer), "%ld F (%ld C)",
+                      std::lround(value), std::lround((value - 32.0f) * 5.0f / 9.0f));
+    else
+        std::snprintf(buffer, sizeof(buffer), "%.*f F (%.*f C)",
+                      decimals, static_cast<double>(value), decimals, (value - 32.0) / 1.8);
     return String(buffer);
 }
 void drawCurrentScreen();
@@ -118,6 +129,8 @@ bool navPressed1(int, int);
 bool navPressed2(int, int);
 bool navPressed3(int, int);
 bool navPressed4(int, int);
+bool navPressed5(int, int);
+void enterHomeScreen();
 void enterDetailsScreen();
 void enterTemperatureDailyScreen();
 void drawTemperatureDailyScreen();

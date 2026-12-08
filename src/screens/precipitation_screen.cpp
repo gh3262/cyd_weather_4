@@ -3,14 +3,14 @@
 #include <Fonts/FreeMono9pt7b.h>
 
 #include "adafruitio/adafruitio_manager.h"
+#include "screens/multi_column_table.h"
 #include "screens/precipitation_page_values.h"
 
 static const size_t PRECIPITATION_ROW_COUNT = 7;
 static const size_t PRECIPITATION_VALUE_COUNT = 3;
-static const int PRECIPITATION_FIRST_BASELINE = 47;
-static const int PRECIPITATION_ROW_SPACING = 19;
 static const int PRECIPITATION_COLUMN_X[4] = {
-    8, SCREEN_WIDTH / 4, SCREEN_WIDTH / 2, SCREEN_WIDTH * 3 / 4
+    MULTI_TABLE_FIRST_COLUMN, SCREEN_WIDTH / 4 + MULTI_TABLE_COLUMN_SHIFT,
+    SCREEN_WIDTH / 2 + MULTI_TABLE_COLUMN_SHIFT, SCREEN_WIDTH * 3 / 4 + MULTI_TABLE_COLUMN_SHIFT
 };
 
 struct PrecipitationRow
@@ -49,34 +49,36 @@ static String formatPrecipitationPageValue(
 
 static void drawPrecipitationTable()
 {
-    gfx->fillRect(0, HEADER_HEIGHT, SCREEN_WIDTH, NAV_Y - HEADER_HEIGHT,
-                  COLOR_BACKGROUND);
+    drawContentPanel();
     gfx->setFont(FONT_MONO_SMALL);
     gfx->setTextSize(1);
+    gfx->setTextWrap(false);
 
     const char *const headers[4] = {"Time", "Chance", "Type", "Amt"};
     gfx->setTextColor(CYD_CYAN);
     for (size_t column = 0; column < 4; ++column)
     {
         gfx->setCursor(PRECIPITATION_COLUMN_X[column],
-                       PRECIPITATION_FIRST_BASELINE);
+                       MULTI_TABLE_HEADER_BASELINE);
         gfx->print(headers[column]);
     }
 
     gfx->setTextColor(COLOR_TEXT);
     for (size_t row = 0; row < PRECIPITATION_ROW_COUNT; ++row)
     {
-        const int baseline = PRECIPITATION_FIRST_BASELINE +
-            static_cast<int>(row + 1) * PRECIPITATION_ROW_SPACING;
-        gfx->setCursor(PRECIPITATION_COLUMN_X[0], baseline);
-        gfx->print(PRECIPITATION_ROWS[row].time);
+        const int baseline = MULTI_TABLE_HEADER_BASELINE +
+            static_cast<int>(row + 1) * MULTI_TABLE_ROW_SPACING;
+        drawBoundedTableText(PRECIPITATION_ROWS[row].time, PRECIPITATION_COLUMN_X[0], baseline,
+                             PRECIPITATION_COLUMN_X[1]);
         for (size_t column = 0; column < PRECIPITATION_VALUE_COUNT; ++column)
         {
-            gfx->setCursor(PRECIPITATION_COLUMN_X[column + 1], baseline);
-            gfx->print(precipitationValues[row][column]);
+            const int right = column + 2 < 4 ? PRECIPITATION_COLUMN_X[column + 2] : MULTI_TABLE_RIGHT;
+            drawBoundedTableText(precipitationValues[row][column].c_str(),
+                                 PRECIPITATION_COLUMN_X[column + 1], baseline, right);
         }
     }
 
+    gfx->setTextWrap(true);
     setDefaultFont();
     gfx->setTextSize(2);
 }

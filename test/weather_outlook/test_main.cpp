@@ -103,16 +103,23 @@ int main()
     check(nav1 == "Back" && nav5 == "Home", "preserve navigation");
     check(graphics.textRecords.size() == 1 &&
           graphics.textRecords[0].text == "Loading...", "show loading");
+    check(graphics.roundedRects.size() == 1 && graphics.roundedOutlines.size() == 1 &&
+          graphics.roundedRects[0].color == COLOR_PANEL_FILL &&
+          graphics.roundedOutlines[0].x == 5 && graphics.roundedOutlines[0].y == 35 &&
+          graphics.roundedOutlines[0].width == 470 && graphics.roundedOutlines[0].height == 246 &&
+          graphics.roundedOutlines[0].color == COLOR_PANEL_OUTLINE,
+          "loading view draws the themed panel");
 
     refresh(sample);
     check(graphics.textRecords.size() == 21, "render all sample entries");
     for (size_t i = 0; i < 21; ++i)
     {
         const TestGraphics::Text &record = graphics.textRecords[i];
-        check(record.x == (i < 12 ? 5 : 245) &&
-              record.y == 50 + static_cast<int>(i % 12) * 19,
+        check(record.x == (i < 12 ? 13 : 253) &&
+              record.y == 56 + static_cast<int>(i % 12) * 19,
               "place entries in two columns of twelve");
     }
+    check(graphics.roundedOutlines.size() == 2, "changed feed redraws the themed panel");
     check(graphics.textRecords[0].color == CYD_YELLOW &&
           graphics.textRecords[1].color == CYD_GRAY &&
           graphics.textRecords[3].color == CYD_CYAN &&
@@ -148,8 +155,10 @@ int main()
     many += "]";
     refresh(many.c_str());
     check(graphics.textRecords.size() == 25 &&
-          graphics.textRecords[23].x == 245 && graphics.textRecords[23].y == 259 &&
-          graphics.textRecords[24].text == "+ more",
+          graphics.textRecords[23].x == 253 && graphics.textRecords[23].y == 265 &&
+          graphics.textRecords[24].text == "+ more" &&
+          graphics.textRecords[24].x == 253 && graphics.textRecords[24].y == 271 &&
+          graphics.textRecords[24].font == 0,
           "cap at 24 entries and indicate additional data");
 
     for (const char *invalid : {

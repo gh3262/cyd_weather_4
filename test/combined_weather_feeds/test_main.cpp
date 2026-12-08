@@ -307,6 +307,17 @@ static const char *parsePayload(const std::string &key, const char *payload)
                                        key == "pages.prcp-line", histories);
 }
 
+static void checkMultiColumnPanel()
+{
+    check(graphics.roundedRects.size() == 1 && graphics.roundedOutlines.size() == 1,
+          "multi-column page draws one panel and outline");
+    const auto &panel = graphics.roundedOutlines.back();
+    check(panel.x == 5 && panel.y == 35 && panel.width == 470 && panel.height == 246 &&
+          panel.color == COLOR_PANEL_OUTLINE &&
+          graphics.roundedRects.back().color == COLOR_PANEL_FILL,
+          "multi-column panel uses shared geometry and colors");
+}
+
 static void testWindPage()
 {
     WindPageValues parsed;
@@ -320,12 +331,15 @@ static void testWindPage()
 
     cache("pages4.p03-wind", windPage);
     graphics.textRecords.clear();
+    graphics.roundedRects.clear();
+    graphics.roundedOutlines.clear();
     enterWindScreen();
+    checkMultiColumnPanel();
     assertOnlyFeed("pages4.p03-wind");
     check(graphics.printed.back() == "20", "wind displays last row from combined snapshot");
     for (size_t row = 0; row < 12; ++row)
     {
-        const int baseline = 47 + static_cast<int>(row + 1) * 19;
+        const int baseline = 53 + static_cast<int>(row + 1) * 18;
         const uint16_t color = row % 2 == 0 ? COLOR_TEXT : CYD_LIGHT_GRAY;
         check(std::count_if(graphics.textRecords.begin(), graphics.textRecords.end(),
               [baseline, color](const TestGraphics::Text &text) {
@@ -333,7 +347,7 @@ static void testWindPage()
               }) == 4, "all cells alternate white and light gray by row");
     }
     check(std::count_if(graphics.textRecords.begin(), graphics.textRecords.end(),
-          [](const TestGraphics::Text &text) { return text.y == 47 && text.color == CYD_CYAN; }) == 4,
+          [](const TestGraphics::Text &text) { return text.y == 53 && text.color == CYD_CYAN; }) == 4,
           "wind headers remain cyan");
     const char *forecastLabels[] = {"1D Day", "1D Night", "2D Day", "2D Night", "5D Day", "5D Night"};
     const char *forecastDirections[] = {"W", "SSW", "WSW", "WNW", "SE", "ENE"};
@@ -341,13 +355,13 @@ static void testWindPage()
     const char *forecastGusts[] = {"10", "14", "29", "30", "21", "20"};
     for (size_t i = 0; i < 6; ++i)
     {
-        const int baseline = 47 + static_cast<int>(i + 7) * 19;
+        const int baseline = 53 + static_cast<int>(i + 7) * 18;
         const char *cells[] = {forecastLabels[i], forecastDirections[i], forecastSpeeds[i], forecastGusts[i]};
         for (size_t column = 0; column < 4; ++column)
             check(std::find_if(graphics.textRecords.begin(), graphics.textRecords.end(),
                   [baseline, column, &cells](const TestGraphics::Text &text) {
                       return text.text == cells[column] && text.y == baseline &&
-                          text.x == (column == 0 ? 8 : static_cast<int>(column) * 120);
+                          text.x == (column == 0 ? 14 : static_cast<int>(column) * 120 + 5);
                   }) != graphics.textRecords.end(),
                   "forecast cells appear in the expected row and column");
         check(baseline + 5 < NAV_Y, "forecast row clears navigation bar");
@@ -361,8 +375,11 @@ static void testWindPage()
     cache("pages4.p03-wind", changed.c_str());
     graphics.textRecords.clear();
     refreshWindResults();
-    check(graphics.rects.size() == 1 && graphics.rects[0].y == 261 &&
+    check(graphics.rects.size() == 1 && graphics.rects[0].y == 255 &&
           graphics.printed.back() == "22", "only the changed forecast row redraws");
+    check(graphics.rects[0].x == 6 && graphics.rects[0].width == 468 &&
+          graphics.rects[0].height == 18 && graphics.rects[0].color == COLOR_PANEL_FILL,
+          "wind row refresh stays inside the panel");
     check(graphics.textRecords.size() == 4 &&
           std::all_of(graphics.textRecords.begin(), graphics.textRecords.end(),
                       [](const TestGraphics::Text &text) { return text.color == CYD_LIGHT_GRAY; }),
@@ -400,18 +417,21 @@ static void testHumidityPage()
 
     cache("pages4.p07-humid", humidityPage);
     graphics.textRecords.clear();
+    graphics.roundedRects.clear();
+    graphics.roundedOutlines.clear();
     enterHumidityScreen();
+    checkMultiColumnPanel();
     assertOnlyFeed("pages4.p07-humid");
     check(state.currentScreen == SCREEN_HUMIDITY && navLabels[1] == "Hourly",
           "Humidity entry retains Hourly navigation");
     check(std::count_if(graphics.textRecords.begin(), graphics.textRecords.end(),
-          [](const TestGraphics::Text &text) { return text.y == 47 && text.color == CYD_CYAN; }) == 4,
+          [](const TestGraphics::Text &text) { return text.y == 53 && text.color == CYD_CYAN; }) == 4,
           "humidity headers remain cyan");
     const char *labels[] = {"1D Day", "1D Night", "2D Day", "2D Night", "5D Day", "5D Night"};
     const char *values[] = {"83%", "75%", "84%", "70%", "92%", "89%"};
     for (size_t row = 0; row < 12; ++row)
     {
-        const int baseline = 66 + static_cast<int>(row) * 19;
+        const int baseline = 71 + static_cast<int>(row) * 18;
         const uint16_t color = row % 2 == 0 ? COLOR_TEXT : CYD_LIGHT_GRAY;
         check(std::count_if(graphics.textRecords.begin(), graphics.textRecords.end(),
               [baseline, color](const TestGraphics::Text &text) {
@@ -424,8 +444,8 @@ static void testHumidityPage()
             check(std::count_if(graphics.textRecords.begin(), graphics.textRecords.end(),
                   [baseline, forecast, &labels, &values](const TestGraphics::Text &text) {
                       return text.y == baseline &&
-                          ((text.x == 8 && text.text == labels[forecast]) ||
-                           (text.x == 120 && text.text == values[forecast]));
+                          ((text.x == 14 && text.text == labels[forecast]) ||
+                           (text.x == 125 && text.text == values[forecast]));
                   }) == 2, "forecast label and humidity occupy the correct columns");
         }
     }
@@ -437,18 +457,21 @@ static void testHumidityPage()
     cache("pages4.p07-humid", changed.c_str());
     graphics.textRecords.clear();
     refreshHumidityResults();
-    check(graphics.rects.size() == 1 && graphics.rects[0].y == 261 &&
+    check(graphics.rects.size() == 1 && graphics.rects[0].y == 255 &&
           graphics.textRecords.size() == 2 &&
           graphics.textRecords[1].text == "90%" &&
           graphics.textRecords[1].color == CYD_LIGHT_GRAY,
           "changed forecast redraws only its gray humidity row");
+    check(graphics.rects[0].x == 6 && graphics.rects[0].width == 468 &&
+          graphics.rects[0].height == 18 && graphics.rects[0].color == COLOR_PANEL_FILL,
+          "humidity row refresh stays inside the panel");
     cache("pages4.p07-humid", "[]");
     graphics.textRecords.clear();
     refreshHumidityResults();
     check(std::count_if(graphics.textRecords.begin(), graphics.textRecords.end(),
-          [](const TestGraphics::Text &text) { return text.y == 275 && text.text == "--" && text.x == 120; }) == 1 &&
+          [](const TestGraphics::Text &text) { return text.y == 269 && text.text == "--" && text.x == 125; }) == 1 &&
           std::count_if(graphics.textRecords.begin(), graphics.textRecords.end(),
-          [](const TestGraphics::Text &text) { return text.y == 275 && text.x >= 240; }) == 0,
+          [](const TestGraphics::Text &text) { return text.y == 269 && text.x >= 245; }) == 0,
           "invalid data leaves forecast dewpoint and temperature blank");
     handleHumidityTouch(2, 0);
     check(state.currentScreen == SCREEN_HUMIDITY_HOURLY, "Hourly opens humidity chart");
@@ -458,6 +481,64 @@ static void testHumidityPage()
     assertOnlyFeed("pages4.p07-humid");
     handleHumidityTouch(1, 0);
     check(state.currentScreen == SCREEN_DETAILS, "Humidity Back returns to Details");
+}
+
+static void testMultiColumnPages()
+{
+    cache("pages.p04-baro", baroPage);
+    graphics.roundedRects.clear();
+    graphics.roundedOutlines.clear();
+    graphics.textRecords.clear();
+    enterBarometerScreen();
+    checkMultiColumnPanel();
+    assertOnlyFeed("pages.p04-baro");
+    check(std::any_of(graphics.textRecords.begin(), graphics.textRecords.end(),
+                      [](const TestGraphics::Text &text) {
+                          return text.text == "1013.03" && text.x == 165 && text.y == 71;
+                      }), "barometer pressure is shifted inside the panel");
+    graphics.rects.clear();
+    refreshBarometerResults();
+    check(graphics.rects.empty(), "unchanged barometer values do not redraw");
+    std::string barometer(baroPage);
+    barometer.replace(barometer.find("falling"), 7,
+                      "a very long barometer trend that must remain inside the panel");
+    cache("pages.p04-baro", barometer.c_str());
+    graphics.textRecords.clear();
+    refreshBarometerResults();
+    check(graphics.rects.size() == 1 && graphics.rects[0].x == 6 &&
+          graphics.rects[0].width == 468 && graphics.rects[0].color == COLOR_PANEL_FILL,
+          "barometer refresh stays inside the panel");
+    check(graphics.textRecords.back().text.size() >= 3 &&
+          graphics.textRecords.back().text.compare(
+              graphics.textRecords.back().text.size() - 3, 3, "...") == 0,
+          "long barometer values are truncated");
+
+    const char *precipitation =
+        "[1,\"rain\",0.1,2,\"rain\",0.2,3,\"rain\",0.3,4,\"rain\",0.4,"
+        "5,\"rain\",0.5,6,\"rain\",0.6,7,\"rain\",0.7]";
+    cache("pages.p02-precipitation", precipitation);
+    graphics.roundedRects.clear();
+    graphics.roundedOutlines.clear();
+    graphics.textRecords.clear();
+    enterPrecipitationScreen();
+    checkMultiColumnPanel();
+    assertOnlyFeed("pages.p02-precipitation");
+    check(std::any_of(graphics.textRecords.begin(), graphics.textRecords.end(),
+                      [](const TestGraphics::Text &text) {
+                          return text.text == "1%" && text.x == 125 && text.y == 71;
+                      }), "precipitation is shifted inside the panel");
+    refreshPrecipitationResults();
+    check(graphics.roundedOutlines.size() == 1, "unchanged precipitation does not redraw");
+    std::string changed(precipitation);
+    changed.replace(changed.rfind("0.7"), 3, "\"123456789012345678901234567890\"");
+    cache("pages.p02-precipitation", changed.c_str());
+    graphics.textRecords.clear();
+    refreshPrecipitationResults();
+    check(graphics.roundedOutlines.size() == 2, "changed precipitation redraws its panel");
+    check(graphics.textRecords.back().text.size() >= 3 &&
+          graphics.textRecords.back().text.compare(
+              graphics.textRecords.back().text.size() - 3, 3, "...") == 0,
+          "long precipitation values are truncated");
 }
 
 static void testAqiScreen()
@@ -497,23 +578,30 @@ static void testAqiScreen()
     cache("pages.p06-aqi", sample);
     graphics.textRecords.clear();
     graphics.roundedRects.clear();
+    graphics.roundedOutlines.clear();
     refreshAqiResults();
-    check(graphics.roundedRects.size() == 3 && graphics.textRecords.size() == 17,
+    check(graphics.roundedRects.size() == 4 && graphics.textRecords.size() == 17 &&
+          graphics.roundedOutlines.size() == 1,
           "AQI draws three cards, three values/categories, all seven pollutants and timestamp");
+    const auto &panel = graphics.roundedOutlines[0];
+    check(panel.x == 5 && panel.y == 35 && panel.width == 470 && panel.height == 246 &&
+          panel.color == COLOR_PANEL_OUTLINE &&
+          graphics.roundedRects[0].color == COLOR_PANEL_FILL,
+          "AQI refresh draws the shared themed panel");
     const char *labels[] = {"Now", "Today", "Tomorrow"};
     const char *readings[] = {"30", "25", "24"};
     for (size_t i = 0; i < 3; ++i)
     {
-        const auto &rect = graphics.roundedRects[i];
+        const auto &rect = graphics.roundedRects[i + 1];
         check(graphics.textRecords[i * 3].text == labels[i] &&
               graphics.textRecords[i * 3 + 1].text == readings[i] &&
               graphics.textRecords[i * 3 + 2].text == "Good",
               "AQI uses the specified current/today/tomorrow indices and skips the timestamp");
         check(rect.color == 0x0720 && rect.x >= 20 &&
-              rect.x + rect.width <= SCREEN_WIDTH - 20 && rect.y > HEADER_HEIGHT,
+              rect.x + rect.width <= SCREEN_WIDTH - 20 && rect.y == HEADER_HEIGHT + 11,
               "AQI cards convert the supplied RGB color and respect margins");
         if (i)
-            check(rect.x - (graphics.roundedRects[i - 1].x + rect.width) == 4,
+            check(rect.x - (graphics.roundedRects[i].x + rect.width) == 4,
                   "AQI cards have equal spacing");
         for (size_t j = 0; j < 3; ++j)
         {
@@ -534,13 +622,13 @@ static void testAqiScreen()
     {
         const auto &text = graphics.textRecords[9 + i];
         check(text.text == pollutants[i] && text.size == 1 && text.font == 2 &&
-              text.x + 1 == 20 && text.y + 4 <= NAV_Y - 8 &&
-              text.y == HEADER_HEIGHT + 78 + 14 + static_cast<int>(i) * 19,
-              "pollutant lines use the body font, x=20, and 19-pixel rows above navigation");
+              text.x + 1 == 20 && text.y + 4 <= NAV_Y - 21 &&
+              text.y == HEADER_HEIGHT + 84 + 14 + static_cast<int>(i) * 19,
+              "pollutant lines fit above the inset footer");
     }
     const auto &footer = graphics.textRecords.back();
     check(footer.text == "21:00 11/16/2026" && footer.size == 1 && footer.font == 0 &&
-          footer.y == NAV_Y - 8 &&
+          footer.y == NAV_Y - 21 &&
           footer.x == (SCREEN_WIDTH - 16 * 6) / 2,
           "AQI timestamp preserves the supplied offset time and is centered in a small footer");
     refreshAqiResults();
@@ -573,9 +661,9 @@ static void testAqiScreen()
     graphics.textRecords.clear();
     graphics.roundedRects.clear();
     refreshAqiResults();
-    check(graphics.roundedRects[0].color == 0xf800 &&
-          graphics.roundedRects[1].color == 0xffe0 &&
-          graphics.roundedRects[2].color == 0x8010,
+    check(graphics.roundedRects[1].color == 0xf800 &&
+          graphics.roundedRects[2].color == 0xffe0 &&
+          graphics.roundedRects[3].color == 0x8010,
           "each period independently uses its own case-insensitive feed color");
     check(graphics.textRecords[2].text == "Unhealthy for" &&
           graphics.textRecords[3].text == "Sensitive Groups" &&
@@ -590,7 +678,7 @@ static void testAqiScreen()
     cache("pages.p06-aqi", payload.c_str());
     graphics.textRecords.clear();
     refreshAqiResults();
-    check(graphics.textRecords.size() == 19 &&
+    check(graphics.textRecords.size() == 18 &&
           graphics.textRecords[graphics.textRecords.size() - 2].y + 4 <=
               graphics.textRecords.back().y &&
           graphics.textRecords.back().text == "21:00 11/16/2026",
@@ -735,6 +823,23 @@ static void testHourlyHumidityParser()
           "hourly humidity rejects an unexpected value field atomically");
 }
 
+static void testTemperatureRounding()
+{
+    cache("pages.p01-temp", "[71.4,70.6,75.0,48.95,75.2,70.9]");
+    enterTemperaturesScreen();
+    assertOnlyFeed("pages.p01-temp");
+    check(tableValues == std::vector<std::string>{
+              "71 F (22 C)", "71 F (21 C)", "75 F (24 C)",
+              "49 F (9 C)", "75 F (24 C)", "71 F (22 C)"},
+          "temperature page rounds all six Fahrenheit and Celsius values");
+    cache("pages.p01-temp", "[-10.6,-0.4,0,32.5,31.5,-40]");
+    refreshTemperaturesResults();
+    check(tableValues == std::vector<std::string>{
+              "-11 F (-24 C)", "0 F (-18 C)", "0 F (-18 C)",
+              "33 F (0 C)", "32 F (0 C)", "-40 F (-40 C)"},
+          "temperature page rounds negative values, zero and half degrees");
+}
+
 int main(int argc, char **argv)
 {
 #ifdef _WIN32
@@ -744,6 +849,20 @@ int main(int argc, char **argv)
     setenv("TZ", "CST6CDT,M3.2.0,M11.1.0", 1);
     tzset();
 #endif
+    if (argc == 2 && std::strcmp(argv[1], "--temperature-only") == 0)
+    {
+        check(adafruitIOManager.begin(), "fake manager starts");
+        testTemperatureRounding();
+        std::printf("PASS: %zu temperature page checks\n", checks);
+        return 0;
+    }
+    if (argc == 2 && std::strcmp(argv[1], "--multi-column-only") == 0)
+    {
+        check(adafruitIOManager.begin(), "fake manager starts");
+        testMultiColumnPages();
+        std::printf("PASS: %zu multi-column page checks\n", checks);
+        return 0;
+    }
     if (argc == 2 && std::strcmp(argv[1], "--humidity-only") == 0)
     {
         check(adafruitIOManager.begin(), "fake manager starts");
@@ -1039,16 +1158,16 @@ int main(int argc, char **argv)
     {
         const auto &record = graphics.textRecords[i];
         if (record.text == "Humid")
-            headersMatchWindFont = record.x == SCREEN_WIDTH / 4 && record.y == 47 &&
+            headersMatchWindFont = record.x == SCREEN_WIDTH / 4 + 5 && record.y == 53 &&
                 record.font == FONT_MONO_SMALL && record.size == 1;
         if (record.text == "Dew Pt")
-            headersMatchWindFont = headersMatchWindFont && record.x == SCREEN_WIDTH / 2 &&
-                record.y == 47 && record.font == FONT_MONO_SMALL && record.size == 1;
+            headersMatchWindFont = headersMatchWindFont && record.x == SCREEN_WIDTH / 2 + 5 &&
+                record.y == 53 && record.font == FONT_MONO_SMALL && record.size == 1;
         if (record.text == "Temp")
-            headersMatchWindFont = headersMatchWindFont && record.x == SCREEN_WIDTH * 3 / 4 &&
-                record.y == 47 && record.font == FONT_MONO_SMALL && record.size == 1;
+            headersMatchWindFont = headersMatchWindFont && record.x == SCREEN_WIDTH * 3 / 4 + 5 &&
+                record.y == 53 && record.font == FONT_MONO_SMALL && record.size == 1;
         if (record.text == "76%")
-            firstRowAlignedWithWind = record.x == 120 && record.y == 66 &&
+            firstRowAlignedWithWind = record.x == 125 && record.y == 71 &&
                 record.font == FONT_MONO_SMALL;
     }
     check(headersMatchWindFont, "Humidity headers use Wind font and requested columns");
@@ -1056,11 +1175,7 @@ int main(int argc, char **argv)
     handleHumidityTouch(1, 0);
     check(state.currentScreen == SCREEN_DETAILS, "Humidity Back returns to Details");
 
-    cache("pages.p01-temp", "[71.4,70.6,75.0,48.95,75.2,70.9]");
-    enterTemperaturesScreen();
-    assertOnlyFeed("pages.p01-temp");
-    check(tableValues.size() == 6 && tableValues[0] == "71.4 F (21.9 C)",
-          "promoted temperature page retains six rows and F/C formatting");
+    testTemperatureRounding();
     check(navLabels[2] == "Hourly", "Temperatures exposes Hourly in slot three");
     handleTemperaturesTouch(3, 0);
     check(state.currentScreen == SCREEN_TEMPERATURE_HOURLY, "Temps direct Hourly route");

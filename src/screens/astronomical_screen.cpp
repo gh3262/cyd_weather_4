@@ -41,7 +41,7 @@ static TextTablePage astronomicalPage(const TextTableRow *rows,
 {
     return {
         "Astronomical",
-        CYD_NAVY,
+        COLOR_PANEL_FILL,
         ASTRONOMICAL_VALUE_COLUMN_X,
         rows,
         rows ? ASTRONOMICAL_DISPLAY_ROW_COUNT : 0,

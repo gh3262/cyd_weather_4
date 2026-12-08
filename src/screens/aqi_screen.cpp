@@ -2,13 +2,15 @@
 
 #include "adafruitio/adafruitio_manager.h"
 #include "screens/aqi_page_values.h"
+#include "screens/content_panel.h"
 
 static const char *const AQI_FEED_KEYS[] = {"pages.p06-aqi"};
 static const int AQI_MARGIN = 20;
 static const int AQI_GAP = 4;
 static const int AQI_COLUMN_WIDTH = (SCREEN_WIDTH - 2 * AQI_MARGIN - 2 * AQI_GAP) / 3;
-static const int AQI_POLLUTANTS_Y = HEADER_HEIGHT + 78;
-static const int AQI_TIMESTAMP_Y = NAV_Y - 8;
+static const int AQI_CONTENT_SHIFT_Y = 6;
+static const int AQI_POLLUTANTS_Y = HEADER_HEIGHT + 78 + AQI_CONTENT_SHIFT_Y;
+static const int AQI_TIMESTAMP_Y = NAV_Y - 21;
 static String lastAqiPayload;
 static bool forceAqiRender = true;
 static bool hadAqiValue = false;
@@ -88,7 +90,7 @@ void refreshAqiResults()
     hadAqiValue = available;
     forceAqiRender = false;
 
-    gfx->fillRect(0, HEADER_HEIGHT, SCREEN_WIDTH, NAV_Y - HEADER_HEIGHT, COLOR_BACKGROUND);
+    drawContentPanel();
     setDefaultFont();
     gfx->setTextWrap(false);
     const char *const labels[] = {"Now", "Today", "Tomorrow"};
@@ -107,14 +109,15 @@ void refreshAqiResults()
         }
         const unsigned luminance = 299 * ((rgb >> 16) & 255) +
             587 * ((rgb >> 8) & 255) + 114 * (rgb & 255);
-        gfx->fillRoundRect(x, HEADER_HEIGHT + 5, AQI_COLUMN_WIDTH, 24, 6, color);
-        drawAqiText(labels[i], x, HEADER_HEIGHT + 8, AQI_COLUMN_WIDTH,
+        gfx->fillRoundRect(x, HEADER_HEIGHT + 5 + AQI_CONTENT_SHIFT_Y,
+                           AQI_COLUMN_WIDTH, 24, 6, color);
+        drawAqiText(labels[i], x, HEADER_HEIGHT + 8 + AQI_CONTENT_SHIFT_Y, AQI_COLUMN_WIDTH,
                     valid && luminance >= 128000 ? 0x0000 : COLOR_TEXT);
         drawAqiText(valid ? document[offsets[i]].as<const char *>() : "--",
-                    x, HEADER_HEIGHT + 32, AQI_COLUMN_WIDTH, COLOR_TEXT);
+                    x, HEADER_HEIGHT + 32 + AQI_CONTENT_SHIFT_Y, AQI_COLUMN_WIDTH, COLOR_TEXT);
         const int categoryBottom = drawAqiText(
             valid ? document[offsets[i] + 1].as<const char *>() : "--",
-            x, HEADER_HEIGHT + 54, AQI_COLUMN_WIDTH, COLOR_TEXT, 4);
+            x, HEADER_HEIGHT + 54 + AQI_CONTENT_SHIFT_Y, AQI_COLUMN_WIDTH, COLOR_TEXT, 4);
         if (categoryBottom + 3 > pollutantsY)
             pollutantsY = categoryBottom + 3;
     }

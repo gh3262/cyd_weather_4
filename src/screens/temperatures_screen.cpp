@@ -35,7 +35,7 @@ static TextTablePage temperaturesPage(const TextTableRow *rows)
 {
     return {
         "Temperatures",
-        CYD_NAVY,
+        COLOR_PANEL_FILL,
         130,
         rows,
         rows ? TEMPERATURE_ROW_COUNT : 0,
@@ -65,7 +65,7 @@ static void updateTemperatureRows(bool redrawPage)
     for (size_t i = 0; i < TEMPERATURE_ROW_COUNT; ++i)
     {
         temperatureValues[i] =
-            hasPageValues ? formatTemperatureValue(pageValues[i], 1) : String("-- F");
+            hasPageValues ? formatTemperatureValue(pageValues[i], 0) : String("-- F");
         changed = changed || temperatureValues[i] != renderedTemperatureValues[i];
     }
     if (!changed)

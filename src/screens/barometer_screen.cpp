@@ -3,12 +3,12 @@
 #include <Fonts/FreeMono9pt7b.h>
 
 #include "adafruitio/adafruitio_manager.h"
+#include "screens/multi_column_table.h"
 #include "screens/weather_page_values.h"
 
-static const int BAROMETER_FIRST_BASELINE = 47;
-static const int BAROMETER_ROW_SPACING = 19;
 static const int BAROMETER_COLUMN_X[3] = {
-    8, SCREEN_WIDTH / 3, SCREEN_WIDTH * 2 / 3
+    MULTI_TABLE_FIRST_COLUMN, SCREEN_WIDTH / 3 + MULTI_TABLE_COLUMN_SHIFT,
+    SCREEN_WIDTH * 2 / 3 + MULTI_TABLE_COLUMN_SHIFT
 };
 
 struct BarometerRow
@@ -40,6 +40,7 @@ void refreshBarometerResults()
     gfx->setFont(FONT_MONO_SMALL);
     gfx->setTextSize(1);
     gfx->setTextColor(COLOR_TEXT);
+    gfx->setTextWrap(false);
 
     for (size_t row = 0; row < BAROMETER_ROW_COUNT; ++row)
     {
@@ -54,22 +55,21 @@ void refreshBarometerResults()
             trend == renderedBarometerValues[row][1])
             continue;
 
-        const int baseline = BAROMETER_FIRST_BASELINE +
-            static_cast<int>(row + 1) * BAROMETER_ROW_SPACING;
-        gfx->fillRect(0, baseline - 14, SCREEN_WIDTH, BAROMETER_ROW_SPACING,
-                      COLOR_BACKGROUND);
-        gfx->setCursor(BAROMETER_COLUMN_X[0], baseline);
-        gfx->print(BAROMETER_ROWS[row].time);
-        gfx->setCursor(BAROMETER_COLUMN_X[1], baseline);
-        gfx->print(pressure);
-        gfx->setCursor(BAROMETER_COLUMN_X[2], baseline);
-        gfx->print(trend);
+        const int baseline = MULTI_TABLE_HEADER_BASELINE +
+            static_cast<int>(row + 1) * MULTI_TABLE_ROW_SPACING;
+        clearMultiColumnRow(baseline);
+        drawBoundedTableText(BAROMETER_ROWS[row].time, BAROMETER_COLUMN_X[0],
+                             baseline, BAROMETER_COLUMN_X[1]);
+        drawBoundedTableText(pressure.c_str(), BAROMETER_COLUMN_X[1],
+                             baseline, BAROMETER_COLUMN_X[2]);
+        drawBoundedTableText(trend.c_str(), BAROMETER_COLUMN_X[2], baseline, MULTI_TABLE_RIGHT);
 
         renderedBarometerValues[row][0] = pressure;
         renderedBarometerValues[row][1] = trend;
     }
 
     forceBarometerRender = false;
+    gfx->setTextWrap(true);
     setDefaultFont();
     gfx->setTextSize(2);
 }
@@ -81,13 +81,14 @@ void drawBarometerScreen()
 
     clearScreen(COLOR_BACKGROUND);
     titleBar("Barometer");
+    drawContentPanel();
     gfx->setFont(FONT_MONO_SMALL);
     gfx->setTextSize(1);
     gfx->setTextColor(CYD_CYAN);
     const char *const headers[] = {"Time", "Pressure", "Trend"};
     for (size_t column = 0; column < 3; ++column)
     {
-        gfx->setCursor(BAROMETER_COLUMN_X[column], BAROMETER_FIRST_BASELINE);
+        gfx->setCursor(BAROMETER_COLUMN_X[column], MULTI_TABLE_HEADER_BASELINE);
         gfx->print(headers[column]);
     }
 

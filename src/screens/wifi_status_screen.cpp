@@ -1,4 +1,9 @@
 #include "app.h"
+#include "screens/bounded_table_text.h"
+#include "screens/content_panel.h"
+
+static const int WIFI_STATUS_TEXT_X = 15;
+static const int WIFI_STATUS_Y_OFFSET = 10;
 
 // Prints a single ping time using the same colors as the Tools page
 static void printPingValue(int pingMs)
@@ -20,9 +25,10 @@ static void drawPingRows()
 {
     setBodyFont();
     gfx->setTextSize(1);
-    gfx->fillRect(0, 137, SCREEN_WIDTH, 53, COLOR_BACKGROUND);
+    gfx->fillRect(13, 137 + WIFI_STATUS_Y_OFFSET, SCREEN_WIDTH - 26, 53,
+                  COLOR_PANEL_FILL);
 
-    gfx->setCursor(10, 150);
+    gfx->setCursor(WIFI_STATUS_TEXT_X, 150 + WIFI_STATUS_Y_OFFSET);
     gfx->setTextColor(COLOR_LABEL_TEXT);
     gfx->print("Ping: ");
     gfx->setTextColor(COLOR_TEXT);
@@ -45,7 +51,7 @@ static void drawPingRows()
     }
 
     // Kept above NAV_Y so it doesn't collide with the buttons
-    gfx->setCursor(10, 170);
+    gfx->setCursor(WIFI_STATUS_TEXT_X, 170 + WIFI_STATUS_Y_OFFSET);
     gfx->setTextColor(COLOR_LABEL_TEXT);
     gfx->print("Health: ");
     gfx->setTextColor(COLOR_TEXT);
@@ -89,20 +95,28 @@ void drawWifiStatusScreen()
         COLOR_HEADER_BG,
         COLOR_HEADER_TEXT);
 
+    drawContentPanel();
+
     setBodyFont();
     gfx->setTextSize(1);
 
-    gfx->setCursor(10, 50);
+    gfx->setCursor(WIFI_STATUS_TEXT_X, 50 + WIFI_STATUS_Y_OFFSET);
     gfx->setTextColor(COLOR_LABEL_TEXT);
     gfx->print("SSID: ");
     gfx->setTextColor(COLOR_TEXT);
     const bool connected = WiFi.status() == WL_CONNECTED;
     if (connected)
-        gfx->println(WiFi.SSID());
+    {
+        const String ssid = WiFi.SSID();
+        gfx->setTextWrap(false);
+        drawBoundedTableText(ssid.c_str(), gfx->getCursorX(),
+                             50 + WIFI_STATUS_Y_OFFSET, SCREEN_WIDTH - 13);
+        gfx->setTextWrap(true);
+    }
     else
         gfx->println("Not connected");
 
-    gfx->setCursor(10, 70);
+    gfx->setCursor(WIFI_STATUS_TEXT_X, 70 + WIFI_STATUS_Y_OFFSET);
     gfx->setTextColor(COLOR_LABEL_TEXT);
     gfx->print("IP: ");
     gfx->setTextColor(COLOR_TEXT);
@@ -111,7 +125,7 @@ void drawWifiStatusScreen()
     else
         gfx->println("--");
 
-    gfx->setCursor(10, 90);
+    gfx->setCursor(WIFI_STATUS_TEXT_X, 90 + WIFI_STATUS_Y_OFFSET);
     gfx->setTextColor(COLOR_LABEL_TEXT);
     gfx->print("RSSI: ");
 
@@ -131,11 +145,11 @@ void drawWifiStatusScreen()
     }
     gfx->setTextColor(COLOR_TEXT);
 
-    gfx->setCursor(10, 110);
+    gfx->setCursor(WIFI_STATUS_TEXT_X, 110 + WIFI_STATUS_Y_OFFSET);
     gfx->setTextColor(COLOR_LABEL_TEXT);
     gfx->println("Uptime:");
     gfx->setTextColor(COLOR_TEXT);
-    gfx->setCursor(20, 130);
+    gfx->setCursor(WIFI_STATUS_TEXT_X + 10, 130 + WIFI_STATUS_Y_OFFSET);
     gfx->print(formatUptime());
     gfx->print("   ");
     gfx->println(startDateTimeString());

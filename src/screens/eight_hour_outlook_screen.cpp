@@ -1,14 +1,15 @@
 #include "app.h"
 
 #include "adafruitio/adafruitio_manager.h"
+#include "screens/content_panel.h"
 #include <ArduinoJson.h>
 #include <cstring>
 
 static const char *const OUTLOOK_FEED = "pages4.om-weatherdesc";
 static const size_t OUTLOOK_ROWS = 12;
 static const size_t OUTLOOK_CAPACITY = OUTLOOK_ROWS * 2;
-static const int OUTLOOK_MARGIN = 5;
-static const int OUTLOOK_FIRST_BASELINE = 50;
+static const int OUTLOOK_MARGIN = 13;
+static const int OUTLOOK_FIRST_BASELINE = 56;
 static const int OUTLOOK_LINE_SPACING = 19;
 
 static String lastPayload;
@@ -82,7 +83,7 @@ static void drawOutlookLine(const char *source, uint16_t color, size_t index)
     text[length] = '\0';
     const int column = static_cast<int>(index / OUTLOOK_ROWS);
     const int left = column * (SCREEN_WIDTH / 2) + OUTLOOK_MARGIN;
-    const int right = (column + 1) * (SCREEN_WIDTH / 2);
+    const int right = column == 0 ? SCREEN_WIDTH / 2 : SCREEN_WIDTH - OUTLOOK_MARGIN;
     int16_t x1, y1;
     uint16_t width, height;
     gfx->getTextBounds(text, 0, 0, &x1, &y1, &width, &height);
@@ -126,7 +127,7 @@ void refreshEightHourOutlookResults()
             Serial.printf("Weather Outlook: invalid %s: %s.\n", OUTLOOK_FEED, error);
     }
 
-    gfx->fillRect(0, HEADER_HEIGHT, SCREEN_WIDTH, NAV_Y - HEADER_HEIGHT, CYD_NAVY);
+    drawContentPanel();
     setBodyFont();
     gfx->setTextSize(1);
     gfx->setTextWrap(false);
@@ -147,8 +148,9 @@ void refreshEightHourOutlookResults()
         }
         if (entries.size() > OUTLOOK_CAPACITY)
         {
+            setDefaultFont();
             gfx->setTextColor(CYD_WHITE);
-            gfx->setCursor(SCREEN_WIDTH / 2 + OUTLOOK_MARGIN, NAV_Y - 5);
+            gfx->setCursor(SCREEN_WIDTH / 2 + OUTLOOK_MARGIN, NAV_Y - 15);
             gfx->print("+ more");
         }
     }
@@ -162,7 +164,7 @@ void drawEightHourOutlookScreen()
 {
     if (!adafruitIOManager.setActiveFeeds(&OUTLOOK_FEED, 1))
         Serial.printf("Weather Outlook: could not activate %s.\n", OUTLOOK_FEED);
-    clearScreen(CYD_NAVY);
+    clearScreen(COLOR_BACKGROUND);
     titleBar("Weather Outlook");
     forceRender = true;
     refreshEightHourOutlookResults();

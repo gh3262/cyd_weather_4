@@ -146,6 +146,12 @@ int main(int argc, char **argv)
     check(state.currentScreen == SCREEN_DEGREE_DAYS_SUMMARY &&
           activeFeed == "pages.p09-hdd" && navLabels[1] == "Chart",
           "Summary activates its feed and offers Chart");
+    check(graphics.roundedRects.size() == 1 && graphics.roundedOutlines.size() == 1 &&
+          graphics.roundedRects[0].color == COLOR_PANEL_FILL &&
+          graphics.roundedOutlines[0].x == 5 && graphics.roundedOutlines[0].y == 35 &&
+          graphics.roundedOutlines[0].width == 470 && graphics.roundedOutlines[0].height == 246 &&
+          graphics.roundedOutlines[0].color == COLOR_PANEL_OUTLINE,
+          "summary draws the themed panel");
     check(graphics.textRecords[0].text == "Time frame" && graphics.textRecords[0].x == 19,
           "summary label heading shifts 15 pixels right");
     for (size_t i = 1; i < 5; ++i)
@@ -159,12 +165,18 @@ int main(int argc, char **argv)
         check(heading.x + x1 + width / 2 == center,
               "heating/cooling headings shift 15 pixels right");
     }
-    check(hasTextAt("--", 78) && hasTextAt("--", 225),
+    check(hasTextAt("--", 88) && hasTextAt("--", 235),
           "unavailable feed displays placeholders");
     payload = sample;
     feedAvailable = true;
     graphics.textRecords.clear();
+    graphics.rects.clear();
     refreshDegreeDaysSummaryResults();
+    check(graphics.rects.size() == 6, "each changed summary row is cleared");
+    for (const auto &rect : graphics.rects)
+        check(rect.x == 15 && rect.x + rect.width == 467 && rect.color == COLOR_PANEL_FILL &&
+              rect.y >= 43 && rect.y + rect.height <= 273,
+              "summary refresh clears only within the panel");
     const char *const labels[] = {"Today", "- Today (hst)", "Month to Date",
         "- Month to Date (hst)", "Past 30 Days", "- Past 30 Days (hst)"};
     const char *const heating[] = {"19.1", "19.5", "0.0", "0.0", "380.3", "385.3"};
@@ -172,7 +184,7 @@ int main(int argc, char **argv)
     check(graphics.textRecords.size() == 18, "render three cells per row");
     for (size_t row = 0; row < 6; ++row)
     {
-        const int baselines[] = {78, 99, 141, 162, 204, 225};
+        const int baselines[] = {88, 109, 151, 172, 214, 235};
         const int baseline = baselines[row];
         const TestGraphics::Text &label = graphics.textRecords[row * 3];
         const TestGraphics::Text &heat = graphics.textRecords[row * 3 + 1];
@@ -200,11 +212,22 @@ int main(int argc, char **argv)
     check(graphics.textRecords.empty(), "unchanged feed does not redraw rows");
     payload = "{}";
     refreshDegreeDaysSummaryResults();
-    check(hasTextAt("--", 78) && hasTextAt("--", 225),
+    check(hasTextAt("--", 88) && hasTextAt("--", 235),
           "invalid update displays placeholders");
     payload = sample;
     refreshDegreeDaysSummaryResults();
-    check(hasTextAt("385.3", 225), "valid update recovers");
+    check(hasTextAt("385.3", 235), "valid update recovers");
+    std::string largeValue(sample);
+    largeValue.replace(largeValue.find("19.100000381469727"), 18, "1e25");
+    payload = largeValue;
+    graphics.textRecords.clear();
+    refreshDegreeDaysSummaryResults();
+    bool clipped = false;
+    for (const auto &text : graphics.textRecords)
+        if (text.y == 88 && text.text.size() >= 3 &&
+            text.text.compare(text.text.size() - 3, 3, "...") == 0)
+            clipped = true;
+    check(clipped, "large values stay inside their summary columns");
     handleDegreeDaysSummaryTouch(2, 0);
     check(state.currentScreen == SCREEN_DEGREE_DAYS && activeFeed == "pages.om-hdd",
           "Chart opens the graphic and its feed");

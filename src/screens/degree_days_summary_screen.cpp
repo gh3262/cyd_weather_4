@@ -1,6 +1,8 @@
 #include "app.h"
 
 #include "adafruitio/adafruitio_manager.h"
+#include "screens/bounded_table_text.h"
+#include "screens/content_panel.h"
 #include "screens/degree_days_summary_values.h"
 
 static const char *const SUMMARY_FEED = "pages.p09-hdd";
@@ -12,6 +14,8 @@ static const size_t SUMMARY_ROW_COUNT = sizeof(SUMMARY_ROWS) / sizeof(SUMMARY_RO
 static const int SUMMARY_OFFSET_X = 15;
 static const int SUMMARY_LABEL_X = 4 + SUMMARY_OFFSET_X;
 static const int SUMMARY_ROW_SPACING = 21;
+static const int SUMMARY_OFFSET_Y = 10;
+static const int SUMMARY_MAX_VALUE_WIDTH = 100;
 static const int SUMMARY_VALUE_CENTERS[] = {
     SCREEN_WIDTH / 2 + SUMMARY_OFFSET_X, SCREEN_WIDTH * 3 / 4 + SUMMARY_OFFSET_X
 };
@@ -24,8 +28,14 @@ static void printCentered(const char *text, int center, int baseline)
     int16_t x1, y1;
     uint16_t width, height;
     gfx->getTextBounds(text, 0, 0, &x1, &y1, &width, &height);
-    gfx->setCursor(center - static_cast<int>(width) / 2 - x1, baseline);
-    gfx->print(text);
+    if (width > SUMMARY_MAX_VALUE_WIDTH)
+        drawBoundedTableText(text, center - SUMMARY_MAX_VALUE_WIDTH / 2 - x1,
+                             baseline, center + SUMMARY_MAX_VALUE_WIDTH / 2);
+    else
+    {
+        gfx->setCursor(center - static_cast<int>(width) / 2 - x1, baseline);
+        gfx->print(text);
+    }
 }
 
 void refreshDegreeDaysSummaryResults()
@@ -40,6 +50,7 @@ void refreshDegreeDaysSummaryResults()
 
     setBodyFont();
     gfx->setTextSize(1);
+    gfx->setTextWrap(false);
     for (size_t row = 0; row < SUMMARY_ROW_COUNT; ++row)
     {
         String current[2];
@@ -52,9 +63,11 @@ void refreshDegreeDaysSummaryResults()
         if (!changed)
             continue;
 
-        const int baseline = 78 + static_cast<int>(row + row / 2) * SUMMARY_ROW_SPACING;
+        const int baseline = 78 + SUMMARY_OFFSET_Y +
+            static_cast<int>(row + row / 2) * SUMMARY_ROW_SPACING;
         gfx->fillRect(SUMMARY_OFFSET_X, baseline - 14,
-                      SCREEN_WIDTH - SUMMARY_OFFSET_X, SUMMARY_ROW_SPACING, COLOR_BACKGROUND);
+                      SCREEN_WIDTH - 13 - SUMMARY_OFFSET_X,
+                      SUMMARY_ROW_SPACING, COLOR_PANEL_FILL);
         gfx->setTextColor(row % 2 == 0 ? CYD_YELLOW : CYD_WHITE);
         gfx->setCursor(SUMMARY_LABEL_X, baseline);
         gfx->print(SUMMARY_ROWS[row]);
@@ -65,6 +78,7 @@ void refreshDegreeDaysSummaryResults()
         }
     }
     forceRender = false;
+    gfx->setTextWrap(true);
     setDefaultFont();
     gfx->setTextSize(2);
 }
@@ -77,15 +91,16 @@ void drawDegreeDaysSummaryScreen()
 
     clearScreen(COLOR_BACKGROUND);
     titleBar("Degree Days Summary");
+    drawContentPanel();
     setBodyFont();
     gfx->setTextSize(1);
     gfx->setTextColor(CYD_CYAN);
-    gfx->setCursor(SUMMARY_LABEL_X, 50);
+    gfx->setCursor(SUMMARY_LABEL_X, 50 + SUMMARY_OFFSET_Y);
     gfx->print("Time frame");
-    printCentered("Heating", SUMMARY_VALUE_CENTERS[0], 44);
-    printCentered("Cooling", SUMMARY_VALUE_CENTERS[1], 44);
-    printCentered("DD", SUMMARY_VALUE_CENTERS[0], 59);
-    printCentered("DD", SUMMARY_VALUE_CENTERS[1], 59);
+    printCentered("Heating", SUMMARY_VALUE_CENTERS[0], 44 + SUMMARY_OFFSET_Y);
+    printCentered("Cooling", SUMMARY_VALUE_CENTERS[1], 44 + SUMMARY_OFFSET_Y);
+    printCentered("DD", SUMMARY_VALUE_CENTERS[0], 59 + SUMMARY_OFFSET_Y);
+    printCentered("DD", SUMMARY_VALUE_CENTERS[1], 59 + SUMMARY_OFFSET_Y);
     forceRender = true;
     refreshDegreeDaysSummaryResults();
     drawNav1("Back");

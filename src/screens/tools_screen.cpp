@@ -1,8 +1,12 @@
 #include "app.h"
+#include "screens/content_panel.h"
 #include <ESP32Ping.h>
 
 static const char* timeSyncStatus = "--";
 static const int TOOLS_PING_BUTTON_X = SCREEN_WIDTH - 102;
+static const int TOOLS_PING_BUTTON_Y = 45;
+static const int TOOLS_TEXT_X = 15;
+static const int TOOLS_Y_OFFSET = 10;
 
 static void drawPingResult(int pingMs)
 {
@@ -131,9 +135,9 @@ static void drawPingRows()
 {
     setBodyFont();
     gfx->setTextSize(1);
-    gfx->fillRect(0, 80, SCREEN_WIDTH, 55, COLOR_BACKGROUND);
+    gfx->fillRect(13, 80 + TOOLS_Y_OFFSET, SCREEN_WIDTH - 26, 55, COLOR_PANEL_FILL);
 
-    gfx->setCursor(10, 96);
+    gfx->setCursor(TOOLS_TEXT_X, 96 + TOOLS_Y_OFFSET);
     gfx->setTextColor(COLOR_LABEL_TEXT);
     gfx->print("Gateway ");
     gfx->setTextColor(COLOR_TEXT);
@@ -141,7 +145,7 @@ static void drawPingRows()
     gfx->print(" - "); // Add spacing before the ping result
     drawPingResult(state.gatewayPingMs);
 
-    gfx->setCursor(10, 120);
+    gfx->setCursor(TOOLS_TEXT_X, 120 + TOOLS_Y_OFFSET);
     gfx->setTextColor(COLOR_LABEL_TEXT);
     gfx->print("Internet ");
     gfx->setTextColor(COLOR_TEXT);
@@ -154,9 +158,9 @@ static void drawTimeRow()
 {
     setBodyFont();
     gfx->setTextSize(1);
-    gfx->fillRect(0, 137, SCREEN_WIDTH, 20, COLOR_BACKGROUND);
+    gfx->fillRect(13, 137 + TOOLS_Y_OFFSET, SCREEN_WIDTH - 26, 20, COLOR_PANEL_FILL);
 
-    gfx->setCursor(10, 152);
+    gfx->setCursor(TOOLS_TEXT_X, 152 + TOOLS_Y_OFFSET);
     gfx->setTextColor(COLOR_LABEL_TEXT);
     gfx->print("Time: ");
     gfx->setTextColor(COLOR_TEXT);
@@ -176,7 +180,8 @@ void drawToolsScreen()
     clearScreen(COLOR_BACKGROUND);
 
     titleBar("TOOLS");
-    drawButton(TOOLS_PING_BUTTON_X, 40, 92, 32, "Ping");
+    drawContentPanel();
+    drawButton(TOOLS_PING_BUTTON_X, TOOLS_PING_BUTTON_Y, 92, 32, "Ping");
 
     setBodyFont();
     gfx->setTextColor(COLOR_TEXT);
@@ -185,7 +190,7 @@ void drawToolsScreen()
 
     drawTimeRow();
 
-    gfx->setCursor(10, 176);
+    gfx->setCursor(TOOLS_TEXT_X, 176 + TOOLS_Y_OFFSET);
     gfx->setTextColor(COLOR_LABEL_TEXT);
     gfx->print("RSSI: ");
     gfx->setTextColor(COLOR_TEXT);
@@ -207,7 +212,7 @@ void enterToolsScreen()
 
 void handleToolsTouch(int x, int y)
 {
-    if (buttonPressed(x, y, TOOLS_PING_BUTTON_X, 40, 92, 32))
+    if (buttonPressed(x, y, TOOLS_PING_BUTTON_X, TOOLS_PING_BUTTON_Y, 92, 32))
     {
         startPings();
         refreshToolsResults();

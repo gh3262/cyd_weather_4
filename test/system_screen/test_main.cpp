@@ -25,7 +25,7 @@ static int batteryReads;
 bool buttonBeepsEnabled() { return beeps; }
 void setButtonBeepsEnabled(bool enabled) { beeps = enabled; }
 void clearScreen(uint16_t) { graphics.batteryLine.clear(); }
-void titleBar(const char *) {}
+void titleBar(const char *, uint16_t, uint16_t) {}
 void setBodyFont() {}
 void drawButton(int, int, int, int, const char *, uint16_t) { ++upperButtons; }
 void drawNav1(const char *label) { navLabels[0] = label; }
@@ -64,6 +64,12 @@ static void check(bool condition, const char *message)
 int main()
 {
     drawSystemScreen();
+    check(graphics.panelFills.size() == 1 && graphics.panelOutlines.size() == 1 &&
+          graphics.panelFills[0].color == COLOR_PANEL_FILL &&
+          graphics.panelOutlines[0].color == COLOR_PANEL_OUTLINE &&
+          graphics.panelOutlines[0].x == 5 && graphics.panelOutlines[0].y == 35 &&
+          graphics.panelOutlines[0].width == 470 && graphics.panelOutlines[0].height == 246,
+          "System draws the shared themed panel");
     check(navLabels[2] && std::strcmp(navLabels[2], "WiFi") == 0,
           "WiFi is drawn in navigation slot 3");
     check(upperButtons == 1, "only Refresh is drawn in the upper area");
@@ -77,6 +83,7 @@ int main()
     batteryMillivolts = 3982;
     handleSystemTouch(SCREEN_WIDTH - 20, 100);
     check(refreshes == 1, "Refresh remains in its original location");
+    check(graphics.panelOutlines.size() == 2, "Refresh redraws the themed panel");
     check(batteryReads == 2 && graphics.batteryLine == "Battery Voltage: 3.982 V",
           "Refresh reads and displays the current battery voltage");
     handleSystemTouch(NAV_X1 + 1, NAV_Y + 1);

@@ -3,12 +3,12 @@
 #include <Fonts/FreeMono9pt7b.h>
 
 #include "adafruitio/adafruitio_manager.h"
+#include "screens/multi_column_table.h"
 #include "screens/weather_page_values.h"
 
-static const int WIND_FIRST_BASELINE = 47;
-static const int WIND_ROW_SPACING = 19;
 static const int WIND_COLUMN_X[4] = {
-    8, SCREEN_WIDTH / 4, SCREEN_WIDTH / 2, SCREEN_WIDTH * 3 / 4
+    MULTI_TABLE_FIRST_COLUMN, SCREEN_WIDTH / 4 + MULTI_TABLE_COLUMN_SHIFT,
+    SCREEN_WIDTH / 2 + MULTI_TABLE_COLUMN_SHIFT, SCREEN_WIDTH * 3 / 4 + MULTI_TABLE_COLUMN_SHIFT
 };
 static const size_t WIND_VALUE_COUNT = 3;
 
@@ -39,6 +39,7 @@ void refreshWindResults()
     lastWindPayload = payload;
     gfx->setFont(FONT_MONO_SMALL);
     gfx->setTextSize(1);
+    gfx->setTextWrap(false);
 
     for (size_t row = 0; row < WIND_ROW_COUNT; ++row)
     {
@@ -55,22 +56,21 @@ void refreshWindResults()
         if (!changed)
             continue;
 
-        const int baseline = WIND_FIRST_BASELINE +
-            static_cast<int>(row + 1) * WIND_ROW_SPACING;
-        gfx->fillRect(0, baseline - 14, SCREEN_WIDTH, WIND_ROW_SPACING,
-                      COLOR_BACKGROUND);
+        const int baseline = MULTI_TABLE_HEADER_BASELINE +
+            static_cast<int>(row + 1) * MULTI_TABLE_ROW_SPACING;
+        clearMultiColumnRow(baseline);
         gfx->setTextColor(row % 2 == 0 ? COLOR_TEXT : CYD_LIGHT_GRAY);
-        gfx->setCursor(WIND_COLUMN_X[0], baseline);
-        gfx->print(WIND_ROWS[row].time);
+        drawBoundedTableText(WIND_ROWS[row].time, WIND_COLUMN_X[0], baseline, WIND_COLUMN_X[1]);
         for (size_t column = 0; column < WIND_VALUE_COUNT; ++column)
         {
-            gfx->setCursor(WIND_COLUMN_X[column + 1], baseline);
-            gfx->print(values[column]);
+            const int right = column + 2 < 4 ? WIND_COLUMN_X[column + 2] : MULTI_TABLE_RIGHT;
+            drawBoundedTableText(values[column].c_str(), WIND_COLUMN_X[column + 1], baseline, right);
             renderedWindValues[row][column] = values[column];
         }
     }
 
     forceWindRender = false;
+    gfx->setTextWrap(true);
     gfx->setTextColor(COLOR_TEXT);
     setDefaultFont();
     gfx->setTextSize(2);
@@ -83,13 +83,14 @@ void drawWindScreen()
 
     clearScreen(COLOR_BACKGROUND);
     titleBar("Wind");
+    drawContentPanel();
     gfx->setFont(FONT_MONO_SMALL);
     gfx->setTextSize(1);
     gfx->setTextColor(CYD_CYAN);
     const char *const headers[] = {"Time", "Dir", "Speed", "Gust"};
     for (size_t column = 0; column < 4; ++column)
     {
-        gfx->setCursor(WIND_COLUMN_X[column], WIND_FIRST_BASELINE);
+        gfx->setCursor(WIND_COLUMN_X[column], MULTI_TABLE_HEADER_BASELINE);
         gfx->print(headers[column]);
     }
 

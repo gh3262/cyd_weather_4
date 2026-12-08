@@ -4,15 +4,11 @@
 
 #include "adafruitio/adafruitio_manager.h"
 #include "screens/humidity_page_values.h"
+#include "screens/multi_column_table.h"
 
-static const int HUMIDITY_HEADER_BASELINE = 47;
-static const int HUMIDITY_FIRST_ROW_BASELINE = 66;
-static const int HUMIDITY_ROW_SPACING = 19;
 static const int HUMIDITY_COLUMN_X[4] = {
-    8, SCREEN_WIDTH / 4, SCREEN_WIDTH / 2, SCREEN_WIDTH * 3 / 4
-};
-static const int HUMIDITY_HEADER_COLUMN_X[4] = {
-    8, SCREEN_WIDTH / 4, SCREEN_WIDTH / 2, SCREEN_WIDTH * 3 / 4
+    MULTI_TABLE_FIRST_COLUMN, SCREEN_WIDTH / 4 + MULTI_TABLE_COLUMN_SHIFT,
+    SCREEN_WIDTH / 2 + MULTI_TABLE_COLUMN_SHIFT, SCREEN_WIDTH * 3 / 4 + MULTI_TABLE_COLUMN_SHIFT
 };
 static const size_t HUMIDITY_VALUE_COUNT = 3;
 
@@ -46,6 +42,7 @@ void refreshHumidityResults()
 
     gfx->setFont(FONT_MONO_SMALL);
     gfx->setTextSize(1);
+    gfx->setTextWrap(false);
 
     for (size_t row = 0; row < HUMIDITY_ROW_COUNT; ++row)
     {
@@ -69,25 +66,26 @@ void refreshHumidityResults()
         if (!changed)
             continue;
 
-        const int baseline = HUMIDITY_FIRST_ROW_BASELINE +
-            static_cast<int>(row) * HUMIDITY_ROW_SPACING;
-        gfx->fillRect(0, baseline - 14, SCREEN_WIDTH, HUMIDITY_ROW_SPACING,
-                      COLOR_BACKGROUND);
+        const int baseline = MULTI_TABLE_HEADER_BASELINE +
+            static_cast<int>(row + 1) * MULTI_TABLE_ROW_SPACING;
+        clearMultiColumnRow(baseline);
         gfx->setTextColor(row % 2 == 0 ? COLOR_TEXT : CYD_LIGHT_GRAY);
-        gfx->setCursor(HUMIDITY_COLUMN_X[0], baseline);
-        gfx->print(HUMIDITY_ROWS[row].time);
+        drawBoundedTableText(HUMIDITY_ROWS[row].time, HUMIDITY_COLUMN_X[0],
+                             baseline, HUMIDITY_COLUMN_X[1]);
         for (size_t column = 0; column < HUMIDITY_VALUE_COUNT; ++column)
         {
             if (!values[column].isEmpty())
             {
-                gfx->setCursor(HUMIDITY_COLUMN_X[column + 1], baseline);
-                gfx->print(values[column]);
+                const int right = column + 2 < 4 ? HUMIDITY_COLUMN_X[column + 2] : MULTI_TABLE_RIGHT;
+                drawBoundedTableText(values[column].c_str(), HUMIDITY_COLUMN_X[column + 1],
+                                     baseline, right);
             }
             renderedHumidityValues[row][column] = values[column];
         }
     }
 
     forceHumidityRender = false;
+    gfx->setTextWrap(true);
     gfx->setTextColor(COLOR_TEXT);
     setDefaultFont();
     gfx->setTextSize(2);
@@ -100,13 +98,14 @@ void drawHumidityScreen()
 
     clearScreen(COLOR_BACKGROUND);
     titleBar("Humidity");
+    drawContentPanel();
     gfx->setFont(FONT_MONO_SMALL);
     gfx->setTextSize(1);
     gfx->setTextColor(CYD_CYAN);
     const char *const headers[] = {"Time", "Humid", "Dew Pt", "Temp"};
     for (size_t column = 0; column < 4; ++column)
     {
-        gfx->setCursor(HUMIDITY_HEADER_COLUMN_X[column], HUMIDITY_HEADER_BASELINE);
+        gfx->setCursor(HUMIDITY_COLUMN_X[column], MULTI_TABLE_HEADER_BASELINE);
         gfx->print(headers[column]);
     }
 

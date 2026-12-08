@@ -63,7 +63,9 @@ clock building blocks alongside weather screens.
 - **Example screens:** Home, WiFi Status, System, and Tools demonstrate
   how to compose screens with the shared navigation layout.
 
-The Home and Details screens' rounded panels use `COLOR_PANEL_FILL` and
+The Home, Details, shared text-table, Barometer, Precipitation, Wind, Humidity,
+AQI, Weather Outlook, Degree Days Summary, System, WiFi Status, and Tools
+screens' rounded panels use `COLOR_PANEL_FILL` and
 `COLOR_PANEL_OUTLINE` in `include/cyd_theme.h`. Change these theme colors to
 update the panels and use them for matching panels on other screens.
 
@@ -171,13 +173,14 @@ Screens still compare displayed values before drawing; `refreshResults` is reser
 redraws when a background ping or NTP job finishes. Shared device
 features are exposed through the CYD and sound helper headers.
 
-Weather pages that use the common two-column layout can render up to eight
+Weather pages that use the common two-column layout can render up to eleven
 rows with `drawTextTablePage()` and route their button touches through
 `handleTextTablePageTouch()` from `src/screens/text_table_page.h`. Each row
 uses the System screen's 9-point sans-serif font and chooses separate white,
 yellow, cyan, or pink label/value colors. The page supplies its background
-color, the value-column x position (the label column ends 20 pixels before
-it), Back callback, and optional navigation buttons in positions 2 and 4; Home is
+color, the base value-column x position (the renderer shifts columns 10 pixels
+right and the label column ends 20 pixels before the value column), Back callback,
+and optional navigation buttons in positions 2 and 4; Home is
 provided in position 5 by the template. Position 3 is reserved and left empty.
 The title bar keeps the shared system header color.
 `drawTextTablePage()` resets the renderer's cache on entry.
@@ -185,6 +188,10 @@ The title bar keeps the shared system header color.
 changed value's row area in the value column, preserving its label. Label or
 label-color changes redraw that entire row. Layout/background changes clear
 and redraw the content area, including spacer rows.
+
+The Barometer, Precipitation, Wind, and Humidity tables use the same panel
+colors, with tighter row spacing so all forecast rows fit. Long cell values
+are shortened with an ellipsis to keep them inside their columns.
 
 Long-text feeds such as `om-current` use `drawTextBlockPage()` and
 `handleTextBlockPageTouch()` from `src/screens/text_block_page.h`. The text is
@@ -979,9 +986,8 @@ Temperatures uses the text-table layout for Temperature, Feels Like,
 Apparent, Dew Point, Heat Index, and Wind Chill, in that order, from
 `pages.p01-temp`. Feels Like and Apparent
 labels are yellow, Heat Index and Wind Chill are pink, and the other labels
-are cyan. Its columns are shifted left with values starting at x 130.
-Values display one decimal place, such as `61.0 F (16.1 C)`; Snapshot retains
-whole degrees. Missing values show `-- F`. Back returns to Details. Both pages poll the feed cache
+are cyan. Values start at x 140 and display whole degrees, such as
+`61 F (16 C)`. Missing values show `-- F`. Back returns to Details. Both pages poll the feed cache
 and redraw only when their displayed data changes.
 
 The former Temps 2 test page is now the main Temperatures page; the duplicate
@@ -1054,10 +1060,10 @@ Back returns to Details; Home returns directly to Home.
 Daylight is calculated from the sunrise and sunset clock values and displayed
 as hours and minutes (`9:53` for `6:53 AM` to `4:46 PM`). Invalid sunrise/sunset
 strings reject the snapshot with a logged error and show `--`.
-The page uses two columns. Left values start at x=135. A blank row separates
+The page uses two columns. Left values start at x=145. A blank row separates
 Daylight from Moon Phase, which sits above Moonrise and Moonset. Another
 blank row separates Moonset from Illumination, Moon Age, and Moon Angle.
-The four upcoming phases are drawn at 15 px right of center (x=255), starting
+The four upcoming phases are drawn at 25 px right of center (x=265), starting
 on that blank row and continuing beside Illumination, Moon Age, and Moon Angle.
 No date shares a row with the long Moon Phase name.
 
