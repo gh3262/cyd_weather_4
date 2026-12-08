@@ -30,6 +30,9 @@ static TextBlockPage alertPage()
         {"Details", enterAlertDetailsScreen},
         {"Full Alert", enterFullAlertScreen},
         pageAlertText,
+        nullptr,
+        0,
+        false,
     };
     if (state.currentScreen == SCREEN_ALERT_DETAILS)
     {

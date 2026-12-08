@@ -65,6 +65,13 @@ public:
     const char *c_str() const { return _text.c_str(); }
     bool isEmpty() const { return _text.empty(); }
     size_t length() const { return _text.length(); }
+    bool reserve(size_t size) { _text.reserve(size); return true; }
+    char operator[](size_t index) const { return _text[index]; }
+    int indexOf(char value, size_t from = 0) const
+    {
+        const size_t index = _text.find(value, from);
+        return index == std::string::npos ? -1 : static_cast<int>(index);
+    }
     size_t retainedHeapBytes() const
     {
         return _text.capacity() > std::string().capacity() ? _text.capacity() + 1 : 0;
@@ -89,6 +96,7 @@ public:
     long toInt() const { return std::strtol(c_str(), nullptr, 10); }
     float toFloat() const { return std::strtof(c_str(), nullptr); }
     String &operator+=(const String &other) { _text += other._text; return *this; }
+    String &operator+=(char value) { _text += value; return *this; }
     friend String operator+(const String &a, const String &b)
     {
         return String(a._text + b._text);

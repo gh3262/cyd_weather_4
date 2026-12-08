@@ -57,27 +57,6 @@ static void loadForecasts(size_t start, size_t count, bool forward)
         Serial.println("Forecast: could not activate its Adafruit IO feeds.");
 }
 
-// NWS nighttime periods start with "Tonight", "Overnight" or "<Day> Night",
-// so only the first two words are checked to ignore "overnight" later on.
-static bool isNightForecast()
-{
-    String text = forecastText;
-    text.trim();
-    int end = text.indexOf(' ');
-    if (end >= 0)
-    {
-        const int second = text.indexOf(' ', end + 1);
-        end = second >= 0 ? second : text.length();
-    }
-    else
-    {
-        end = text.length();
-    }
-    String opening = text.substring(0, end);
-    opening.toLowerCase();
-    return opening.indexOf("night") >= 0;
-}
-
 static TextBlockPage forecastPage()
 {
     snprintf(forecastTitle, sizeof(forecastTitle), "Forecast %u/%u",
@@ -85,7 +64,7 @@ static TextBlockPage forecastPage()
              static_cast<unsigned>(FORECAST_COUNT));
     TextBlockPage page = {
         forecastTitle,
-        static_cast<uint16_t>(isNightForecast() ? CYD_DARK_GRAY : CYD_OLIVE_GREEN),
+        COLOR_BACKGROUND,
         forecastText.c_str(),
         TextTableColor::White,
         forecastFirstLine,
@@ -93,6 +72,9 @@ static TextBlockPage forecastPage()
         {"Next", showNextForecast},
         {"Today", showTodayForecast},
         forecastScrollable ? showMoreForecast : nullptr,
+        nullptr,
+        0,
+        true,
     };
     return page;
 }

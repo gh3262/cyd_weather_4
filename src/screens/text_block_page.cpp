@@ -1,6 +1,6 @@
-#include "text_block_page.h"
-
 #include "app.h"
+#include "text_block_page.h"
+#include "screens/content_panel.h"
 #include <vector>
 
 static const int TEXT_BLOCK_LEFT = 8;
@@ -17,6 +17,7 @@ static String cachedSource;
 static String cachedText;
 static std::vector<WrappedLine> cachedLines;
 static bool layoutCached = false;
+static int cachedWidth = 0;
 
 static bool isValidButton(const TextTableButton &button)
 {
@@ -103,9 +104,9 @@ private:
     size_t _sourceLine = 0;
 };
 
-static bool layoutText(const String &text)
+static bool layoutText(const String &text, int width)
 {
-    LineWriter writer(TEXT_BLOCK_RIGHT - TEXT_BLOCK_LEFT);
+    LineWriter writer(width);
     cachedText = "";
     cachedLines.clear();
     if (text.isEmpty())
@@ -167,8 +168,11 @@ bool refreshTextBlockPageText(const TextBlockPage &page, size_t *lineCount)
 {
     setBodyFont();
     gfx->setTextSize(1);
+    const int left = page.useContentPanel ? 15 : TEXT_BLOCK_LEFT;
+    const int right = page.useContentPanel ? SCREEN_WIDTH - 15 : TEXT_BLOCK_RIGHT;
+    const int width = right - left;
     const char *source = page.text ? page.text : "";
-    if (!layoutCached || cachedSource != source)
+    if (!layoutCached || cachedSource != source || cachedWidth != width)
     {
         layoutCached = false;
         if (!cachedSource.reserve(strlen(source)))
@@ -179,18 +183,21 @@ bool refreshTextBlockPageText(const TextBlockPage &page, size_t *lineCount)
             return false;
         }
         cachedSource = source;
-        if (!layoutText(sanitizeText(source)))
+        if (!layoutText(sanitizeText(source), width))
         {
             setDefaultFont();
             gfx->setTextSize(2);
             return false;
         }
+        cachedWidth = width;
         layoutCached = true;
     }
 
-    gfx->fillRect(
-        0, HEADER_HEIGHT, SCREEN_WIDTH, NAV_Y - HEADER_HEIGHT,
-        page.backgroundColor);
+    if (page.useContentPanel)
+        drawContentPanel();
+    else
+        gfx->fillRect(0, HEADER_HEIGHT, SCREEN_WIDTH, NAV_Y - HEADER_HEIGHT,
+                      page.backgroundColor);
     gfx->setTextWrap(false);
     gfx->setTextColor(textTableColorValue(page.textColor));
 
@@ -213,8 +220,9 @@ bool refreshTextBlockPageText(const TextBlockPage &page, size_t *lineCount)
         gfx->setTextColor(textTableColorValue(
             cyan ? TextTableColor::Cyan : page.textColor));
         gfx->setCursor(
-            TEXT_BLOCK_LEFT,
-            TEXT_BLOCK_FIRST_BASELINE + static_cast<int>(row) * TEXT_BLOCK_LINE_SPACING);
+            left,
+            TEXT_BLOCK_FIRST_BASELINE + (page.useContentPanel ? 2 : 0) +
+                static_cast<int>(row) * TEXT_BLOCK_LINE_SPACING);
         for (size_t i = 0; i < line.length; ++i)
             gfx->write(static_cast<uint8_t>(cachedText[line.offset + i]));
     }
@@ -224,8 +232,9 @@ bool refreshTextBlockPageText(const TextBlockPage &page, size_t *lineCount)
     // Small down-arrow below the last line when more text follows.
     if (lines > page.firstLine + TEXT_BLOCK_VISIBLE_LINES)
     {
-        const int tipY = NAV_Y - TEXT_BLOCK_ARROW_TOP_MARGIN + 6;
-        const int centerX = TEXT_BLOCK_RIGHT - 4;
+        const int tipY = NAV_Y - TEXT_BLOCK_ARROW_TOP_MARGIN +
+            (page.useContentPanel ? -2 : 6);
+        const int centerX = right - 4;
         gfx->fillTriangle(centerX - 5, tipY - 6, centerX + 5, tipY - 6,
                           centerX, tipY, textTableColorValue(page.textColor));
     }

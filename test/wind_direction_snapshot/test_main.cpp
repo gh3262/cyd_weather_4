@@ -23,7 +23,7 @@ static int navigation = 0;
 
 void clearScreen(uint16_t) {}
 void titleBar(const char *) {}
-void setDefaultFont() {}
+void setDefaultFont() { graphics.setFont(0); }
 void drawNav1(const char *) {}
 void drawNav4(const char *) {}
 void drawNav5(const char *) {}
@@ -152,6 +152,12 @@ int main(int argc, char **)
           AIO_FEEDS[feed].refreshPolicy == AdafruitIORefreshPolicy::PagePeriodic &&
           AIO_FEEDS[feed].refreshIntervalMinutes == 1, "no raw history, minute snapshot polling");
     check(printed("Loading snapshot..."), "loading message before first snapshot");
+    check(!graphics.panels.empty() && !graphics.outlines.empty() &&
+          graphics.panels.back().x == 5 && graphics.panels.back().y == 35 &&
+          graphics.panels.back().width == 470 && graphics.panels.back().height == 246 &&
+          graphics.panels.back().color == COLOR_PANEL_FILL &&
+          graphics.outlines.back().color == COLOR_PANEL_OUTLINE,
+          "loading state uses the rounded themed panel");
     const time_t now = time(nullptr);
     char endText[32];
     struct tm utc;
@@ -162,6 +168,25 @@ int main(int argc, char **)
     publish(fresh);
     check(graphics.petals && graphics.averages && graphics.arrowColor == CYD_WHITE,
           "rose, average marker and rounded-current arrow drawn");
+    check(graphics.panels.size() == graphics.outlines.size() &&
+          graphics.panels.back().color == COLOR_PANEL_FILL,
+          "updated wind view redraws the themed panel");
+    for (const auto &circle : graphics.circles)
+        check(circle.x - circle.radius > 5 && circle.x + circle.radius < 474 &&
+              circle.y - circle.radius > 35 && circle.y + circle.radius < 280,
+              "dial circles and degree marks stay inside the panel");
+    for (const auto &point : graphics.points)
+        check(point.x > 5 && point.x < 474 && point.y > 35 && point.y < 280,
+              "dial ticks, markers and arrow stay inside the panel");
+    for (const auto &text : graphics.texts)
+    {
+        const int top = text.font == FONT_MONO_SMALL ? text.y - 13 : text.y;
+        const int bottom = text.font == FONT_MONO_SMALL ? text.y + 4 : text.y + 8;
+        const int right = text.x + static_cast<int>(text.value.size()) *
+            (text.font == FONT_MONO_SMALL ? 11 : 6);
+        check(text.x > 5 && right < 474 && top > 35 && bottom < 280,
+              "wind labels and status stay inside the panel");
+    }
     const size_t redraws = graphics.redraws;
     refreshWindDirectionResults();
     publish(fresh);

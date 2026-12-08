@@ -4,7 +4,7 @@
 #include <Arduino.h>
 #include "cyd_theme.h"
 
-enum Screen { SCREEN_SUMMARY };
+enum Screen { SCREEN_SUMMARY, SCREEN_FORECAST };
 struct AppState { Screen currentScreen; };
 extern AppState state;
 

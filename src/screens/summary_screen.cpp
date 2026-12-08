@@ -16,7 +16,7 @@ static TextBlockPage summaryPage()
 {
     TextBlockPage page = {
         "Summary",
-        CYD_NAVY,
+        COLOR_BACKGROUND,
         summaryText.c_str(),
         TextTableColor::White,
         summaryFirstLine,
@@ -26,6 +26,7 @@ static TextBlockPage summaryPage()
         nullptr,
         nullptr,
         0,
+        true,
     };
     if (summaryScrollable)
     {

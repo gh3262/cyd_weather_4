@@ -27,6 +27,9 @@ static TextBlockPage historicTempsPage()
         {nullptr, nullptr},
         {nullptr, nullptr},
         historicScrollable ? showMoreHistoricTemps : nullptr,
+        nullptr,
+        0,
+        false,
     };
     return page;
 }

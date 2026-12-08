@@ -33,7 +33,6 @@ bool AdafruitIOManager::getFeedValue(const char *, String &value)
 }
 
 void enterSnapshotScreen() {}
-void enterForecastScreen() {}
 void drawCurrentScreen() {}
 void drawNav2(const char *label) { navLabel = label; }
 
@@ -65,6 +64,8 @@ bool handleTextBlockPageTouch(const TextBlockPage &page, int, int)
 void drawSummaryScreen();
 void handleSummaryTouch(int, int);
 void refreshSummaryResults();
+void drawForecastScreen();
+void handleForecastTouch(int, int);
 
 static void check(bool condition, const char *message)
 {
@@ -86,6 +87,8 @@ int main()
 {
     testLineCount = 12;
     drawSummaryScreen();
+    check(renderedPage.useContentPanel && renderedPage.backgroundColor == COLOR_BACKGROUND,
+          "summary opts into the shared panel");
     checkPage(0, nullptr);
     check(!handleTextBlockPageTouch(renderedPage, 0, 0), "12 lines do not scroll");
 
@@ -113,6 +116,17 @@ int main()
     feedText = "updated";
     refreshSummaryResults();
     checkPage(0, nullptr);
+    feedText = "Tonight: Clear";
+    testLineCount = 13;
+    drawForecastScreen();
+    check(renderedPage.useContentPanel && renderedPage.backgroundColor == COLOR_BACKGROUND &&
+          renderedPage.textTapAction, "night forecast uses the shared panel and supports paging");
+    renderedPage.textTapAction();
+    check(renderedPage.firstLine == 11, "forecast advances to the next text page");
+    feedText = "Today: Sunny";
+    handleForecastTouch(0, 0);
+    check(renderedPage.useContentPanel && renderedPage.backgroundColor == COLOR_BACKGROUND &&
+          renderedPage.firstLine == 0, "day forecast uses the shared panel and starts at the top");
     std::puts("Text block layout and summary paging tests passed");
     return 0;
 }

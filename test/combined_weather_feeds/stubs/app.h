@@ -43,6 +43,7 @@ static const uint16_t CYD_GREEN = 0x07e0;
 static const uint16_t CYD_YELLOW = 0xffe0;
 static const uint16_t CYD_RED = 0xf800;
 static const uint16_t CYD_NAVY = 0x000f;
+static const uint16_t CYD_SKY_BLUE = 0x867f;
 static const uint16_t COLOR_TEXT = 0xffff;
 static const uint16_t COLOR_BACKGROUND = 0;
 static const uint16_t COLOR_WARNING = 0xffe0;
@@ -64,11 +65,13 @@ struct TestGraphics
 {
     struct Text { std::string text; int x, y, size; uint16_t color; int font; };
     struct RoundedRect { int x, y, width, height; uint16_t color; };
+    struct Triangle { int x0, y0, x1, y1, x2, y2; uint16_t color; };
     std::vector<std::string> printed;
     std::vector<Text> textRecords;
     std::vector<RoundedRect> roundedRects;
     std::vector<RoundedRect> roundedOutlines;
     std::vector<RoundedRect> rects;
+    std::vector<Triangle> triangles;
     int cursorX = 0, cursorY = 0, textSize = 1;
     int currentFont = 0;
     uint16_t textColor = 0;
@@ -92,6 +95,8 @@ struct TestGraphics
     { roundedRects.push_back({x, y, w, h, color}); }
     void drawRoundRect(int x, int y, int w, int h, int, uint16_t color)
     { roundedOutlines.push_back({x, y, w, h, color}); }
+    void fillTriangle(int x0, int y0, int x1, int y1, int x2, int y2, uint16_t color)
+    { triangles.push_back({x0, y0, x1, y1, x2, y2, color}); }
     void setCursor(int x, int y) { cursorX = x; cursorY = y; }
     void print(const char *text)
     {
@@ -100,6 +105,12 @@ struct TestGraphics
     }
     void print(const String &text) { print(text.c_str()); }
     void print(char text) { printed.emplace_back(1, text); }
+    void write(uint8_t value)
+    {
+        textRecords.push_back({std::string(1, static_cast<char>(value)),
+                               cursorX, cursorY, textSize, textColor, currentFont});
+        cursorX += currentFont == 2 ? (value == 'i' || value == 'l' || value == ' ' ? 4 : 9) : 6;
+    }
 };
 extern TestGraphics *gfx;
 
@@ -130,6 +141,7 @@ bool navPressed2(int, int);
 bool navPressed3(int, int);
 bool navPressed4(int, int);
 bool navPressed5(int, int);
+bool buttonPressed(int, int, int, int, int, int);
 void enterHomeScreen();
 void enterDetailsScreen();
 void enterTemperatureDailyScreen();

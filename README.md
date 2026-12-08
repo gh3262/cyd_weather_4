@@ -64,7 +64,8 @@ clock building blocks alongside weather screens.
   how to compose screens with the shared navigation layout.
 
 The Home, Details, shared text-table, Barometer, Precipitation, Wind, Humidity,
-AQI, Weather Outlook, Degree Days Summary, System, WiFi Status, and Tools
+AQI, Weather Outlook, Degree Days Summary, System, WiFi Status, Tools, Summary,
+Forecast, Wind Direction, and shared history chart
 screens' rounded panels use `COLOR_PANEL_FILL` and
 `COLOR_PANEL_OUTLINE` in `include/cyd_theme.h`. Change these theme colors to
 update the panels and use them for matching panels on other screens.
@@ -203,10 +204,11 @@ second and third buttons for Up/Down scrolling, or set `textTapAction` to
 page when the text is tapped. A small arrow at the bottom right marks text
 continuing below the visible lines. Call
 `refreshTextBlockPageText()` to redraw only the text area when a feed changes.
-The renderer caches the most recent source text, one packed buffer of wrapped
+Summary and Forecast opt into the shared rounded panel; other text-block pages
+retain their own backgrounds. The renderer caches the most recent source text, one packed buffer of wrapped
 text, and line offsets/lengths. Scrolling and repeated draws of unchanged text
 reuse this layout without sanitizing, measuring, or allocating per-line strings.
-Changing text rebuilds the cache; blank paragraphs, long-word splitting, line
+Changing text or available width rebuilds the cache; blank paragraphs, long-word splitting, line
 counts, and overflow indicators retain the same behavior.
 
 ### Random facts
@@ -556,9 +558,8 @@ more than 12 lines. More advances through the text and changes to Up on the
 last page, which returns to the top. Summary's Forecast button opens the same 14 forecast
 pages as Home's Forecast button. Forecast cycles through `nws.00`–`nws.13`: Next and
 Back move forward and backward, wrapping at either end, and Today jumps back
-to `nws.00`. Nighttime forecasts (first two words contain "night", any case,
-such as "Tonight" or "Tuesday Night") use a
-dark gray background; daytime forecasts use olive green. When a forecast is longer than 12 lines, a small arrow appears
+to `nws.00`. Daytime and nighttime forecasts use the shared panel colors.
+When a forecast is longer than 12 lines, a small arrow appears
 at the bottom right; tap the text to page down (it wraps to the top). Forecast loads `nws.00`–`nws.04` when opened, then
 fetches the next two forecasts in the browsing direction. Button 5 returns Home on
 all screens except Home, where it opens System. The System screen has a

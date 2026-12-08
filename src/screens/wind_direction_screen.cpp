@@ -5,6 +5,7 @@
 #include <time.h>
 
 #include "adafruitio/adafruitio_manager.h"
+#include "screens/content_panel.h"
 #include "screens/wind_direction_snapshot.h"
 
 static const char *const SNAPSHOT_FEED = "pages.winddir-graphic";
@@ -14,7 +15,7 @@ static const uint32_t SNAPSHOT_STALE_SECONDS = 10U * 60U;
 
 static const int DIAL_X = SCREEN_WIDTH * 3 / 10;
 static const int DIAL_Y = (HEADER_HEIGHT + NAV_Y) / 2;
-static const int DIAL_R = (NAV_Y - HEADER_HEIGHT - 20) / 2;
+static const int DIAL_R = (NAV_Y - HEADER_HEIGHT - 56) / 2;
 static const int PETAL_R = DIAL_R - 6;
 static const int LABEL_R = DIAL_R + 12;
 static const int PANEL_X = SCREEN_WIDTH * 3 / 5;
@@ -202,7 +203,7 @@ static void printBearing(int bearing, uint16_t color)
 static void panelLine(int baseline, uint16_t color)
 {
     gfx->setTextColor(color);
-    gfx->setCursor(PANEL_X, baseline);
+    gfx->setCursor(PANEL_X, baseline + 5);
 }
 
 static void drawPanel(const WindDirectionView &view)
@@ -262,14 +263,13 @@ static void drawPanel(const WindDirectionView &view)
     setDefaultFont();
     gfx->setTextSize(1);
     gfx->setTextColor(view.statusColor);
-    gfx->setCursor(PANEL_X, 186);
+    gfx->setCursor(PANEL_X, 191);
     gfx->print(view.status);
 }
 
 static void renderView(const WindDirectionView &view)
 {
-    gfx->fillRect(0, HEADER_HEIGHT, SCREEN_WIDTH, NAV_Y - HEADER_HEIGHT,
-                  COLOR_BACKGROUND);
+    drawContentPanel();
     if (view.hasStats)
         drawRose(view.stats);
     drawDialFace();

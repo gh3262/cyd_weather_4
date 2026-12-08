@@ -32,6 +32,7 @@ struct TextBlockPage
     void (*textTapAction)();
     const size_t *cyanSourceLines;
     size_t cyanSourceLineCount;
+    bool useContentPanel;
 };
 
 // lineCount (optional) receives the total number of wrapped lines.
