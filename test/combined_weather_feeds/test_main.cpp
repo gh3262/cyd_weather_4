@@ -258,9 +258,10 @@ static const char *astroPage =
     "\"9.2%\",\"26.64 days\",\"332 deg\",\"New Moon: 12/08\","
     "\"First Quarter: 12/16\",\"Full Moon: 12/23\",\"Third Quarter: 12/31\"]";
 static const char *humidityPage =
-    "[\"74\",\"33.6\",\"41.3\",\"75\",\"33.5\",\"40.8\","
-    "\"77\",\"33.4\",\"40.0\",\"82\",\"33.4\",\"38.4\","
-    "\"76\",\"35.9\",\"43.0\",\"77\",\"45.5\",\"52.5\"]";
+    "[\"76\",\"34.1\",\"41.1\",\"79\",\"34.2\",\"40.3\","
+    "\"81\",\"34.2\",\"39.5\",\"87\",\"33.2\",\"36.7\","
+    "\"82\",\"35.2\",\"40.3\",\"85\",\"36.3\",\"40.4\","
+    "\"83\",\"75\",\"84\",\"70\",\"92\",\"89\"]";
 static const char *parsePayload(const std::string &key, const char *payload)
 {
     TemperaturePageValues temperatures;
@@ -276,7 +277,7 @@ static const char *parsePayload(const std::string &key, const char *payload)
         const DeserializationError error = deserializeJson(document, payload);
         return error ? error.c_str() : validateAqiPageValues(document);
     }
-    if (key == "pages.p07-humid") return parseHumidityPageValues(payload, humidity);
+    if (key == "pages4.p07-humid") return parseHumidityPageValues(payload, humidity);
     if (key == "pages.p01-temp") return parseTemperaturePageValues(payload, temperatures);
     if (key == "pages.p02-precipitation") return parsePrecipitationPageValues(payload, precipitation);
     if (key == "pages4.p03-wind") return parseWindPageValues(payload, wind);
@@ -322,6 +323,18 @@ static void testWindPage()
     enterWindScreen();
     assertOnlyFeed("pages4.p03-wind");
     check(graphics.printed.back() == "20", "wind displays last row from combined snapshot");
+    for (size_t row = 0; row < 12; ++row)
+    {
+        const int baseline = 47 + static_cast<int>(row + 1) * 19;
+        const uint16_t color = row % 2 == 0 ? COLOR_TEXT : CYD_LIGHT_GRAY;
+        check(std::count_if(graphics.textRecords.begin(), graphics.textRecords.end(),
+              [baseline, color](const TestGraphics::Text &text) {
+                  return text.y == baseline && text.color == color;
+              }) == 4, "all cells alternate white and light gray by row");
+    }
+    check(std::count_if(graphics.textRecords.begin(), graphics.textRecords.end(),
+          [](const TestGraphics::Text &text) { return text.y == 47 && text.color == CYD_CYAN; }) == 4,
+          "wind headers remain cyan");
     const char *forecastLabels[] = {"1D Day", "1D Night", "2D Day", "2D Night", "5D Day", "5D Night"};
     const char *forecastDirections[] = {"W", "SSW", "WSW", "WNW", "SE", "ENE"};
     const char *forecastSpeeds[] = {"2", "4", "9", "11", "7", "7"};
@@ -346,9 +359,105 @@ static void testWindPage()
     std::string changed(windPage);
     changed.replace(changed.rfind("\"20\""), 4, "\"22\"");
     cache("pages4.p03-wind", changed.c_str());
+    graphics.textRecords.clear();
     refreshWindResults();
     check(graphics.rects.size() == 1 && graphics.rects[0].y == 261 &&
           graphics.printed.back() == "22", "only the changed forecast row redraws");
+    check(graphics.textRecords.size() == 4 &&
+          std::all_of(graphics.textRecords.begin(), graphics.textRecords.end(),
+                      [](const TestGraphics::Text &text) { return text.color == CYD_LIGHT_GRAY; }),
+          "partial redraw preserves the row's light gray color");
+    changed.replace(changed.find("\"N\""), 3, "\"E\"");
+    cache("pages4.p03-wind", changed.c_str());
+    graphics.textRecords.clear();
+    refreshWindResults();
+    check(graphics.textRecords.size() == 4 &&
+          std::all_of(graphics.textRecords.begin(), graphics.textRecords.end(),
+                      [](const TestGraphics::Text &text) { return text.color == COLOR_TEXT; }),
+          "partial redraw preserves the row's white color");
+}
+
+static void testHumidityPage()
+{
+    HumidityPageValues parsed;
+    check(!parseHumidityPageValues(humidityPage, parsed) &&
+          std::strcmp(parsed[0].data(), "76") == 0 &&
+          std::strcmp(parsed[17].data(), "40.4") == 0 &&
+          std::strcmp(parsed[18].data(), "83") == 0 &&
+          std::strcmp(parsed[23].data(), "89") == 0,
+          "humidity triples and forecast values retain their order");
+    const HumidityPageValues previous = parsed;
+    std::string invalid(humidityPage);
+    invalid.replace(invalid.rfind("\"89\""), 4, "\"101\"");
+    check(parseHumidityPageValues(invalid.c_str(), parsed) && parsed == previous,
+          "out-of-range forecast humidity is rejected atomically");
+    invalid = humidityPage;
+    invalid.replace(invalid.find("\"34.1\""), 6, "\"NaN\"");
+    check(parseHumidityPageValues(invalid.c_str(), parsed) && parsed == previous,
+          "invalid dewpoint is rejected atomically");
+    check(parseHumidityPageValues("[]", parsed) && parsed == previous,
+          "incomplete humidity payload is rejected atomically");
+
+    cache("pages4.p07-humid", humidityPage);
+    graphics.textRecords.clear();
+    enterHumidityScreen();
+    assertOnlyFeed("pages4.p07-humid");
+    check(state.currentScreen == SCREEN_HUMIDITY && navLabels[1] == "Hourly",
+          "Humidity entry retains Hourly navigation");
+    check(std::count_if(graphics.textRecords.begin(), graphics.textRecords.end(),
+          [](const TestGraphics::Text &text) { return text.y == 47 && text.color == CYD_CYAN; }) == 4,
+          "humidity headers remain cyan");
+    const char *labels[] = {"1D Day", "1D Night", "2D Day", "2D Night", "5D Day", "5D Night"};
+    const char *values[] = {"83%", "75%", "84%", "70%", "92%", "89%"};
+    for (size_t row = 0; row < 12; ++row)
+    {
+        const int baseline = 66 + static_cast<int>(row) * 19;
+        const uint16_t color = row % 2 == 0 ? COLOR_TEXT : CYD_LIGHT_GRAY;
+        check(std::count_if(graphics.textRecords.begin(), graphics.textRecords.end(),
+              [baseline, color](const TestGraphics::Text &text) {
+                  return text.y == baseline && text.color == color;
+              }) == (row < 6 ? 4 : 2), "humidity row colors and blank forecast columns");
+        check(baseline + 5 < NAV_Y, "humidity rows clear navigation bar");
+        if (row >= 6)
+        {
+            const size_t forecast = row - 6;
+            check(std::count_if(graphics.textRecords.begin(), graphics.textRecords.end(),
+                  [baseline, forecast, &labels, &values](const TestGraphics::Text &text) {
+                      return text.y == baseline &&
+                          ((text.x == 8 && text.text == labels[forecast]) ||
+                           (text.x == 120 && text.text == values[forecast]));
+                  }) == 2, "forecast label and humidity occupy the correct columns");
+        }
+    }
+    graphics.rects.clear();
+    refreshHumidityResults();
+    check(graphics.rects.empty(), "unchanged humidity does not redraw");
+    std::string changed(humidityPage);
+    changed.replace(changed.rfind("\"89\""), 4, "\"90\"");
+    cache("pages4.p07-humid", changed.c_str());
+    graphics.textRecords.clear();
+    refreshHumidityResults();
+    check(graphics.rects.size() == 1 && graphics.rects[0].y == 261 &&
+          graphics.textRecords.size() == 2 &&
+          graphics.textRecords[1].text == "90%" &&
+          graphics.textRecords[1].color == CYD_LIGHT_GRAY,
+          "changed forecast redraws only its gray humidity row");
+    cache("pages4.p07-humid", "[]");
+    graphics.textRecords.clear();
+    refreshHumidityResults();
+    check(std::count_if(graphics.textRecords.begin(), graphics.textRecords.end(),
+          [](const TestGraphics::Text &text) { return text.y == 275 && text.text == "--" && text.x == 120; }) == 1 &&
+          std::count_if(graphics.textRecords.begin(), graphics.textRecords.end(),
+          [](const TestGraphics::Text &text) { return text.y == 275 && text.x >= 240; }) == 0,
+          "invalid data leaves forecast dewpoint and temperature blank");
+    handleHumidityTouch(2, 0);
+    check(state.currentScreen == SCREEN_HUMIDITY_HOURLY, "Hourly opens humidity chart");
+    assertOnlyFeed("pages.om-humid-avg", 30);
+    handleHumidityHourlyTouch(1, 0);
+    check(state.currentScreen == SCREEN_HUMIDITY, "Hourly Back returns to humidity");
+    assertOnlyFeed("pages4.p07-humid");
+    handleHumidityTouch(1, 0);
+    check(state.currentScreen == SCREEN_DETAILS, "Humidity Back returns to Details");
 }
 
 static void testAqiScreen()
@@ -635,6 +744,13 @@ int main(int argc, char **argv)
     setenv("TZ", "CST6CDT,M3.2.0,M11.1.0", 1);
     tzset();
 #endif
+    if (argc == 2 && std::strcmp(argv[1], "--humidity-only") == 0)
+    {
+        check(adafruitIOManager.begin(), "fake manager starts");
+        testHumidityPage();
+        std::printf("PASS: %zu Humidity page checks\n", checks);
+        return 0;
+    }
     if (argc == 2 && std::strcmp(argv[1], "--wind-only") == 0)
     {
         check(adafruitIOManager.begin(), "fake manager starts");
@@ -754,18 +870,21 @@ int main(int argc, char **argv)
           "invalid barometer types/length rejected");
     HumidityPageValues humidity;
     check(!parseHumidityPageValues(humidityPage, humidity) &&
-          std::strcmp(humidity[0].data(), "74") == 0 &&
-          std::strcmp(humidity[17].data(), "52.5") == 0,
-          "humidity page preserves six row-major humidity/dewpoint/temperature readings");
+          std::strcmp(humidity[0].data(), "76") == 0 &&
+          std::strcmp(humidity[17].data(), "40.4") == 0 &&
+          std::strcmp(humidity[23].data(), "89") == 0,
+          "humidity page preserves row-major and forecast humidity readings");
     const HumidityPageValues previousHumidity = humidity;
     for (const char *invalid : {
         "[]",
         "[\"101\",\"33.6\",\"41.3\",\"75\",\"33.5\",\"40.8\","
         "\"77\",\"33.4\",\"40.0\",\"82\",\"33.4\",\"38.4\","
-        "\"76\",\"35.9\",\"43.0\",\"77\",\"45.5\",\"52.5\"]",
+        "\"76\",\"35.9\",\"43.0\",\"77\",\"45.5\",\"52.5\","
+        "\"83\",\"75\",\"84\",\"70\",\"92\",\"89\"]",
         "[\"74\",\"NaN\",\"41.3\",\"75\",\"33.5\",\"40.8\","
         "\"77\",\"33.4\",\"40.0\",\"82\",\"33.4\",\"38.4\","
-        "\"76\",\"35.9\",\"43.0\",\"77\",\"45.5\",\"52.5\"]"})
+        "\"76\",\"35.9\",\"43.0\",\"77\",\"45.5\",\"52.5\","
+        "\"83\",\"75\",\"84\",\"70\",\"92\",\"89\"]"})
         check(parseHumidityPageValues(invalid, humidity) &&
               humidity == previousHumidity,
               "invalid humidity snapshot is rejected atomically");
@@ -880,10 +999,10 @@ int main(int argc, char **argv)
 
     check(adafruitIOManager.begin(), "fake manager starts");
     testHourlyHumidityParser();
-    cache("pages.p07-humid", humidityPage);
+    cache("pages4.p07-humid", humidityPage);
     const size_t humidityTextStart = graphics.textRecords.size();
     enterHumidityScreen();
-    assertOnlyFeed("pages.p07-humid");
+    assertOnlyFeed("pages4.p07-humid");
     check(state.currentScreen == SCREEN_HUMIDITY,
           "Humidity entry selects its registered screen");
     check(navLabels[1] == "Hourly", "Humidity page exposes Hourly");
@@ -905,7 +1024,7 @@ int main(int argc, char **argv)
     check(state.currentScreen == SCREEN_HUMIDITY, "Hourly Humidity Back returns to Humidity");
     const char *humidityCells[] = {
         "Time", "Humid", "Dew Pt", "Temp", "Current",
-        "74%", "33.6", "41.3", "24 Hours", "77%", "45.5", "52.5",
+        "76%", "34.1", "41.1", "24 Hours", "85%", "36.3", "40.4",
     };
     for (const char *cell : humidityCells)
     {
@@ -915,7 +1034,7 @@ int main(int argc, char **argv)
         check(found, "Humidity table renders the requested headings and values");
     }
     bool headersMatchWindFont = false;
-    bool firstRowMovedDown = false;
+    bool firstRowAlignedWithWind = false;
     for (size_t i = humidityTextStart; i < graphics.textRecords.size(); ++i)
     {
         const auto &record = graphics.textRecords[i];
@@ -928,12 +1047,12 @@ int main(int argc, char **argv)
         if (record.text == "Temp")
             headersMatchWindFont = headersMatchWindFont && record.x == SCREEN_WIDTH * 3 / 4 &&
                 record.y == 47 && record.font == FONT_MONO_SMALL && record.size == 1;
-        if (record.text == "74%")
-            firstRowMovedDown = record.x == 120 && record.y == 76 &&
+        if (record.text == "76%")
+            firstRowAlignedWithWind = record.x == 120 && record.y == 66 &&
                 record.font == FONT_MONO_SMALL;
     }
     check(headersMatchWindFont, "Humidity headers use Wind font and requested columns");
-    check(firstRowMovedDown, "Humidity table body starts 10 pixels lower");
+    check(firstRowAlignedWithWind, "Humidity table body aligns with Wind");
     handleHumidityTouch(1, 0);
     check(state.currentScreen == SCREEN_DETAILS, "Humidity Back returns to Details");
 

@@ -635,10 +635,12 @@ to date, and the past 30 days, each followed by its historic value. It reads
 `pages.p09-hdd` every minute while open, displays one decimal place, and Back
 returns to Details. Current rows are yellow; historic rows are white.
 
-**Humidity** reads `pages.p07-humid`, a six-row array of three-value groups in
-Humidity, dewpoint, and temperature order, for Current and 1, 2, 6, 12, and
-24 hours. The screen adds `%` to humidity values and leaves temperatures
-unlabeled. The page feed refreshes every minute while the screen is open.
+**Humidity** reads `pages4.p07-humid`: six humidity/dewpoint/temperature
+triples for Current and 1, 2, 6, 12, and 24 hours, followed by six humidity
+values for the day/night forecasts at one, two, and five days. The forecast
+rows leave dewpoint and temperature blank. Rows alternate white and light gray.
+The screen adds `%` to humidity values and leaves temperatures unlabeled.
+The page feed refreshes every minute while the screen is open.
 The **Hourly** button opens today's 24-hour chart from `pages.om-humid-avg`,
 which supplies `relative_humidity_2m` and its `lower_bound`/`upper_bound`
 one-standard-deviation range for each timestamped hour. The chart shows the
@@ -660,8 +662,9 @@ The Y scale fits the supplied values and bounds; humidity is labeled in percent.
 Back returns to the Humidity table; Home returns Home.
 
 ```json
-["74","33.6","41.3","75","33.5","40.8","77","33.4","40.0",
- "82","33.4","38.4","76","35.9","43.0","77","45.5","52.5"]
+["76","34.1","41.1","79","34.2","40.3","81","34.2","39.5",
+ "87","33.2","36.7","82","35.2","40.3","85","36.3","40.4",
+ "83","75","84","70","92","89"]
 ```
 
 **Clouds** reads only the latest `pages.om-sun` snapshot, fetched on entry and
@@ -868,7 +871,8 @@ and **Gust** headers. Rows show Current, 1 Hour, 2 Hours, 6 Hours, 12 Hours,
 24 Hours, and day/night forecasts for one, two, and five days (labeled
 1D Day, 1D Night, 2D Day, 2D Night, 5D Day, and 5D Night).
 `pages4.p03-wind` supplies twelve direction/speed/gust triples in that order;
-speed and gust are in mph. Missing values show `--`, and only changed rows
+rows alternate white and light gray text. Speed and gust are in mph. Missing
+values show `--`, and only changed rows
 are redrawn. Back returns to Details; Home returns to Home.
 
 Wind has a **Dir** button in navigation position 2. It opens

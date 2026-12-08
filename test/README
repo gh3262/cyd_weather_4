@@ -343,6 +343,7 @@ g++ -std=c++11 -Wall -Wextra -Werror -Itest\combined_weather_feeds\stubs -Itest\
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-combined-weather-tests.exe" }
 
 Pass `--wind-only` to run the Wind table's feed, row, layout, and update checks.
+Pass `--humidity-only` to run the Humidity table's feed, row, layout, and update checks.
 Pass `--aqi-only` to run just the Air Quality page checks, including its title,
 9-point pollutant font, 20-pixel margins, wrapping/ellipsis, and footer clearance.
 

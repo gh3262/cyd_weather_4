@@ -6,7 +6,7 @@
 #include "screens/humidity_page_values.h"
 
 static const int HUMIDITY_HEADER_BASELINE = 47;
-static const int HUMIDITY_FIRST_ROW_BASELINE = 76;
+static const int HUMIDITY_FIRST_ROW_BASELINE = 66;
 static const int HUMIDITY_ROW_SPACING = 19;
 static const int HUMIDITY_COLUMN_X[4] = {
     8, SCREEN_WIDTH / 4, SCREEN_WIDTH / 2, SCREEN_WIDTH * 3 / 4
@@ -23,18 +23,19 @@ struct HumidityRow
 
 static const HumidityRow HUMIDITY_ROWS[] = {
     {"Current"}, {"1 Hour"}, {"2 Hours"}, {"6 Hours"}, {"12 Hours"}, {"24 Hours"},
+    {"1D Day"}, {"1D Night"}, {"2D Day"}, {"2D Night"}, {"5D Day"}, {"5D Night"},
 };
 
 static const size_t HUMIDITY_ROW_COUNT =
     sizeof(HUMIDITY_ROWS) / sizeof(HUMIDITY_ROWS[0]);
 static String renderedHumidityValues[HUMIDITY_ROW_COUNT][HUMIDITY_VALUE_COUNT];
 static bool forceHumidityRender = true;
-static const char *const HUMIDITY_FEEDS[] = {"pages.p07-humid"};
+static const char *const HUMIDITY_FEEDS[] = {"pages4.p07-humid"};
 static String lastHumidityPayload;
 
 void refreshHumidityResults()
 {
-    HumidityPageValues pageValues;
+    static HumidityPageValues pageValues;
     String payload;
     const bool available = adafruitIOManager.getFeedValue(HUMIDITY_FEEDS[0], payload);
     const char *error = available
@@ -45,7 +46,6 @@ void refreshHumidityResults()
 
     gfx->setFont(FONT_MONO_SMALL);
     gfx->setTextSize(1);
-    gfx->setTextColor(COLOR_TEXT);
 
     for (size_t row = 0; row < HUMIDITY_ROW_COUNT; ++row)
     {
@@ -53,11 +53,15 @@ void refreshHumidityResults()
         bool changed = forceHumidityRender;
         for (size_t column = 0; column < HUMIDITY_VALUE_COUNT; ++column)
         {
-            values[column] = available && !error
-                ? String(pageValues[row * HUMIDITY_VALUE_COUNT + column].data())
-                : String("--");
-            if (values[column].isEmpty())
-                values[column] = "--";
+            if (row < 6 || column == 0)
+            {
+                const size_t index = row < 6 ? row * HUMIDITY_VALUE_COUNT + column
+                                             : 18 + row - 6;
+                values[column] = available && !error
+                    ? String(pageValues[index].data()) : String("--");
+                if (values[column].isEmpty())
+                    values[column] = "--";
+            }
             if (column == 0 && values[column] != "--")
                 values[column] += "%";
             changed = changed || values[column] != renderedHumidityValues[row][column];
@@ -69,17 +73,22 @@ void refreshHumidityResults()
             static_cast<int>(row) * HUMIDITY_ROW_SPACING;
         gfx->fillRect(0, baseline - 14, SCREEN_WIDTH, HUMIDITY_ROW_SPACING,
                       COLOR_BACKGROUND);
+        gfx->setTextColor(row % 2 == 0 ? COLOR_TEXT : CYD_LIGHT_GRAY);
         gfx->setCursor(HUMIDITY_COLUMN_X[0], baseline);
         gfx->print(HUMIDITY_ROWS[row].time);
         for (size_t column = 0; column < HUMIDITY_VALUE_COUNT; ++column)
         {
-            gfx->setCursor(HUMIDITY_COLUMN_X[column + 1], baseline);
-            gfx->print(values[column]);
+            if (!values[column].isEmpty())
+            {
+                gfx->setCursor(HUMIDITY_COLUMN_X[column + 1], baseline);
+                gfx->print(values[column]);
+            }
             renderedHumidityValues[row][column] = values[column];
         }
     }
 
     forceHumidityRender = false;
+    gfx->setTextColor(COLOR_TEXT);
     setDefaultFont();
     gfx->setTextSize(2);
 }
@@ -87,7 +96,7 @@ void refreshHumidityResults()
 void drawHumidityScreen()
 {
     if (!adafruitIOManager.setActiveFeeds(HUMIDITY_FEEDS, 1))
-        Serial.println("Humidity: could not activate pages.p07-humid.");
+        Serial.println("Humidity: could not activate pages4.p07-humid.");
 
     clearScreen(COLOR_BACKGROUND);
     titleBar("Humidity");

@@ -39,7 +39,6 @@ void refreshWindResults()
     lastWindPayload = payload;
     gfx->setFont(FONT_MONO_SMALL);
     gfx->setTextSize(1);
-    gfx->setTextColor(COLOR_TEXT);
 
     for (size_t row = 0; row < WIND_ROW_COUNT; ++row)
     {
@@ -60,6 +59,7 @@ void refreshWindResults()
             static_cast<int>(row + 1) * WIND_ROW_SPACING;
         gfx->fillRect(0, baseline - 14, SCREEN_WIDTH, WIND_ROW_SPACING,
                       COLOR_BACKGROUND);
+        gfx->setTextColor(row % 2 == 0 ? COLOR_TEXT : CYD_LIGHT_GRAY);
         gfx->setCursor(WIND_COLUMN_X[0], baseline);
         gfx->print(WIND_ROWS[row].time);
         for (size_t column = 0; column < WIND_VALUE_COUNT; ++column)
@@ -71,6 +71,7 @@ void refreshWindResults()
     }
 
     forceWindRender = false;
+    gfx->setTextColor(COLOR_TEXT);
     setDefaultFont();
     gfx->setTextSize(2);
 }
