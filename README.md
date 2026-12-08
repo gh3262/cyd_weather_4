@@ -205,7 +205,8 @@ page when the text is tapped. A small arrow at the bottom right marks text
 continuing below the visible lines. Call
 `refreshTextBlockPageText()` to redraw only the text area when a feed changes.
 Summary and Forecast opt into the shared rounded panel; other text-block pages
-retain their own backgrounds. The renderer caches the most recent source text, one packed buffer of wrapped
+retain their own backgrounds. `yellowSourceLineCount` can color initial source
+paragraphs yellow, including all their wrapped lines. The renderer caches the most recent source text, one packed buffer of wrapped
 text, and line offsets/lengths. Scrolling and repeated draws of unchanged text
 reuse this layout without sanitizing, measuring, or allocating per-line strings.
 Changing text or available width rebuilds the cache; blank paragraphs, long-word splitting, line
@@ -556,12 +557,17 @@ Buttons keep a consistent position across screens. Summary shows the
 `om-current` feed; its More button (*) appears only when the text needs
 more than 12 lines. More advances through the text and changes to Up on the
 last page, which returns to the top. Summary's Forecast button opens the same 14 forecast
-pages as Home's Forecast button. Forecast cycles through `nws.00`–`nws.13`: Next and
-Back move forward and backward, wrapping at either end, and Today jumps back
-to `nws.00`. Daytime and nighttime forecasts use the shared panel colors.
-When a forecast is longer than 12 lines, a small arrow appears
-at the bottom right; tap the text to page down (it wraps to the top). Forecast loads `nws.00`–`nws.04` when opened, then
-fetches the next two forecasts in the browsing direction. Button 5 returns Home on
+pages as Home's Forecast button. Forecast groups a daytime entry in yellow
+with the following nighttime entry in white, separated by two blank lines.
+A nighttime entry without a preceding day appears on its own. Night is detected
+case-insensitively from "night" in the first two words, such as "Tonight",
+"Overnight", or "Tuesday Night". An unmatched day also remains visible alone.
+Next and Back browse the groups across `nws.00`–`nws.13`, wrapping at either
+end; Today returns to `nws.00`. Loading and unavailable entries are shown
+explicitly. When a group exceeds 12 lines, a small arrow appears at the bottom
+right; tap the text to page down (it wraps to the top). Forecast loads
+`nws.00`–`nws.04` when opened, then fetches nearby forecasts as needed.
+Button 5 returns Home on
 all screens except Home, where it opens System. The System screen has a
 Refresh button in its upper-right area.
 System's **Beeps** button toggles button-press beeps; while muted it is gray

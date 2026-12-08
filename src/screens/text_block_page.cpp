@@ -218,7 +218,9 @@ bool refreshTextBlockPageText(const TextBlockPage &page, size_t *lineCount)
             }
         }
         gfx->setTextColor(textTableColorValue(
-            cyan ? TextTableColor::Cyan : page.textColor));
+            cyan ? TextTableColor::Cyan :
+            line.sourceLine < page.yellowSourceLineCount ? TextTableColor::Yellow :
+            page.textColor));
         gfx->setCursor(
             left,
             TEXT_BLOCK_FIRST_BASELINE + (page.useContentPanel ? 2 : 0) +

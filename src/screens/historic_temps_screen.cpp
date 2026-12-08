@@ -30,6 +30,7 @@ static TextBlockPage historicTempsPage()
         nullptr,
         0,
         false,
+        0,
     };
     return page;
 }

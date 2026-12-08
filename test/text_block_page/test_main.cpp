@@ -25,9 +25,21 @@ static size_t testLineCount;
 static TextBlockPage renderedPage = {};
 static const char *navLabel;
 static String feedText = "text";
+static String forecasts[14];
+static bool forecastAvailable[14] = {};
+static std::string renderedText;
+static std::string renderedTitle;
 
-bool AdafruitIOManager::getFeedValue(const char *, String &value)
+bool AdafruitIOManager::getFeedValue(const char *key, String &value)
 {
+    if (std::strncmp(key, "nws.", 4) == 0)
+    {
+        const int index = std::atoi(key + 4);
+        if (index < 0 || index >= 14 || !forecastAvailable[index])
+            return false;
+        value = forecasts[index];
+        return true;
+    }
     value = feedText;
     return true;
 }
@@ -39,6 +51,8 @@ void drawNav2(const char *label) { navLabel = label; }
 bool drawTextBlockPage(const TextBlockPage &page, size_t *lineCount)
 {
     renderedPage = page;
+    renderedText = page.text ? page.text : "";
+    renderedTitle = page.title ? page.title : "";
     navLabel = page.button2.label;
     if (lineCount)
         *lineCount = testLineCount;
@@ -48,16 +62,23 @@ bool drawTextBlockPage(const TextBlockPage &page, size_t *lineCount)
 bool refreshTextBlockPageText(const TextBlockPage &page, size_t *lineCount)
 {
     renderedPage = page;
+    renderedText = page.text ? page.text : "";
+    renderedTitle = page.title ? page.title : "";
     if (lineCount)
         *lineCount = testLineCount;
     return true;
 }
 
-bool handleTextBlockPageTouch(const TextBlockPage &page, int, int)
+bool handleTextBlockPageTouch(const TextBlockPage &page, int x, int)
 {
-    if (!page.button2.action)
+    if (x == 1 && page.backAction)
+        page.backAction();
+    else if ((x == 0 || x == 2) && page.button2.action)
+        page.button2.action();
+    else if (x == 4 && page.button4.action)
+        page.button4.action();
+    else
         return false;
-    page.button2.action();
     return true;
 }
 
@@ -66,6 +87,7 @@ void handleSummaryTouch(int, int);
 void refreshSummaryResults();
 void drawForecastScreen();
 void handleForecastTouch(int, int);
+void refreshForecastResults();
 
 static void check(bool condition, const char *message)
 {
@@ -116,17 +138,115 @@ int main()
     feedText = "updated";
     refreshSummaryResults();
     checkPage(0, nullptr);
-    feedText = "Tonight: Clear";
+    for (int i = 0; i < 14; ++i)
+    {
+        forecasts[i] = i % 2 == 0 ? "Today: Sunny" : "Tonight: Clear";
+        forecastAvailable[i] = true;
+    }
+    forecasts[0] = "Today: Sunny\nBreezy";
     testLineCount = 13;
     drawForecastScreen();
     check(renderedPage.useContentPanel && renderedPage.backgroundColor == COLOR_BACKGROUND &&
-          renderedPage.textTapAction, "night forecast uses the shared panel and supports paging");
+          renderedPage.textTapAction && renderedTitle == "Forecast 1-2/14" &&
+          renderedText == "Today: Sunny\nBreezy\n\n\nTonight: Clear" &&
+          renderedPage.yellowSourceLineCount == 2,
+          "day and night share a panel with two blank lines and yellow daytime paragraphs");
     renderedPage.textTapAction();
     check(renderedPage.firstLine == 11, "forecast advances to the next text page");
-    feedText = "Today: Sunny";
-    handleForecastTouch(0, 0);
-    check(renderedPage.useContentPanel && renderedPage.backgroundColor == COLOR_BACKGROUND &&
-          renderedPage.firstLine == 0, "day forecast uses the shared panel and starts at the top");
+    forecasts[1] = "Tonight: Showers";
+    refreshForecastResults();
+    check(renderedText == "Today: Sunny\nBreezy\n\n\nTonight: Showers" &&
+          renderedPage.firstLine == 0, "second feed updates the visible pair");
+    for (int start = 2; start < 14; start += 2)
+    {
+        handleForecastTouch(2, 0);
+        const std::string title = "Forecast " + std::to_string(start + 1) + "-" +
+                                  std::to_string(start + 2) + "/14";
+        check(renderedTitle == title && renderedPage.yellowSourceLineCount == 1,
+              "next advances by one complete day/night pair");
+    }
+    handleForecastTouch(2, 0);
+    check(renderedTitle == "Forecast 1-2/14", "next wraps without skipping entries");
+    handleForecastTouch(1, 0);
+    check(renderedTitle == "Forecast 13-14/14", "previous wraps to the final pair");
+    handleForecastTouch(4, 0);
+    check(renderedTitle == "Forecast 1-2/14", "today returns to the first pair");
+
+    forecasts[0] = "OVERNIGHT: Clear";
+    for (int i = 1; i < 14; ++i)
+        forecasts[i] = i % 2 ? "Tuesday: Sunny" : "Tuesday NIGHT: Clear";
+    drawForecastScreen();
+    check(renderedTitle == "Forecast 1/14" && renderedText == "OVERNIGHT: Clear" &&
+          renderedPage.yellowSourceLineCount == 0,
+          "first night is shown alone in white");
+    handleForecastTouch(2, 0);
+    check(renderedTitle == "Forecast 2-3/14" &&
+          renderedText == "Tuesday: Sunny\n\n\nTuesday NIGHT: Clear" &&
+          renderedPage.yellowSourceLineCount == 1,
+          "a night-first sequence starts its next page with entries two and three");
+    handleForecastTouch(1, 0);
+    check(renderedTitle == "Forecast 1/14", "previous returns to the first night");
+    handleForecastTouch(1, 0);
+    check(renderedTitle == "Forecast 14/14" && renderedPage.yellowSourceLineCount == 1,
+          "an unpaired final day remains reachable when wrapping backward");
+    handleForecastTouch(2, 0);
+    check(renderedTitle == "Forecast 1/14", "next wraps from the final day");
+
+    forecasts[0] = "Monday: Sunny overnight";
+    forecastAvailable[1] = false;
+    drawForecastScreen();
+    check(renderedText == "Monday: Sunny overnight\n\n\nLoading..." &&
+          renderedPage.yellowSourceLineCount == 1,
+          "later occurrence of overnight is daytime and missing partner is visible");
+    forecasts[1] = "Monday Night: Rain";
+    forecastAvailable[1] = true;
+    refreshForecastResults();
+    check(renderedTitle == "Forecast 1-2/14" &&
+          renderedText == "Monday: Sunny overnight\n\n\nMonday Night: Rain",
+          "partner arrival automatically completes the displayed pair");
+    forecastAvailable[1] = false;
+    refreshForecastResults();
+    handleForecastTouch(2, 0);
+    check(renderedTitle == "Forecast 2/14" && renderedText == "Loading...",
+          "next can browse to a partner still loading without skipping it");
+    forecastAvailable[1] = true;
+    refreshForecastResults();
+    check(renderedTitle == "Forecast 2/14" && renderedText == "Monday Night: Rain",
+          "a pending forecast appears when its feed arrives");
+    handleForecastTouch(1, 0);
+    check(renderedTitle == "Forecast 1-2/14" &&
+          renderedText == "Monday: Sunny overnight\n\n\nMonday Night: Rain",
+          "previous reunites the day and night after the feed arrives");
+
+    forecasts[1] = "Tuesday: Sunny";
+    forecasts[2] = "Tuesday Night: Clear";
+    refreshForecastResults();
+    check(renderedTitle == "Forecast 1/14", "consecutive day entries are not paired");
+    handleForecastTouch(2, 0);
+    check(renderedTitle == "Forecast 2-3/14", "consecutive day entry remains accessible");
+    handleForecastTouch(1, 0);
+    check(renderedTitle == "Forecast 1/14", "previous preserves an unpaired day");
+
+    forecasts[0] = "Tonight: Clear";
+    forecasts[12] = "Saturday: Sunny";
+    forecasts[13] = "Saturday Night: Rain";
+    forecastAvailable[12] = false;
+    forecastAvailable[13] = false;
+    drawForecastScreen();
+    handleForecastTouch(1, 0);
+    check(renderedText == "Loading previous forecast...", "previous waits for missing feeds");
+    forecastAvailable[13] = true;
+    refreshForecastResults();
+    check(renderedText == "Loading previous forecast...", "previous waits for the potential day");
+    forecasts[12] = " ";
+    forecastAvailable[12] = true;
+    refreshForecastResults();
+    check(renderedText == "Previous forecast unavailable", "empty previous feed is visible");
+    forecasts[12] = "Saturday: Sunny";
+    refreshForecastResults();
+    check(renderedTitle == "Forecast 13-14/14" &&
+          renderedText == "Saturday: Sunny\n\n\nSaturday Night: Rain",
+          "previous resumes automatically when both feeds arrive");
     std::puts("Text block layout and summary paging tests passed");
     return 0;
 }

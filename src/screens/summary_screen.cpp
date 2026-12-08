@@ -27,6 +27,7 @@ static TextBlockPage summaryPage()
         nullptr,
         0,
         true,
+        0,
     };
     if (summaryScrollable)
     {

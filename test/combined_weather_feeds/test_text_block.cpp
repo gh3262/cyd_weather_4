@@ -21,7 +21,11 @@ bool navPressed4(int, int) { return false; }
 bool navPressed5(int, int) { return false; }
 bool buttonPressed(int, int, int, int, int, int) { return false; }
 void enterHomeScreen() {}
-uint16_t textTableColorValue(TextTableColor) { return COLOR_TEXT; }
+uint16_t textTableColorValue(TextTableColor color)
+{
+    return color == TextTableColor::Yellow ? CYD_YELLOW :
+           color == TextTableColor::Cyan ? CYD_CYAN : COLOR_TEXT;
+}
 
 int main()
 {
@@ -29,7 +33,7 @@ int main()
     TextBlockPage page = {
         "Summary", COLOR_BACKGROUND, wideWord.c_str(), TextTableColor::White,
         0, enterHomeScreen, {nullptr, nullptr}, {nullptr, nullptr}, nullptr,
-        nullptr, 0, false,
+        nullptr, 0, false, 0,
     };
     size_t lines = 0;
     assert(drawTextBlockPage(page, &lines) && lines == 1);
@@ -66,5 +70,21 @@ int main()
     assert(graphics.roundedRects.size() == panels + 1 &&
            graphics.roundedOutlines.size() == panels + 1);
     assert(graphics.textRecords.front().text == "t" && graphics.textRecords.front().y == 52);
+
+    page.firstLine = 0;
+    const std::string colored = std::string(51, 'W') + "\nDay line\n\n\nNight";
+    page.text = colored.c_str();
+    page.yellowSourceLineCount = 2;
+    graphics.textRecords.clear();
+    assert(refreshTextBlockPageText(page, &lines) && lines == 6);
+    for (const auto &text : graphics.textRecords)
+        assert(text.color == (text.y <= 90 ? CYD_YELLOW : COLOR_TEXT));
+    assert(graphics.textRecords.back().text == "t" &&
+           graphics.textRecords.back().color == COLOR_TEXT);
+    page.firstLine = 1;
+    graphics.textRecords.clear();
+    assert(refreshTextBlockPageText(page, &lines));
+    assert(graphics.textRecords.front().color == CYD_YELLOW &&
+           graphics.textRecords.back().color == COLOR_TEXT);
     std::puts("PASS: text block panel, wrapping, and scrolling");
 }

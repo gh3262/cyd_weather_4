@@ -33,6 +33,8 @@ struct TextBlockPage
     const size_t *cyanSourceLines;
     size_t cyanSourceLineCount;
     bool useContentPanel;
+    // Initial source paragraphs to draw in yellow, including wrapped lines.
+    size_t yellowSourceLineCount;
 };
 
 // lineCount (optional) receives the total number of wrapped lines.
