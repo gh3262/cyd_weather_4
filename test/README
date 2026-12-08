@@ -272,6 +272,12 @@ From the repository root, using g++, clang++, or "zig c++":
 g++ -std=c++11 -Wall -Wextra -Werror -Isrc test\historic_temps_page\test_main.cpp -o "$env:TEMP\cyd-historic-temps-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-historic-temps-tests.exe" }
 
+The screen test runs the real text renderer and checks the rounded panel,
+unchanged feed text, overflow paging, and Back navigation:
+
+python -m ziglang c++ -std=c++11 -Wall -Wextra -Werror -Itest\combined_weather_feeds\stubs -Itest\text_block_page\stubs -Itest\numeric_history\stubs -Iinclude -Isrc src\screens\historic_temps_screen.cpp src\screens\text_block_page.cpp test\historic_temps_page\test_screen.cpp -o "$env:TEMP\cyd-historic-screen-tests.exe"
+if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-historic-screen-tests.exe" }
+
 Hourly temperature snapshot native tests
 ----------------------------------------
 temperature_hourly_history/test_main.cpp covers the supplied 112-hour snapshot,

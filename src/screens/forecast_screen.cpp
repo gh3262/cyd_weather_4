@@ -35,8 +35,10 @@ static size_t forecastLineCount = 0;
 static bool forecastScrollable = false;
 static bool forecastLoaded[FORECAST_COUNT] = {};
 static bool pendingPrevious = false;
+static bool forecastReturnToSummary = false;
 static char forecastTitle[24];
 
+static void exitForecast();
 static void showPreviousForecast();
 static void showNextForecast();
 static void showTodayForecast();
@@ -173,8 +175,8 @@ static TextBlockPage forecastPage()
         forecastView.text.c_str(),
         TextTableColor::White,
         forecastFirstLine,
-        showPreviousForecast,
-        {"Next", showNextForecast},
+        exitForecast,
+        {"Previous", showPreviousForecast},
         {"Today", showTodayForecast},
         forecastScrollable ? showMoreForecast : nullptr,
         nullptr,
@@ -197,6 +199,15 @@ static void renderForecastPage()
         forecastScrollable = scrollable;
         drawTextBlockPage(forecastPage(), &forecastLineCount);
     }
+    drawNav3("Next");
+}
+
+static void exitForecast()
+{
+    if (forecastReturnToSummary)
+        enterSummaryScreen();
+    else
+        enterHomeScreen();
 }
 
 static void drawForecastPage()
@@ -285,12 +296,18 @@ void drawForecastScreen()
 
 void enterForecastScreen()
 {
+    forecastReturnToSummary = state.currentScreen == SCREEN_SUMMARY;
     state.currentScreen = SCREEN_FORECAST;
     drawCurrentScreen();
 }
 
 void handleForecastTouch(int x, int y)
 {
+    if (navPressed3(x, y))
+    {
+        showNextForecast();
+        return;
+    }
     handleTextBlockPageTouch(forecastPage(), x, y);
 }
 

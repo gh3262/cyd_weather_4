@@ -24,6 +24,7 @@ AdafruitIOManager adafruitIOManager;
 static size_t testLineCount;
 static TextBlockPage renderedPage = {};
 static const char *navLabel;
+static const char *nav3Label;
 static String feedText = "text";
 static String forecasts[14];
 static bool forecastAvailable[14] = {};
@@ -45,8 +46,11 @@ bool AdafruitIOManager::getFeedValue(const char *key, String &value)
 }
 
 void enterSnapshotScreen() {}
+void enterHomeScreen() { state.currentScreen = SCREEN_HOME; }
 void drawCurrentScreen() {}
 void drawNav2(const char *label) { navLabel = label; }
+void drawNav3(const char *label) { nav3Label = label; }
+bool navPressed3(int x, int) { return x == 3; }
 
 bool drawTextBlockPage(const TextBlockPage &page, size_t *lineCount)
 {
@@ -149,7 +153,10 @@ int main()
     check(renderedPage.useContentPanel && renderedPage.backgroundColor == COLOR_BACKGROUND &&
           renderedPage.textTapAction && renderedTitle == "Forecast 1-2/14" &&
           renderedText == "Today: Sunny\nBreezy\n\n\nTonight: Clear" &&
-          renderedPage.yellowSourceLineCount == 2,
+          renderedPage.yellowSourceLineCount == 2 &&
+          std::strcmp(renderedPage.button2.label, "Previous") == 0 &&
+          nav3Label && std::strcmp(nav3Label, "Next") == 0 &&
+          std::strcmp(renderedPage.button4.label, "Today") == 0,
           "day and night share a panel with two blank lines and yellow daytime paragraphs");
     renderedPage.textTapAction();
     check(renderedPage.firstLine == 11, "forecast advances to the next text page");
@@ -159,15 +166,15 @@ int main()
           renderedPage.firstLine == 0, "second feed updates the visible pair");
     for (int start = 2; start < 14; start += 2)
     {
-        handleForecastTouch(2, 0);
+        handleForecastTouch(3, 0);
         const std::string title = "Forecast " + std::to_string(start + 1) + "-" +
                                   std::to_string(start + 2) + "/14";
         check(renderedTitle == title && renderedPage.yellowSourceLineCount == 1,
               "next advances by one complete day/night pair");
     }
-    handleForecastTouch(2, 0);
+    handleForecastTouch(3, 0);
     check(renderedTitle == "Forecast 1-2/14", "next wraps without skipping entries");
-    handleForecastTouch(1, 0);
+    handleForecastTouch(2, 0);
     check(renderedTitle == "Forecast 13-14/14", "previous wraps to the final pair");
     handleForecastTouch(4, 0);
     check(renderedTitle == "Forecast 1-2/14", "today returns to the first pair");
@@ -179,17 +186,17 @@ int main()
     check(renderedTitle == "Forecast 1/14" && renderedText == "OVERNIGHT: Clear" &&
           renderedPage.yellowSourceLineCount == 0,
           "first night is shown alone in white");
-    handleForecastTouch(2, 0);
+    handleForecastTouch(3, 0);
     check(renderedTitle == "Forecast 2-3/14" &&
           renderedText == "Tuesday: Sunny\n\n\nTuesday NIGHT: Clear" &&
           renderedPage.yellowSourceLineCount == 1,
           "a night-first sequence starts its next page with entries two and three");
-    handleForecastTouch(1, 0);
+    handleForecastTouch(2, 0);
     check(renderedTitle == "Forecast 1/14", "previous returns to the first night");
-    handleForecastTouch(1, 0);
+    handleForecastTouch(2, 0);
     check(renderedTitle == "Forecast 14/14" && renderedPage.yellowSourceLineCount == 1,
           "an unpaired final day remains reachable when wrapping backward");
-    handleForecastTouch(2, 0);
+    handleForecastTouch(3, 0);
     check(renderedTitle == "Forecast 1/14", "next wraps from the final day");
 
     forecasts[0] = "Monday: Sunny overnight";
@@ -206,14 +213,14 @@ int main()
           "partner arrival automatically completes the displayed pair");
     forecastAvailable[1] = false;
     refreshForecastResults();
-    handleForecastTouch(2, 0);
+    handleForecastTouch(3, 0);
     check(renderedTitle == "Forecast 2/14" && renderedText == "Loading...",
           "next can browse to a partner still loading without skipping it");
     forecastAvailable[1] = true;
     refreshForecastResults();
     check(renderedTitle == "Forecast 2/14" && renderedText == "Monday Night: Rain",
           "a pending forecast appears when its feed arrives");
-    handleForecastTouch(1, 0);
+    handleForecastTouch(2, 0);
     check(renderedTitle == "Forecast 1-2/14" &&
           renderedText == "Monday: Sunny overnight\n\n\nMonday Night: Rain",
           "previous reunites the day and night after the feed arrives");
@@ -222,9 +229,9 @@ int main()
     forecasts[2] = "Tuesday Night: Clear";
     refreshForecastResults();
     check(renderedTitle == "Forecast 1/14", "consecutive day entries are not paired");
-    handleForecastTouch(2, 0);
+    handleForecastTouch(3, 0);
     check(renderedTitle == "Forecast 2-3/14", "consecutive day entry remains accessible");
-    handleForecastTouch(1, 0);
+    handleForecastTouch(2, 0);
     check(renderedTitle == "Forecast 1/14", "previous preserves an unpaired day");
 
     forecasts[0] = "Tonight: Clear";
@@ -233,8 +240,12 @@ int main()
     forecastAvailable[12] = false;
     forecastAvailable[13] = false;
     drawForecastScreen();
-    handleForecastTouch(1, 0);
+    handleForecastTouch(2, 0);
     check(renderedText == "Loading previous forecast...", "previous waits for missing feeds");
+    handleForecastTouch(3, 0);
+    check(renderedTitle == "Forecast 1/14" && renderedText == "Tonight: Clear",
+          "next cancels a pending previous request without advancing");
+    handleForecastTouch(2, 0);
     forecastAvailable[13] = true;
     refreshForecastResults();
     check(renderedText == "Loading previous forecast...", "previous waits for the potential day");
@@ -247,6 +258,31 @@ int main()
     check(renderedTitle == "Forecast 13-14/14" &&
           renderedText == "Saturday: Sunny\n\n\nSaturday Night: Rain",
           "previous resumes automatically when both feeds arrive");
+
+    state.currentScreen = SCREEN_HOME;
+    enterForecastScreen();
+    drawForecastScreen();
+    handleForecastTouch(3, 0);
+    handleForecastTouch(1, 0);
+    check(state.currentScreen == SCREEN_HOME, "back returns to Home after paging");
+    state.currentScreen = SCREEN_SUMMARY;
+    handleSummaryTouch(4, 0);
+    check(state.currentScreen == SCREEN_FORECAST, "Summary opens Forecast");
+    drawForecastScreen();
+    forecastAvailable[13] = false;
+    handleForecastTouch(2, 0);
+    check(renderedText == "Loading previous forecast...", "previous can wait before leaving Forecast");
+    handleForecastTouch(1, 0);
+    check(state.currentScreen == SCREEN_SUMMARY, "back returns to Summary while previous is loading");
+    enterForecastScreen();
+    drawForecastScreen();
+    handleForecastTouch(1, 0);
+    check(state.currentScreen == SCREEN_SUMMARY, "back remembers Summary on re-entry");
+    state.currentScreen = SCREEN_HOME;
+    enterForecastScreen();
+    drawForecastScreen();
+    handleForecastTouch(1, 0);
+    check(state.currentScreen == SCREEN_HOME, "back updates its origin on a later Home entry");
     std::puts("Text block layout and summary paging tests passed");
     return 0;
 }

@@ -19,7 +19,7 @@ static TextBlockPage historicTempsPage()
 {
     TextBlockPage page = {
         historicTempsValid ? historicTemps.title : "Historic Temps",
-        CYD_NAVY,
+        COLOR_BACKGROUND,
         historicTempsValid ? historicTemps.text : "Loading...",
         TextTableColor::White,
         historicFirstLine,
@@ -29,7 +29,7 @@ static TextBlockPage historicTempsPage()
         historicScrollable ? showMoreHistoricTemps : nullptr,
         nullptr,
         0,
-        false,
+        true,
         0,
     };
     return page;

@@ -31,7 +31,8 @@ enum Screen
     SCREEN_ASTRONOMICAL,
     SCREEN_AQI,
     SCREEN_HUMIDITY,
-    SCREEN_HUMIDITY_HOURLY
+    SCREEN_HUMIDITY_HOURLY,
+    SCREEN_HISTORIC_TEMPS
 };
 struct AppState { Screen currentScreen; };
 extern AppState state;
@@ -143,6 +144,7 @@ bool navPressed4(int, int);
 bool navPressed5(int, int);
 bool buttonPressed(int, int, int, int, int, int);
 void enterHomeScreen();
+void enterSnapshotScreen();
 void enterDetailsScreen();
 void enterTemperatureDailyScreen();
 void drawTemperatureDailyScreen();

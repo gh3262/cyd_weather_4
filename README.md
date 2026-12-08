@@ -74,7 +74,7 @@ clock building blocks alongside weather screens.
   how to compose screens with the shared navigation layout.
 
 The Home, Details, shared text-table, Barometer, Precipitation, Wind, Humidity,
-AQI, Weather Outlook, Degree Days Summary, System, WiFi Status, Tools, Battery, Summary,
+AQI, Weather Outlook, Degree Days Summary, System, WiFi Status, Tools, Battery, Summary, Historic Temps,
 Forecast, Wind Direction, and shared history chart
 screens' rounded panels use `COLOR_PANEL_FILL` and
 `COLOR_PANEL_OUTLINE` in `include/cyd_theme.h`. Change these theme colors to
@@ -557,7 +557,7 @@ produces a logged error and an explanatory Details message, not a truncated list
 | Snapshot | Back | Summary | — | History | Home |
 | Historic Temps | Back | — | — | — | Home |
 | Summary | Back | More/Up* | — | Forecast | Home |
-| Forecast | Back | Next | — | Today | Home |
+| Forecast | Back | Previous | Next | Today | Home |
 | Alerts | Back | Details | — | Full Alert | Home |
 | Alert Details | Back | Next | — | Alerts | Home |
 | Full Alert | Back | Up | — | Down | Home |
@@ -578,8 +578,9 @@ with the following nighttime entry in white, separated by two blank lines.
 A nighttime entry without a preceding day appears on its own. Night is detected
 case-insensitively from "night" in the first two words, such as "Tonight",
 "Overnight", or "Tuesday Night". An unmatched day also remains visible alone.
-Next and Back browse the groups across `nws.00`–`nws.13`, wrapping at either
-end; Today returns to `nws.00`. Loading and unavailable entries are shown
+Previous and Next browse the groups across `nws.00`–`nws.13`, wrapping at either
+end; Today returns to `nws.00`. Back returns to Home or Summary, whichever
+opened Forecast. Loading and unavailable entries are shown
 explicitly. When a group exceeds 12 lines, a small arrow appears at the bottom
 right; tap the text to page down (it wraps to the top). Forecast loads
 `nws.00`–`nws.04` when opened, then fetches nearby forecasts as needed.
@@ -592,8 +593,8 @@ Muting affects only button beeps, not other sounds. Tools has a Ping
 button at the upper right, opens battery history with **Battery**, and opens
 touchscreen calibration with **Cali TS**. Battery's Back button returns to Tools.
 
-Snapshot's **History** button opens **Historic Temps**, a plain text page in
-the forecast layout and font. It reads `pages.p08-hist`, two double-quoted
+Snapshot's **History** button opens **Historic Temps**, a text page using the
+shared rounded panel and forecast font. It reads `pages.p08-hist`, two double-quoted
 CSV fields: the page title (for example `Historic Temps 11-28`) and the body
 text. The body's embedded line breaks are kept and long lines wrap; when the
 text needs more than 12 lines, the small arrow appears and tapping the text
