@@ -15,7 +15,7 @@ clock building blocks alongside weather screens.
   The bottom row has five equal slots: existing actions occupy positions
   1, 2, 4, and 5. Position 3 provides direct Forecast, Hourly, and Daily
   links on the Barometer, Temperatures, and Wind detail pages respectively;
-  System uses it for WiFi and WiFi Status for Scan.
+  System uses it for WiFi, Tools for Battery, and WiFi Status for Scan.
   Serial touch logs include the bottom slot number (1-5), or `none` for
   touches outside the bar. Slot numbers indicate geometry,
   not whether the current screen has an active button there.
@@ -35,6 +35,15 @@ clock building blocks alongside weather screens.
   The timer starts after startup finishes, and a held touch keeps the light on.
   The processor, WiFi, feed polling, and screen updates continue normally;
   this is not processor sleep or display-controller power-down.
+- **Battery diagnostics:** GPIO 34 is read and logged once at startup.
+  The serial monitor (115200 baud) shows the calibrated ADC pin voltage and
+  an estimated battery voltage using a 100 kΩ / 100 kΩ divider (2:1).
+  Sampling continues once per minute regardless of the current screen or
+  backlight state. Tools > Battery shows the current voltage and a rolling
+  24-hour graph. History is kept in RAM and cleared on restart; missed sampling
+  intervals appear as gaps.
+  Verify the estimate against a multimeter; ADC and resistor tolerances affect
+  accuracy, and the reading alone does not establish that a battery is present.
 - **WiFi connection:** asynchronously scans at startup and on retry. It prefers
   the last successfully saved touchscreen network, then the strongest known
   network from `credentials.h`. WiFi Status offers a network scanner and
@@ -87,7 +96,7 @@ include/
   cyd_display.h         Display, title bar, clock, and button helpers
   cyd_touch.h           Touch initialization and navigation hit tests
   cyd_time.h            NTP synchronization and time/date helpers
-  cyd_helpers.h         LED, backlight, light sensor, and uptime helpers
+  cyd_helpers.h         LED, backlight, battery ADC, and uptime helpers
   credentials*.h        WiFi/NTP settings template and local configuration
 src/
   main.cpp              Startup, WiFi connect/maintain, screen table, touch loop
@@ -101,6 +110,8 @@ src/
     random_facts.*       Editable fact-feed list and random latest-text selection
   audio/
     sound_manager.*     Non-blocking sound playback
+  battery/
+    battery_history.h   Rolling one-minute battery voltage samples
   screens/
     Shared page building blocks:
     text_table_page.*   Reusable two-column, eight-row weather page layout
@@ -130,7 +141,7 @@ src/
     astronomical_screen.cpp, alerts_screen.cpp (list, details, full text)
     System screens:
     system_screen.cpp, wifi_status_screen.cpp, wifi_setup_screen.cpp, tools_screen.cpp,
-    touch_calibration_screen.cpp
+    touch_calibration_screen.cpp, battery_screen.cpp
   widgets/
     thermometer_widget.* Resizable thermometer graphic
     wind_widget.*        Small current-wind dial for Home
@@ -541,7 +552,8 @@ Refresh button in its upper-right area.
 System's **Beeps** button toggles button-press beeps; while muted it is gray
 and reads **Silent**. Beeps are on at startup and the setting is not saved.
 Muting affects only button beeps, not other sounds. Tools has a Ping
-button at the upper right and opens touchscreen calibration with **Cali TS**.
+button at the upper right, opens battery history with **Battery**, and opens
+touchscreen calibration with **Cali TS**. Battery's Back button returns to Tools.
 
 Snapshot's **History** button opens **Historic Temps**, a plain text page in
 the forecast layout and font. It reads `pages.p08-hist`, two double-quoted
@@ -554,7 +566,9 @@ decodes to one literal quote. Malformed payloads are logged and the last valid
 page is retained; before the first value arrives the page shows `Loading...`.
 Back returns to Snapshot and Home returns Home.
 
-System shows **Largest Block**, the largest currently available contiguous
+System shows the estimated **Battery Voltage** below the MAC address, sampled
+when the page opens or **Refresh** is pressed. System also shows **Largest
+Block**, the largest currently available contiguous
 internal 8-bit heap allocation in KB, and **AIO Stack Free**, the minimum
 unused feed-worker stack since startup in bytes (ESP32 FreeRTOS units).
 The stack field shows **Not running** if the worker has not started.
@@ -889,8 +903,8 @@ readings are independent, not timestamp-paired. Current speed is rounded before
 the display's calm test, preserving the existing behavior.
 The feed refreshes every minute while the page is open, and the dial redraws
 only when displayed values change. Invalid updates retain the previous graphic
-and log the validation error. WiFi loss, a failed update, a receipt older than
-two minutes, or a producer window older than two minutes show **Stale**.
+and log the validation error. WiFi loss, an invalid update, a receipt older than
+ten minutes, or a producer window older than ten minutes show **Stale**.
 Back returns to Wind, **Speed** opens the speed chart, and Home returns Home.
 
 The `pages.winddir-graphic` feed value is a JSON object, for example:

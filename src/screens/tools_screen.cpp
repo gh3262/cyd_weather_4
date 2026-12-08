@@ -194,6 +194,7 @@ void drawToolsScreen()
 
     drawNav1("Back");
     drawNav2("NTP");
+    drawNav3("Battery");
     drawNav4("Cali TS");
     drawNav5("Home");
 }
@@ -222,6 +223,11 @@ void handleToolsTouch(int x, int y)
     {
         startNtpSync();
         refreshToolsResults();
+    }
+
+    else if (navPressed3(x, y))
+    {
+        enterBatteryScreen();
     }
 
     // Touchscreen calibration button

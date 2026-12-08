@@ -88,6 +88,14 @@ inline int batteryAdcReading()
 {
     return analogRead(BATTERY_ADC);
 }
+inline uint32_t batteryMillivoltsFromAdc(uint32_t adcMillivolts)
+{
+    return adcMillivolts * 2;
+}
+inline uint32_t batteryVoltageMillivolts()
+{
+    return batteryMillivoltsFromAdc(analogReadMilliVolts(BATTERY_ADC));
+}
 // ====================================================
 // Uptime Helpers
 // ====================================================

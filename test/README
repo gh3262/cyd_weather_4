@@ -35,11 +35,22 @@ if ($LASTEXITCODE -eq 0) { foreach ($scenario in @('fallback','offline','slow','
 
 System screen native tests
 --------------------------
-Checks WiFi placement and touch navigation, the removed upper shortcut, and
-the unchanged Refresh, Back, Tools, and Beeps controls.
+Checks WiFi placement and touch navigation, the removed upper shortcut, the
+battery reading on entry and Refresh, and the unchanged navigation controls.
 
 g++ -std=c++11 -Wall -Wextra -Werror -Itest\system_screen\stubs -Itest\numeric_history\stubs -Iinclude -Isrc src\screens\system_screen.cpp test\system_screen\test_main.cpp -o "$env:TEMP\cyd-system-screen-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-system-screen-tests.exe" }
+
+Battery history and screen native tests
+---------------------------------------
+Checks sampling intervals, missed samples, rollover, 24-hour retention, chart
+data, current voltage on entry and redraw, and Back navigation.
+
+python -m ziglang c++ -std=c++11 -Wall -Wextra -Werror -Itest\battery\stubs -Itest\numeric_history\stubs -Iinclude -Isrc src\screens\battery_screen.cpp test\battery\test_main.cpp -o "$env:TEMP\cyd-battery-tests.exe"
+if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-battery-tests.exe" }
+
+python -m ziglang c++ -std=c++11 -Wall -Wextra -Werror -DBATTERY_REAL_CHART -Itest\battery\stubs -Itest\numeric_history\stubs -Iinclude -Isrc src\screens\battery_screen.cpp src\widgets\line_chart_widget.cpp test\battery\test_main.cpp -o "$env:TEMP\cyd-battery-chart-tests.exe"
+if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-battery-chart-tests.exe" }
 
 Text block layout and summary paging native tests
 ------------------------------------------------

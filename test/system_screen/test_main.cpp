@@ -19,10 +19,12 @@ static int homeVisits;
 static int toolsVisits;
 static int refreshes;
 static bool beeps = true;
+static uint32_t batteryMillivolts = 4120;
+static int batteryReads;
 
 bool buttonBeepsEnabled() { return beeps; }
 void setButtonBeepsEnabled(bool enabled) { beeps = enabled; }
-void clearScreen(uint16_t) {}
+void clearScreen(uint16_t) { graphics.batteryLine.clear(); }
 void titleBar(const char *) {}
 void setBodyFont() {}
 void drawButton(int, int, int, int, const char *, uint16_t) { ++upperButtons; }
@@ -41,12 +43,13 @@ bool navPressed3(int x, int y) { return buttonPressed(x, y, NAV_X3, NAV_Y, NAV_W
 bool navPressed4(int x, int y) { return buttonPressed(x, y, NAV_X4, NAV_Y, NAV_WIDTH, NAV_HEIGHT); }
 const char *formatUptime() { return ""; }
 const char *startDateTimeString() { return ""; }
-void drawCurrentScreen() { ++refreshes; }
+void drawSystemScreen();
+void drawCurrentScreen() { ++refreshes; drawSystemScreen(); }
+uint32_t batteryVoltageMillivolts() { ++batteryReads; return batteryMillivolts; }
 void enterWifiStatusScreen() { ++wifiVisits; }
 void enterHomeScreen() { ++homeVisits; }
 void enterToolsScreen() { ++toolsVisits; }
 
-void drawSystemScreen();
 void handleSystemTouch(int x, int y);
 
 static void check(bool condition, const char *message)
@@ -64,13 +67,18 @@ int main()
     check(navLabels[2] && std::strcmp(navLabels[2], "WiFi") == 0,
           "WiFi is drawn in navigation slot 3");
     check(upperButtons == 1, "only Refresh is drawn in the upper area");
+    check(batteryReads == 1 && graphics.batteryLine == "Battery Voltage: 4.120 V",
+          "page draws a fresh battery reading below the MAC address");
 
     handleSystemTouch(NAV_X3 + NAV_WIDTH / 2, NAV_Y + NAV_HEIGHT / 2);
     check(wifiVisits == 1, "slot 3 opens WiFi status");
     handleSystemTouch(SCREEN_WIDTH - 20, 60);
     check(wifiVisits == 1 && refreshes == 0, "former WiFi location is inactive");
+    batteryMillivolts = 3982;
     handleSystemTouch(SCREEN_WIDTH - 20, 100);
     check(refreshes == 1, "Refresh remains in its original location");
+    check(batteryReads == 2 && graphics.batteryLine == "Battery Voltage: 3.982 V",
+          "Refresh reads and displays the current battery voltage");
     handleSystemTouch(NAV_X1 + 1, NAV_Y + 1);
     handleSystemTouch(NAV_X2 + 1, NAV_Y + 1);
     handleSystemTouch(NAV_X4 + 1, NAV_Y + 1);

@@ -81,6 +81,17 @@ void drawSystemScreen()
     gfx->setTextColor(COLOR_TEXT);
     gfx->print(WiFi.macAddress());
 
+    const uint32_t batteryMillivolts = batteryVoltageMillivolts();
+    char batteryVoltage[20];
+    snprintf(batteryVoltage, sizeof(batteryVoltage), "%lu.%03lu V",
+             static_cast<unsigned long>(batteryMillivolts / 1000),
+             static_cast<unsigned long>(batteryMillivolts % 1000));
+    gfx->setCursor(10, 209);
+    gfx->setTextColor(COLOR_LABEL_TEXT);
+    gfx->print("Battery Voltage: ");
+    gfx->setTextColor(COLOR_TEXT);
+    gfx->println(batteryVoltage);
+
     drawNav1("Back");
     drawNav2("Tools");
     drawNav3("WiFi");

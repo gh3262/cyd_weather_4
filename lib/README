@@ -1,7 +1,6 @@
 
 Known Issues
 
-- Ambient light sensor does not currently produce useful ADC readings.
-- Schematic indicates GPIO34.
-- Hardware testing has not verified the signal path.
-- Investigation deferred.
+- A previous note associates GPIO34 with an ambient light sensor. This
+  board appears to use GPIO34 for battery voltage through a 1:1 divider;
+  verify the signal path and serial readings against the actual hardware.

@@ -46,6 +46,7 @@ enum Screen
     SCREEN_WIFI_SETUP,
     SCREEN_SYSTEM,
     SCREEN_TOOLS,
+    SCREEN_BATTERY,
     SCREEN_TOUCH_CALIBRATION,
     SCREEN_HUMIDITY,
     SCREEN_HUMIDITY_HOURLY,
@@ -290,6 +291,11 @@ void drawToolsScreen();
 void enterToolsScreen();
 void handleToolsTouch(int x, int y);
 void refreshToolsResults();
+
+// battery_screen.cpp
+void drawBatteryScreen();
+void enterBatteryScreen();
+void handleBatteryTouch(int x, int y);
 
 // touch_calibration_screen.cpp
 void drawTouchCalibrationScreen();

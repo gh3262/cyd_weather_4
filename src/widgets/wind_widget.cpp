@@ -18,7 +18,7 @@ bool drawWindWidget(int x, int y, int speed, float bearing)
     const int cx = x + backgroundRadius;
     const int cy = y + backgroundRadius;
     gfx->fillRect(x, y, backgroundSize, backgroundSize, COLOR_BACKGROUND);
-    gfx->fillCircle(cx, cy, backgroundRadius, CYD_BROWN);
+    gfx->fillCircle(cx, cy, backgroundRadius, CYD_DARK_PURPLE);
     gfx->drawCircle(cx, cy, radius, COLOR_TEXT);
     gfx->drawLine(cx, cy - radius, cx, cy - radius + 4, COLOR_TEXT);
     gfx->drawLine(cx + radius - 4, cy, cx + radius, cy, COLOR_TEXT);
@@ -45,11 +45,11 @@ bool drawWindWidget(int x, int y, int speed, float bearing)
         const int neckY = cy + lroundf(dy * (radius - 17));
         const int tailX = cx - lroundf(dx * (radius - 12));
         const int tailY = cy - lroundf(dy * (radius - 12));
-        gfx->drawLine(tailX, tailY, neckX, neckY, CYD_CYAN);
+        gfx->drawLine(tailX, tailY, neckX, neckY, CYD_YELLOW);
         gfx->fillTriangle(tipX, tipY,
                           neckX + lroundf(-dy * 6), neckY + lroundf(dx * 6),
                           neckX - lroundf(-dy * 6), neckY - lroundf(dx * 6),
-                          CYD_CYAN);
+                          CYD_YELLOW);
     }
 
     const String label = speed < 0 ? String("--") : String(speed);
@@ -62,7 +62,7 @@ bool drawWindWidget(int x, int y, int speed, float bearing)
     const int left = cx - width / 2;
     const int top = cy - height / 2;
     // Keep the central speed readable over the arrow shaft.
-    gfx->fillRect(left - 1, top - 1, width + 2, height + 2, CYD_BROWN);
+    gfx->fillRect(left - 1, top - 1, width + 2, height + 2, CYD_DARK_PURPLE);
     gfx->setCursor(left - x1, top - y1);
     gfx->print(label);
     return true;

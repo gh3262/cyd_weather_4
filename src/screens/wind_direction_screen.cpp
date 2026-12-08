@@ -10,6 +10,7 @@
 static const char *const SNAPSHOT_FEED = "pages.winddir-graphic";
 static const char *const WINDOW_LABEL = "12h";
 static const double CALM_MPH = 1.0;
+static const uint32_t SNAPSHOT_STALE_SECONDS = 10U * 60U;
 
 static const int DIAL_X = SCREEN_WIDTH * 3 / 10;
 static const int DIAL_Y = (HEADER_HEIGHT + NAV_Y) / 2;
@@ -312,8 +313,9 @@ void refreshWindDirectionResults()
     const int64_t now = static_cast<int64_t>(time(nullptr));
     const bool stale = snapshotFailed ||
         WiFi.status() != WL_CONNECTED ||
-        (snapshotHasData && (!available || millis() - updatedAt > 120000U ||
-                            now > snapshot.endUtc + 120));
+        (snapshotHasData && (!available ||
+                            millis() - updatedAt > SNAPSHOT_STALE_SECONDS * 1000U ||
+                            now > snapshot.endUtc + SNAPSHOT_STALE_SECONDS));
 
     WindDirectionView view;
     if (snapshotHasData)

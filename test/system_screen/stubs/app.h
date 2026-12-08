@@ -3,6 +3,7 @@
 
 #include <Arduino.h>
 #include "cyd_theme.h"
+#include <string>
 
 enum Screen { SCREEN_SYSTEM };
 struct AppState { Screen currentScreen; };
@@ -10,11 +11,18 @@ extern AppState state;
 
 struct TestGraphics
 {
+    int cursorY = 0;
+    std::string batteryLine;
     void setTextSize(int) {}
-    void setCursor(int, int) {}
+    void setCursor(int, int y) { cursorY = y; }
     void setTextColor(uint16_t) {}
+    void print(const char *text) { if (cursorY == 209) batteryLine += text; }
+    void println(const char *text) { print(text); }
+    void println(char *text) { print(static_cast<const char *>(text)); }
+    template <size_t N> void print(const char (&text)[N]) { print(static_cast<const char *>(text)); }
+    template <size_t N> void println(char (&text)[N]) { print(static_cast<const char *>(text)); }
     template <typename T> void print(const T &) {}
-    template <typename T> void println(const T &) {}
+    template <typename T> void println(const T &value) { print(value); }
 };
 extern TestGraphics *gfx;
 
@@ -47,6 +55,7 @@ bool navPressed3(int, int);
 bool navPressed4(int, int);
 const char *formatUptime();
 const char *startDateTimeString();
+uint32_t batteryVoltageMillivolts();
 void drawCurrentScreen();
 void enterWifiStatusScreen();
 void enterHomeScreen();

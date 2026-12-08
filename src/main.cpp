@@ -3,6 +3,7 @@
 #include "app.h"
 #include "credentials.h"
 #include "adafruitio/adafruitio_manager.h"
+#include "battery/battery_history.h"
 #include "screens/history_chart_page.h"
 #include "memory_diagnostics.h"
 #include "touch_press_settler.h"
@@ -14,6 +15,7 @@
 
 AppState state = {SCREEN_HOME, PING_NOT_RUN, PING_NOT_RUN};
 AdafruitIOManager adafruitIOManager;
+BatteryHistory batteryHistory;
 bool headerAlertActive = false;
 
 static const unsigned long BACKLIGHT_IDLE_TIMEOUT_MS = 5UL * 60UL * 1000UL;
@@ -23,9 +25,23 @@ static bool backlightSleeping = false;
 // Diagnostics
 void colorTest();
 
+static void logBatteryVoltage()
+{
+    const uint32_t adcMillivolts = analogReadMilliVolts(BATTERY_ADC);
+    const uint32_t batteryMillivolts = batteryMillivoltsFromAdc(adcMillivolts);
+    batteryHistory.begin(millis(), static_cast<uint16_t>(batteryMillivolts));
+    Serial.printf("Battery estimate: %lu.%03lu V (GPIO34: %lu mV)\n",
+                  static_cast<unsigned long>(batteryMillivolts / 1000),
+                  static_cast<unsigned long>(batteryMillivolts % 1000),
+                  static_cast<unsigned long>(adcMillivolts));
+}
+
 void setup()
 {
     Serial.begin(115200);
+    pinMode(BATTERY_ADC, INPUT);
+    analogSetPinAttenuation(BATTERY_ADC, ADC_11db);
+    logBatteryVoltage();
     logMemoryDiagnostic("boot", "start", millis());
 
     if (!initCYD())
@@ -166,6 +182,7 @@ static const ScreenDef screens[] = {
     /* SCREEN_WIFI_SETUP  */ { drawWifiSetupScreen, handleWifiSetupTouch, nullptr, nullptr, true },
     /* SCREEN_SYSTEM      */ { drawSystemScreen,     handleSystemTouch,     nullptr,                  nullptr,                true  },
     /* SCREEN_TOOLS       */ { drawToolsScreen,      handleToolsTouch,      refreshToolsResults,      nullptr,                true  },
+    /* SCREEN_BATTERY     */ { drawBatteryScreen,    handleBatteryTouch,    nullptr,                  nullptr,                true  },
     /* SCREEN_TOUCH_CALIBRATION */ { drawTouchCalibrationScreen, handleTouchCalibrationTouch, nullptr, nullptr,       false },
     /* SCREEN_HUMIDITY    */ { drawHumidityScreen, handleHumidityTouch, nullptr, refreshHumidityResults, true },
     /* SCREEN_HUMIDITY_HOURLY */ { drawHumidityHourlyScreen, handleHumidityHourlyTouch, nullptr, refreshHumidityHourlyResults, true },
@@ -329,6 +346,14 @@ void loop()
     static int diagnosticInitialY = 0;
     static uint8_t diagnosticStep = 0;
 #endif
+
+    const uint32_t batteryNow = millis();
+    if (batteryHistory.due(batteryNow))
+    {
+        batteryHistory.record(batteryNow, static_cast<uint16_t>(batteryVoltageMillivolts()));
+        if (state.currentScreen == SCREEN_BATTERY)
+            drawCurrentScreen();
+    }
 
     maintainWiFi();
     if (state.currentScreen == SCREEN_WIFI_SETUP)
