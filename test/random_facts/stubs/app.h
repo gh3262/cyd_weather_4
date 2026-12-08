@@ -15,9 +15,11 @@ static const void *const FONT_EXTRA_LARGE = reinterpret_cast<void *>(1);
 static const void *const FONT_SANS_LARGE = reinterpret_cast<void *>(2);
 static const uint16_t COLOR_BACKGROUND = 0, COLOR_TEXT = 1;
 static const uint16_t COLOR_HEADER_BG = 2, COLOR_HEADER_TEXT = 3;
+static const uint16_t COLOR_PANEL_FILL = 7, COLOR_PANEL_OUTLINE = 8;
 static const uint16_t CYD_RED = 4, CYD_WHITE = 5, CYD_CYAN = 6;
 static const uint16_t CYD_NAVY = COLOR_BACKGROUND;
 static const uint16_t CYD_BROWN = 0xA145;
+static const uint16_t CYD_DARK_PURPLE = 0x4010, CYD_YELLOW = 0xFFE0;
 
 struct TestGraphics
 {
@@ -69,6 +71,7 @@ struct TestGraphics
     void print(int value) { print(String(value)); }
     void drawRoundRect(int left, int top, int w, int h, int, uint16_t)
     { roundRects.push_back({left, top, w, h}); }
+    void fillRoundRect(int, int, int, int, int, uint16_t) {}
     void drawLine(int x0, int y0, int x1, int y1, uint16_t)
     { lines.push_back({x0, y0, x1, y1}); }
     void fillCircle(int left, int top, int radius, uint16_t color)

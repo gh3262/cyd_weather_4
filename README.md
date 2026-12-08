@@ -257,6 +257,12 @@ change, and clock/temperature/condition redraws stop before it.
 Home uses the smaller 18-point clock font only when the time would otherwise
 extend into the circle.
 
+Below the wind dial, Home shows the current pressure in whole hPa inside an
+outlined arrow: up for rising, down for falling, and double-ended for steady.
+It reads `currentpressure` and `currentpressuretrend` and updates when either
+changes. Missing or invalid pressure shows `--`; an unavailable or unrecognized
+trend uses a plain box instead of an arrow. Invalid feed values are logged.
+
 Edit `FACT_FEEDS` in `src/adafruitio/random_facts.cpp` to change the source list.
 Initially it contains `pages.lifehacks`, `pages.todayfact`, and
 `pages.uselessfacts`. These feeds have no history: only their latest text is

@@ -4,6 +4,7 @@
 #include "screens/weather_descriptor.h"
 #include "widgets/thermometer_widget.h"
 #include "widgets/wind_widget.h"
+#include "widgets/barometer_widget.h"
 #include "screens/wind_direction_stats.h"
 
 #include <Fonts/FreeSans18pt7b.h>
@@ -24,6 +25,8 @@ static const int HOME_FACT_RIGHT = HOME_TEXT_WIDTH + 20;
 static const int HOME_WIND_CENTER_X = HOME_TEXT_WIDTH - 44;
 static const int HOME_WIND_X = HOME_WIND_CENTER_X - WIND_WIDGET_BACKGROUND_DIAMETER / 2;
 static const int HOME_WIND_Y = HEADER_HEIGHT + 15;
+static const int HOME_BAROMETER_Y =
+    HOME_WIND_Y + WIND_WIDGET_BACKGROUND_DIAMETER + 1 + 8;
 static const int HOME_THERMOMETER_X =
     HOME_WIND_X + WIND_WIDGET_BACKGROUND_DIAMETER + 1;
 static const int HOME_THERMOMETER_INSET =
@@ -60,6 +63,54 @@ static bool forceThermometerRender = true;
 static String renderedWindSpeed;
 static String renderedWindDirection;
 static bool forceWindRender = true;
+static String renderedBarometerPressure;
+static String renderedBarometerTrend;
+static bool forceBarometerRender = true;
+
+static void refreshHomeBarometer()
+{
+    String pressureText;
+    String trendText;
+    adafruitIOManager.getFeedValue("currentpressure", pressureText);
+    adafruitIOManager.getFeedValue("currentpressuretrend", trendText);
+    pressureText.trim();
+    trendText.trim();
+    if (!forceBarometerRender && pressureText == renderedBarometerPressure &&
+        trendText == renderedBarometerTrend)
+        return;
+
+    int pressure = -1;
+    if (!pressureText.isEmpty())
+    {
+        char *end = nullptr;
+        const float value = strtof(pressureText.c_str(), &end);
+        if (end != pressureText.c_str() && !*end && validWeatherPressure(value) &&
+            value < 9999.5f)
+            pressure = static_cast<int>(lroundf(value));
+        else
+            Serial.println("Home: invalid currentpressure; barometer pressure unavailable.");
+    }
+
+    String normalizedTrend;
+    for (size_t i = 0; i < trendText.length(); ++i)
+        normalizedTrend += static_cast<char>(tolower(static_cast<unsigned char>(trendText[i])));
+    BarometerTrend trend = BarometerTrend::Unknown;
+    if (normalizedTrend == "rising")
+        trend = BarometerTrend::Rising;
+    else if (normalizedTrend == "falling")
+        trend = BarometerTrend::Falling;
+    else if (normalizedTrend == "steady")
+        trend = BarometerTrend::Steady;
+    else if (!normalizedTrend.isEmpty())
+        Serial.println("Home: invalid currentpressuretrend; barometer trend unavailable.");
+
+    if (!drawBarometerWidget(HOME_WIND_X, HOME_BAROMETER_Y, pressure, trend,
+                             COLOR_PANEL_FILL))
+        return;
+    renderedBarometerPressure = std::move(pressureText);
+    renderedBarometerTrend = std::move(trendText);
+    forceBarometerRender = false;
+}
 
 static void refreshHomeWind()
 {
@@ -400,6 +451,7 @@ void refreshHomeScreen()
     refreshHomeWeather();
     refreshHomeThermometer();
     refreshHomeWind();
+    refreshHomeBarometer();
 }
 
 void drawHomeScreen()
@@ -414,6 +466,7 @@ void drawHomeScreen()
     factSelectedAt = millis();
     forceThermometerRender = true;
     forceWindRender = true;
+    forceBarometerRender = true;
 
     titleBar(
         "Home",
@@ -426,7 +479,7 @@ void drawHomeScreen()
                        HOME_PANEL_HEIGHT, HOME_PANEL_RADIUS, COLOR_PANEL_OUTLINE);
 
     const char *activeFeeds[] = {
-        "feed-avg", "currentpressure", "hours24pressure",
+        "feed-avg", "currentpressure", "currentpressuretrend", "hours24pressure",
         "currenttemperatureapparent",
         "currentwindspeed", "currentwinddirection",
     };
@@ -440,6 +493,7 @@ void drawHomeScreen()
     refreshHomeFact();
     refreshHomeThermometer();
     refreshHomeWind();
+    refreshHomeBarometer();
 
     drawNav1("Now");
     drawNav2("Forecast");
