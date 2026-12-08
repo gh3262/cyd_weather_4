@@ -7,11 +7,13 @@
 // Colors
 // ====================================================
 
-#define COLOR_BACKGROUND   CYD_NAVY
+#define COLOR_BACKGROUND   CYD_BLACK
 #define COLOR_TEXT         CYD_WHITE
 #define COLOR_LABEL_TEXT   CYD_CYAN
 #define COLOR_HEADER_BG    CYD_DARK_PURPLE
 #define COLOR_HEADER_TEXT  CYD_WHITE
+#define COLOR_PANEL_FILL   CYD_NAVY
+#define COLOR_PANEL_OUTLINE CYD_SKY_BLUE
 
 #define COLOR_OK           CYD_GREEN
 #define COLOR_WARNING      CYD_YELLOW

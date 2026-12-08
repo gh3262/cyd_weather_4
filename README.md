@@ -63,6 +63,10 @@ clock building blocks alongside weather screens.
 - **Example screens:** Home, WiFi Status, System, and Tools demonstrate
   how to compose screens with the shared navigation layout.
 
+The Home and Details screens' rounded panels use `COLOR_PANEL_FILL` and
+`COLOR_PANEL_OUTLINE` in `include/cyd_theme.h`. Change these theme colors to
+update the panels and use them for matching panels on other screens.
+
 If startup cannot connect, WiFi Status opens automatically (unless the user
 has already navigated elsewhere). Tap **Scan** to see nearby 2.4 GHz networks,
 use **Prev**/**Next** for additional results, and tap a network. Open networks

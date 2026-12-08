@@ -2,7 +2,7 @@
 #include "app.h"
 #include <math.h>
 
-bool drawWindWidget(int x, int y, int speed, float bearing)
+bool drawWindWidget(int x, int y, int speed, float bearing, uint16_t backgroundColor)
 {
     const int backgroundRadius = WIND_WIDGET_BACKGROUND_DIAMETER / 2;
     const int backgroundSize = backgroundRadius * 2 + 1;
@@ -17,7 +17,7 @@ bool drawWindWidget(int x, int y, int speed, float bearing)
     const int radius = WIND_WIDGET_DIAMETER / 2;
     const int cx = x + backgroundRadius;
     const int cy = y + backgroundRadius;
-    gfx->fillRect(x, y, backgroundSize, backgroundSize, COLOR_BACKGROUND);
+    gfx->fillRect(x, y, backgroundSize, backgroundSize, backgroundColor);
     gfx->fillCircle(cx, cy, backgroundRadius, CYD_DARK_PURPLE);
     gfx->drawCircle(cx, cy, radius, COLOR_TEXT);
     gfx->drawLine(cx, cy - radius, cx, cy - radius + 4, COLOR_TEXT);

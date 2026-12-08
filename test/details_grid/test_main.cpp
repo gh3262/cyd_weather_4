@@ -14,6 +14,20 @@ AdafruitIOManager adafruitIOManager;
 struct Button { int x, y, width, height; std::string label; };
 static std::vector<Button> buttons;
 static std::vector<std::string> navLabels;
+static int panelCalls = 0;
+
+void TestGraphics::fillRoundRect(int x, int y, int width, int height, int radius, uint16_t color)
+{
+    assert(x == 5 && y == HEADER_HEIGHT + 5 && width == SCREEN_WIDTH - 10);
+    assert(y + height == NAV_Y - 5 && radius == 8 && color == COLOR_PANEL_FILL);
+    ++panelCalls;
+}
+void TestGraphics::drawRoundRect(int x, int y, int width, int height, int radius, uint16_t color)
+{
+    assert(x == 5 && y == HEADER_HEIGHT + 5 && width == SCREEN_WIDTH - 10);
+    assert(y + height == NAV_Y - 5 && radius == 8 && color == COLOR_PANEL_OUTLINE);
+    ++panelCalls;
+}
 
 void clearScreen(uint16_t) { buttons.clear(); navLabels.clear(); }
 void titleBar(const char *) {}
@@ -49,13 +63,16 @@ ThermometerWidgetOptions::ThermometerWidgetOptions()
       temperatureColor(0), apparentColor(0), labelColor(0) {}
 bool drawThermometerWidget(const ThermometerWidgetOptions &options)
 {
-    assert(options.x == 320 && options.width == 160 && options.showCelsiusScale);
+    assert(options.x == 333 && options.width == 134 && options.showCelsiusScale);
+    assert(options.y == HEADER_HEIGHT + 10 && options.height == NAV_Y - HEADER_HEIGHT - 20);
+    assert(options.backgroundColor == COLOR_PANEL_FILL);
     return true;
 }
 
 int main()
 {
     enterDetailsScreen();
+    assert(panelCalls == 2);
     assert(buttons.size() == 10);
     assert((navLabels == std::vector<std::string>{"Back", "Home"}));
     const char *labels[] = {
@@ -71,9 +88,9 @@ int main()
     {
         const Button &button = buttons[i];
         assert(button.label == labels[i]);
-        assert(button.x == (i % 2 == 0 ? 4 : 162));
-        assert(button.y == 34 + static_cast<int>(i / 2) * 50);
-        assert(button.width == 154 && button.height == 46);
+        assert(button.x == (i % 2 == 0 ? 14 : 167));
+        assert(button.y == 44 + static_cast<int>(i / 2) * 47);
+        assert(button.width == 149 && button.height == 43);
         assert(button.x + button.width < 320 && button.y + button.height < NAV_Y);
         state.currentScreen = SCREEN_DETAILS;
         handleDetailsTouch(button.x + button.width / 2, button.y + button.height / 2);

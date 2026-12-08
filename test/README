@@ -97,7 +97,7 @@ if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-weather-outlook-tests.exe" }
 Details grid native tests
 -------------------------
 Compiles the production Details screen against recording hardware stubs.
-Checks all ten grid bounds and destinations, the unchanged thermometer panel,
+Checks the rounded panel, ten grid bounds and destinations, the resized thermometer,
 and removal of the old Deg Day/Desc navigation hit targets.
 
 g++ -std=c++11 -Wall -Wextra -Werror -Itest\details_grid\stubs -Itest\numeric_history\stubs -Iinclude -Isrc src\screens\details_screen.cpp test\details_grid\test_main.cpp -o "$env:TEMP\cyd-details-grid-tests.exe"

@@ -15,6 +15,8 @@ extern AppState state;
 struct TestGraphics
 {
     void fillRect(int, int, int, int, uint16_t) {}
+    void fillRoundRect(int, int, int, int, int, uint16_t);
+    void drawRoundRect(int, int, int, int, int, uint16_t);
 };
 extern TestGraphics *gfx;
 

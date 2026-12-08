@@ -11,28 +11,38 @@
 #include <math.h>
 #include <stdlib.h>
 
-static const int HOME_CONTENT_LEFT = 6;
+static const int HOME_PANEL_X = 5;
+static const int HOME_PANEL_Y = HEADER_HEIGHT + 5;
+static const int HOME_PANEL_WIDTH = SCREEN_WIDTH - 10;
+static const int HOME_PANEL_HEIGHT = NAV_Y - 5 - HOME_PANEL_Y;
+static const int HOME_PANEL_RADIUS = 8;
+static const int HOME_CONTENT_LEFT = 16;
+static const int HOME_FACT_LEFT = HOME_PANEL_X + HOME_PANEL_RADIUS;
 // Widening the left area 20 px shifts the centered thermometer 10 px right.
 static const int HOME_TEXT_WIDTH = SCREEN_WIDTH * 2 / 3 + 20;
+static const int HOME_FACT_RIGHT = HOME_TEXT_WIDTH + 20;
 static const int HOME_WIND_CENTER_X = HOME_TEXT_WIDTH - 44;
 static const int HOME_WIND_X = HOME_WIND_CENTER_X - WIND_WIDGET_BACKGROUND_DIAMETER / 2;
-static const int HOME_WIND_Y = HEADER_HEIGHT + 5;
+static const int HOME_WIND_Y = HEADER_HEIGHT + 15;
 static const int HOME_THERMOMETER_X =
     HOME_WIND_X + WIND_WIDGET_BACKGROUND_DIAMETER + 1;
-static const int HOME_TIME_TOP = HEADER_HEIGHT + 6;
-static const int HOME_TIME_BOTTOM = HOME_TIME_TOP + 60;
+static const int HOME_THERMOMETER_INSET =
+    SCREEN_WIDTH - (HOME_PANEL_X + HOME_PANEL_WIDTH - HOME_PANEL_RADIUS);
+static const int HOME_TIME_TOP = HEADER_HEIGHT + 16;
+static const int HOME_TIME_BOTTOM = HEADER_HEIGHT + 66;
 static const int HOME_TEMPERATURE_TOP = HOME_TIME_BOTTOM;
 static const int HOME_TEMPERATURE_BOTTOM = HOME_TEMPERATURE_TOP + 60;
 static const int HOME_FACT_ROWS = 3;
-static const int HOME_FACT_TOP = NAV_Y - HOME_FACT_ROWS * 9 - 2;
+static const int HOME_FACT_TOP = NAV_Y - 11 - HOME_FACT_ROWS * 9;
 static const uint32_t HOME_FACT_INTERVAL_MS = 5UL * 60UL * 1000UL;
 
 // Alerts take precedence over the weather word in this shared area.
-static const int HOME_ALERT_AREA_TOP = HOME_TEMPERATURE_BOTTOM;
+static const int HOME_ALERT_AREA_TOP = HOME_TEMPERATURE_BOTTOM - 10;
+static const int HOME_WEATHER_TOP = HOME_ALERT_AREA_TOP - 5;
 static const int HOME_ALERT_AREA_BOTTOM = HOME_ALERT_AREA_TOP + 44;
 static const int HOME_ALERT_BUTTON_W = 200;
 static const int HOME_ALERT_BUTTON_H = 36;
-static const int HOME_ALERT_BUTTON_X = HOME_CONTENT_LEFT;
+static const int HOME_ALERT_BUTTON_X = HOME_CONTENT_LEFT - 5;
 static const int HOME_ALERT_BUTTON_Y =
     (HOME_ALERT_AREA_TOP + HOME_ALERT_AREA_BOTTOM - HOME_ALERT_BUTTON_H) / 2;
 
@@ -94,7 +104,7 @@ static void refreshHomeWind()
         if (isnan(bearing))
             Serial.println("Home: invalid currentwinddirection; wind arrow unavailable.");
     }
-    if (!drawWindWidget(HOME_WIND_X, HOME_WIND_Y, speed, bearing))
+    if (!drawWindWidget(HOME_WIND_X, HOME_WIND_Y, speed, bearing, COLOR_PANEL_FILL))
         return;
     renderedWindSpeed = std::move(speedText);
     renderedWindDirection = std::move(direction);
@@ -115,12 +125,15 @@ static void refreshHomeThermometer()
         return;
 
     ThermometerWidgetOptions options;
-    options.x = HOME_THERMOMETER_X;
-    options.width = SCREEN_WIDTH - HOME_THERMOMETER_X;
+    // Narrow both sides equally to keep the tube centered at its original x.
+    options.x = HOME_THERMOMETER_X + HOME_THERMOMETER_INSET;
+    options.y += 10;
+    options.width = SCREEN_WIDTH - HOME_THERMOMETER_X - 2 * HOME_THERMOMETER_INSET;
+    options.height -= 20;
     options.minimumTemperature = 10.0f;
     options.maximumTemperature = 100.0f;
     options.showCelsiusScale = true;
-    options.backgroundColor = COLOR_BACKGROUND;
+    options.backgroundColor = COLOR_PANEL_FILL;
     if (parseTemperatureFeedValue(temperature, options.temperature))
     {
         options.hasApparentTemperature =
@@ -132,7 +145,7 @@ static void refreshHomeThermometer()
     {
         gfx->fillRect(options.x, options.y, options.width, options.height,
                       options.backgroundColor);
-        drawButton(options.x + 4, HEADER_HEIGHT + 60, options.width - 8, 36,
+        drawButton(options.x + 4, options.y + 60, options.width - 8, 36,
                    "-- F", options.backgroundColor, COLOR_TEXT);
     }
     renderedThermometerTemperature = std::move(temperature);
@@ -142,15 +155,15 @@ static void refreshHomeThermometer()
 
 static void drawHomeFact()
 {
-    gfx->fillRect(0, HOME_FACT_TOP, HOME_TEXT_WIDTH, NAV_Y - 2 - HOME_FACT_TOP,
-                  COLOR_BACKGROUND);
+    // The built-in small font advances six pixels and is eight pixels high.
+    static const size_t columns = (HOME_FACT_RIGHT - HOME_FACT_LEFT) / 6;
+    gfx->fillRect(HOME_FACT_LEFT, HOME_FACT_TOP, columns * 6,
+                  HOME_FACT_ROWS * 9, COLOR_PANEL_FILL);
     gfx->setFont(nullptr);
     gfx->setTextSize(FONT_SMALL);
     gfx->setTextColor(COLOR_TEXT);
     gfx->setTextWrap(false);
 
-    // The built-in small font advances six pixels and is eight pixels high.
-    static const size_t columns = (HOME_TEXT_WIDTH - 12) / 6;
     const char *remaining = homeFact.c_str();
     for (int row = 0; row < HOME_FACT_ROWS && *remaining; ++row)
     {
@@ -189,7 +202,7 @@ static void drawHomeFact()
             length += 3;
             line[length] = '\0';
         }
-        gfx->setCursor(HOME_CONTENT_LEFT, HOME_FACT_TOP + row * 9);
+        gfx->setCursor(HOME_FACT_LEFT, HOME_FACT_TOP + row * 9);
         gfx->print(line);
     }
     gfx->setTextWrap(true);
@@ -223,11 +236,11 @@ void refreshHomeFact()
 void refreshHomeTime()
 {
     gfx->fillRect(
-        0,
+        HOME_CONTENT_LEFT - 1,
         HOME_TIME_TOP,
-        HOME_WIND_X - HOME_CONTENT_LEFT,
+        HOME_WIND_X - HOME_CONTENT_LEFT + 1,
         HOME_TIME_BOTTOM - HOME_TIME_TOP,
-        COLOR_BACKGROUND);
+        COLOR_PANEL_FILL);
 
     const char *time = currentTimeString();
     if (time[0] == '0')
@@ -268,11 +281,11 @@ void refreshHomeTemperature()
     lastRenderedTemperature = temperature;
 
     gfx->fillRect(
-        0,
+        HOME_CONTENT_LEFT - 1,
         HOME_TEMPERATURE_TOP,
-        HOME_WIND_X - HOME_CONTENT_LEFT,
-        HOME_TEMPERATURE_BOTTOM - HOME_TEMPERATURE_TOP,
-        COLOR_BACKGROUND);
+        HOME_WIND_X - HOME_CONTENT_LEFT + 1,
+        HOME_WEATHER_TOP - HOME_TEMPERATURE_TOP,
+        COLOR_PANEL_FILL);
 
     gfx->setFont(FONT_EXTRA_LARGE);
     gfx->setTextSize(1);
@@ -343,11 +356,11 @@ static void refreshHomeWeather()
     lastRenderedWeather = weather;
 
     gfx->fillRect(
-        0,
-        HOME_ALERT_AREA_TOP,
-        HOME_WIND_X - HOME_CONTENT_LEFT,
-        HOME_ALERT_AREA_BOTTOM - HOME_ALERT_AREA_TOP,
-        COLOR_BACKGROUND);
+        HOME_ALERT_BUTTON_X - 1,
+        HOME_WEATHER_TOP,
+        HOME_WIND_X - HOME_ALERT_BUTTON_X + 1,
+        HOME_ALERT_AREA_BOTTOM - HOME_WEATHER_TOP,
+        COLOR_PANEL_FILL);
 
     if (count > 0)
     {
@@ -373,7 +386,7 @@ static void refreshHomeWeather()
         gfx->getTextBounds(weather.c_str(), 0, 0, &x1, &y1, &width, &height);
         gfx->setCursor(
             HOME_CONTENT_LEFT - x1,
-            HOME_ALERT_AREA_TOP - y1);
+            HOME_WEATHER_TOP - y1);
         gfx->print(weather);
     }
 
@@ -406,6 +419,11 @@ void drawHomeScreen()
         "Home",
         COLOR_HEADER_BG,
         COLOR_HEADER_TEXT);
+
+    gfx->fillRoundRect(HOME_PANEL_X, HOME_PANEL_Y, HOME_PANEL_WIDTH,
+                       HOME_PANEL_HEIGHT, HOME_PANEL_RADIUS, COLOR_PANEL_FILL);
+    gfx->drawRoundRect(HOME_PANEL_X, HOME_PANEL_Y, HOME_PANEL_WIDTH,
+                       HOME_PANEL_HEIGHT, HOME_PANEL_RADIUS, COLOR_PANEL_OUTLINE);
 
     const char *activeFeeds[] = {
         "feed-avg", "currentpressure", "hours24pressure",
