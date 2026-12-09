@@ -40,12 +40,13 @@ struct AdafruitIOFeedDefinition
     bool mayExceed45Chars;
     AdafruitIORefreshPolicy refreshPolicy;
     uint16_t refreshIntervalMinutes;
+    bool retainWhenInactive;
 
     AdafruitIOFeedDefinition(
         const char *feedKey, const char *feedName, const char *feedCategory,
         AdafruitIOValueType valueType, const char *feedUnit,
         bool longValue, AdafruitIORefreshPolicy policy,
-        uint16_t intervalMinutes = 1)
+        uint16_t intervalMinutes = 1, bool retainInactive = false)
         : key(feedKey),
           name(feedName),
           category(feedCategory),
@@ -54,14 +55,15 @@ struct AdafruitIOFeedDefinition
           mayExceed45Chars(longValue),
           refreshPolicy(policy),
           refreshIntervalMinutes(
-              policy != AdafruitIORefreshPolicy::OnDemand ? intervalMinutes : 0)
+              policy != AdafruitIORefreshPolicy::OnDemand ? intervalMinutes : 0),
+          retainWhenInactive(retainInactive)
     {
     }
 };
 
 extern const AdafruitIOFeedDefinition AIO_FEEDS[];
 extern const size_t AIO_FEED_COUNT;
-static const size_t AIO_FEED_CAPACITY = 128;
+static const size_t AIO_FEED_CAPACITY = 129;
 
 // Adafruit IO limits data writes, not reads; this ceiling only guards against
 // runaway polling. HTTP 429 responses still pause all requests.

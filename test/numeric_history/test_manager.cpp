@@ -120,6 +120,46 @@ static void testFactLatestPolling()
     testMillis = startedAt;
 }
 
+static void testRetainedHomeOutlook()
+{
+    AdafruitIOManager manager;
+    check(manager.begin(), "start Home outlook cache manager");
+    const char *feeds[] = {"pages4.om-weatherdesc4home"};
+    const int index = manager.findFeed(feeds[0]);
+    check(index >= 0 && manager.setActiveFeeds(feeds, 1),
+          "activate Home outlook");
+    check(AIO_FEEDS[index].refreshPolicy == AdafruitIORefreshPolicy::PagePeriodic &&
+          AIO_FEEDS[index].retainWhenInactive,
+          "retain Home outlook without enabling background polling");
+
+    std::vector<String> values = {String("first outlook")};
+    manager.publishLatestValues(static_cast<size_t>(index), 1, values, true);
+    check(manager.setActiveFeeds(nullptr, 0), "leave Home");
+    String value;
+    check(manager.getFeedValue(feeds[0], value) && value == "first outlook",
+          "keep the last Home outlook after leaving");
+    size_t count = 0;
+    check(manager.findDueFeed(testMillis + 60000, count) != index,
+          "do not poll Home outlook while inactive");
+
+    values = {String("late response")};
+    manager.publishLatestValues(static_cast<size_t>(index), 1, values, true);
+    check(manager.getFeedValue(feeds[0], value) && value == "first outlook",
+          "discard a response for an inactive Home feed");
+    check(manager.setActiveFeeds(feeds, 1) &&
+          manager.getFeedValue(feeds[0], value) && value == "first outlook" &&
+          manager.findDueFeed(testMillis, count) == index,
+          "show cached outlook immediately and schedule its refresh on return");
+
+    manager.publishLatestValues(static_cast<size_t>(index), 1, values, false);
+    check(manager.getFeedValue(feeds[0], value) && value == "first outlook",
+          "keep the cached outlook after a failed refresh");
+    values = {String("updated outlook")};
+    manager.publishLatestValues(static_cast<size_t>(index), 1, values, true);
+    check(manager.getFeedValue(feeds[0], value) && value == "updated outlook",
+          "replace the cached outlook after a successful refresh");
+}
+
 int main()
 {
     AdafruitIOManager manager;
@@ -535,6 +575,7 @@ int main()
     check(testResponses.empty(), "all HTTP fixtures consumed");
     testActiveFeedPriority();
     testFactLatestPolling();
+    testRetainedHomeOutlook();
     std::printf("PASS: %zu history manager checks\n", checks);
     return 0;
 }

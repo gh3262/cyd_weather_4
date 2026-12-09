@@ -199,14 +199,15 @@ int main()
     for (const auto &rect : graphics.rects)
         assert(rect.y >= 235);
 
-    values["pages4.om-weatherdesc"] =
+    values["pages4.om-weatherdesc"] = "[{\"wthr\":\"Wrong feed\",\"clr\":\"CYD_RED\"}]";
+    values["pages4.om-weatherdesc4home"] =
         "[{\"wthr\":\"1 pm Clear sky\",\"clr\":\"CYD_YELLOW\"},"
-        "{\"wthr\":\"--- Sunday ---\",\"clr\":\"CYD_GREEN\"},"
         "{\"wthr\":\"2 pm Cloudy\",\"clr\":\"CYD_GRAY\"},"
         "{\"wthr\":\"3 pm Drizzle\",\"clr\":\"CYD_CYAN\"},"
         "{\"wthr\":\"4 pm Rain\",\"clr\":\"CYD_RED\"}]";
     drawHomeScreen();
-    assert(std::find(activeFeeds.begin(), activeFeeds.end(), "pages4.om-weatherdesc") != activeFeeds.end());
+    assert(std::find(activeFeeds.begin(), activeFeeds.end(), "pages4.om-weatherdesc4home") != activeFeeds.end());
+    assert(std::find(activeFeeds.begin(), activeFeeds.end(), "pages4.om-weatherdesc") == activeFeeds.end());
     handleHomeTouch(20, 250);
     assert(factsOpened);
     assert(destination == Destination::None);
@@ -240,7 +241,7 @@ int main()
     assert(outlookLines().empty() && graphics.filledRoundRects.empty() &&
            graphics.roundRects.empty());
 
-    values["pages4.om-weatherdesc"] =
+    values["pages4.om-weatherdesc4home"] =
         "[{\"wthr\":\"A weather description that is far too long to fit in the widget\","
         "\"clr\":\"CYD_WHITE\"}]";
     refreshHomeScreen();
@@ -251,20 +252,21 @@ int main()
            graphics.roundRects[0].y == 180 &&
            graphics.roundRects[0].color == COLOR_PANEL_OUTLINE);
     graphics.texts.clear();
-    values["pages4.om-weatherdesc"] = "[{\"wthr\":\"bad\",\"clr\":\"unknown\"}]";
+    values["pages4.om-weatherdesc4home"] = "[{\"wthr\":\"bad\",\"clr\":\"unknown\"}]";
     refreshHomeScreen();
     assert(outlookLines().size() == 1 && outlookLines()[0].value == "Invalid outlook data");
     graphics.texts.clear();
-    values["pages4.om-weatherdesc"] = "[]";
+    values["pages4.om-weatherdesc4home"] = "[]";
     refreshHomeScreen();
     assert(outlookLines().size() == 1 && outlookLines()[0].value == "No outlook data");
     graphics.texts.clear();
-    values["pages4.om-weatherdesc"] =
+    values["pages4.om-weatherdesc4home"] =
         "[{\"wthr\":\"  --- Monday ---  \",\"clr\":\"CYD_GREEN\"}]";
     refreshHomeScreen();
-    assert(outlookLines().size() == 1 && outlookLines()[0].value == "No outlook data");
+    assert(outlookLines().size() == 1 && outlookLines()[0].value == "  --- Monday ---  " &&
+           outlookLines()[0].color == CYD_GREEN);
     graphics.texts.clear();
-    values.erase("pages4.om-weatherdesc");
+    values.erase("pages4.om-weatherdesc4home");
     refreshHomeScreen();
     assert(outlookLines().size() == 1 && outlookLines()[0].value == "Loading...");
 

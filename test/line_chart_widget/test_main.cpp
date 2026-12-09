@@ -57,8 +57,128 @@ static void expectInvalid(const LineChartWidgetOptions &options,
           "invalid input leaves previous chart intact");
 }
 
+static void setTestTimezone(const char *timezone)
+{
+#if defined(_WIN32)
+    _putenv_s("TZ", timezone);
+    _tzset();
+#else
+    setenv("TZ", timezone, 1);
+    tzset();
+#endif
+}
+
+static time_t localTimestamp(int month, int day, int hour)
+{
+    struct tm local = {};
+    local.tm_year = 2026 - 1900;
+    local.tm_mon = month - 1;
+    local.tm_mday = day;
+    local.tm_hour = hour;
+    local.tm_isdst = -1;
+    return std::mktime(&local);
+}
+
+static std::vector<RecordedLine> pressureBoundaries()
+{
+    std::vector<RecordedLine> result;
+    for (const auto &line : graphics.lines)
+        if (line.color == CYD_BLUE || line.color == CYD_RED)
+            result.push_back(line);
+    return result;
+}
+
+static void testPressureDayBoundaries()
+{
+    LineChartWidgetOptions options = testOptions();
+    const double midnight = static_cast<double>(localTimestamp(11, 7, 0));
+    options.minimumX = midnight;
+    options.maximumX = midnight + 72 * 3600;
+    const LineChartPoint low[] = {{midnight + 5400, 2}};
+    const LineChartPoint high[] = {{midnight + 5400, 8}};
+    const LineChartPoint average[] = {{midnight + 5400, 5}};
+    graphics.reset();
+    check(drawPressureTrendChartWidget(options, low, high, average, 1, 8100),
+          "three-day pressure chart draws local boundaries even across missing buckets");
+    auto boundaries = pressureBoundaries();
+    const int expectedX[] = {29, 45, 62, 79, 95};
+    check(boundaries.size() == 5, "three-day chart has three noons and two internal midnights");
+    for (size_t i = 0; i < boundaries.size(); ++i)
+        check(boundaries[i].x0 == expectedX[i] && boundaries[i].x1 == expectedX[i] &&
+              boundaries[i].y0 == 42 && boundaries[i].y1 == 142 &&
+              boundaries[i].color == (i % 2 == 0 ? CYD_BLUE : CYD_RED),
+              "boundaries use timestamp positions, full plot height, and noon/midnight colors");
+
+    options.minimumX += 3 * 3600;
+    options.maximumX += 3 * 3600;
+    graphics.reset();
+    check(drawPressureTrendChartWidget(options, low, high, average, 1, 8100),
+          "rolling trend can begin with bucket 2");
+    boundaries = pressureBoundaries();
+    check(boundaries.size() == 6 && boundaries[0].x0 == 25 &&
+          boundaries[1].x0 == 41 && boundaries[5].x0 == 108 &&
+          boundaries[0].color == CYD_BLUE && boundaries[5].color == CYD_RED,
+          "noon and midnight markers move with a shifted trend window");
+
+    options.minimumX = midnight;
+    options.maximumX = midnight + 6 * 86400;
+    options.showYScale = true;
+    options.pastForecastX = midnight + 3 * 3600;
+    graphics.reset();
+    check(drawPressureTrendChartWidget(options, low, high, average, 1, 8100),
+          "six-day forecast draws boundaries with scale and Past/Forecast divider");
+    boundaries = pressureBoundaries();
+    check(boundaries.size() == 11, "six-day forecast has six noons and five internal midnights");
+    for (const auto &line : boundaries)
+        check(line.y0 == 56 && line.y1 == 140 && line.x0 > 31 && line.x0 < 112,
+              "forecast boundaries span the plot, not labels or divider headings");
+    options.pastForecastX += 3 * 3600;
+    graphics.reset();
+    check(drawPressureTrendChartWidget(options, low, high, average, 1, 8100),
+          "forecast divider advances independently");
+    const auto refreshed = pressureBoundaries();
+    check(refreshed.size() == boundaries.size(), "forecast boundary count stays fixed");
+    for (size_t i = 0; i < boundaries.size(); ++i)
+        check(refreshed[i].x0 == boundaries[i].x0 &&
+              refreshed[i].color == boundaries[i].color,
+              "forecast noon/midnight positions stay fixed when current bucket changes");
+
+    options = testOptions();
+    options.minimumX = midnight;
+    options.maximumX = midnight + 72 * 3600;
+    graphics.reset();
+    check(drawFloatingBarChartWidget(options, low, high, 1, 8100) &&
+          pressureBoundaries().empty(), "other chart styles do not gain day boundaries");
+
+    options.maximumX = std::numeric_limits<double>::max();
+    graphics.reset();
+    const size_t previousErrors = Serial.errors;
+    check(!drawPressureTrendChartWidget(options, low, high, average, 1, 8100) &&
+          Serial.errors == previousErrors + 1 && graphics.rectangles.empty() &&
+          graphics.lines.empty(), "unrepresentable timestamps are logged before clearing");
+
+#if defined(_WIN32)
+    setTestTimezone("CST6CDT");
+#else
+    setTestTimezone("CST6CDT,M3.2.0,M11.1.0");
+#endif
+    options.minimumX = static_cast<double>(localTimestamp(11, 1, 0));
+    options.maximumX = static_cast<double>(localTimestamp(11, 2, 0));
+    graphics.reset();
+    check(drawPressureTrendChartWidget(options, nullptr, nullptr, nullptr, 0, 8100),
+          "pressure boundaries support a daylight-saving transition");
+    boundaries = pressureBoundaries();
+    check(boundaries.size() == 1 && boundaries[0].color == CYD_BLUE &&
+          boundaries[0].x0 == 64,
+          "local noon is 13 elapsed hours into the 25-hour fall-back day");
+    setTestTimezone("UTC0");
+    graphics.reset();
+}
+
 int main()
 {
+    setTestTimezone("UTC0");
+    testPressureDayBoundaries();
     LineChartWidgetOptions options = testOptions();
     const LineChartPoint diagonal[] = {{0, 0}, {10, 10}};
     check(drawLineChartWidget(options, diagonal, 2), "draw diagonal");

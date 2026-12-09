@@ -269,9 +269,13 @@ changes. Missing or invalid pressure shows `--`; an unavailable or unrecognized
 trend uses a plain box instead of an arrow. Invalid feed values are logged.
 
 Below the condition, a black rounded widget with the shared panel outline shows the first three weather
-entries from `pages4.om-weatherdesc` in their supplied colors. Day separators
-are skipped; long entries are shortened with an ellipsis. Loading, invalid, and
-empty data are shown explicitly.
+entries from `pages4.om-weatherdesc4home` in their supplied colors. This Home
+feed supplies the next three time slots without day separators, using the same
+`wthr` and `clr` JSON fields as the Conditions page. Long entries are shortened
+with an ellipsis. Loading, invalid, and empty data are shown explicitly.
+The last downloaded value stays in memory when leaving Home and appears
+immediately on return while the feed refreshes. It is not retained across a
+restart, and the feed does not poll while Home is inactive.
 
 Tap the Home wind dial, thermometer, barometer, or weather-description box to
 open the corresponding Wind, Temperature, Barometer, or Conditions detail page.
@@ -399,9 +403,11 @@ catalog interval even when their page is not active; on-demand feeds are
 fetched when selected and retain their cached value until selected again.
 Combined `pages.*` feeds use `page_periodic`: fetch immediately on entry and
 at their catalog interval only while selected (one minute, except Clouds at
-one hour). Their cached JSON is released on departure,
+one hour). Their cached JSON is normally released on departure,
 and in-flight responses for a departed page are discarded. This avoids keeping
 all large history snapshots in RAM or polling them while other pages are open.
+The Home outlook feed opts into `retainWhenInactive` in the compiled catalog
+so its last value remains cached without changing its polling schedule.
 
 For feeds with separate entries, `setFeedHistoryCount()` requests the latest
 1-1000 entries and `getFeedValues()` reads them in newest-first order. History
@@ -905,6 +911,9 @@ duplicate buckets reject the snapshot. An empty array shows no pressure buckets.
 The Y scale fits the supplied extrema with 1 hPa padding, and the footer counts
 bars. Loading, stale, offline, memory-failure, and recovery behavior use the
 shared snapshot-history page; no raw numeric-history subscription is made.
+Full-height blue (`CYD_BLUE`) lines mark local noon between buckets 4 and 5,
+and red (`CYD_RED`) lines mark midnight between buckets 8 and 1. These lines
+follow the timestamps as the Trend window moves.
 **History** in position 4 opens the 72-hour graph, which now has **Trend** in
 position 4 to switch back. Back returns to Barometer; Home returns Home.
 
@@ -915,7 +924,8 @@ validation, pressure bars, and stale behavior as Trend, and plots all supplied
 three-hour buckets across the past and forecast days without trimming or
 re-aggregating them. A dashed Past/Forecast divider marks the beginning of the
 current local three-hour bucket and moves as time advances. The 72-bucket limit
-also applies. Back returns to the
+also applies. The same noon and midnight lines stay fixed to the Forecast
+snapshot's day boundaries. Back returns to the
 chart from which Forecast was opened; Trend and History switch directly to
 those charts, and Home returns Home.
 
@@ -1082,7 +1092,7 @@ chart and retries after a subsequent feed poll. HTTPS buffers are released befor
 copying large responses, and a failed String copy is reported as a failure rather
 than publishing an empty snapshot.
 
-Leaving a combined-feed page releases its cached String buffer as well as its
+Leaving a combined-feed chart page releases its cached String buffer as well as its
 history vector. ESP32 String assignment from an empty String retains capacity,
 so page-cache eviction uses null-pointer assignment to release the allocation.
 Active due feeds take priority over background polling without interrupting an

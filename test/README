@@ -34,7 +34,7 @@ Home barometer and outlook widget native tests
 ----------------------------------------------
 Checks the arrow outlines, rounded pressure, feed updates, missing or invalid
 values, and separation from other Home redraws. Also checks the first three
-colored outlook entries, skipped day separators, truncation, and widget bounds.
+colored entries from the Home outlook feed, truncation, and widget bounds.
 Also checks the Home widget shortcuts, their boundaries, and separation from
 the alert and random-fact touch areas.
 
@@ -162,6 +162,9 @@ white lines above the data, separate left/right labels, edge/outside-window
 handling, and invalid/tiny bounds without partial drawing.
 Horizontal reference checks cover 32 F mapping, red dashes, bar and line
 layering, clipping, outside-range omission, and invalid reference values.
+Pressure day-boundary checks cover full-height blue noons and red midnights,
+moving Trend windows, fixed Forecast positions, missing buckets, daylight-saving
+transitions, and separation from other chart styles.
 
 From the repository root, using an installed C++11 compiler (PowerShell):
 
@@ -203,7 +206,8 @@ minimum/maximum aggregation of duplicate records, negative lows, and missing
 or unpaired dates.
 Page-feed checks verify that `pages.p01-temp` is the only active subscription,
 polls once per minute, and preserves the full JSON array in the latest-value
-response.
+response. Home outlook checks cover retaining its cached value between page
+visits, inactive polling, failed refreshes, and replacement with fresh data.
 
 Weather descriptor compile-time tests
 -------------------------------------

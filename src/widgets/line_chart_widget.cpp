@@ -2,6 +2,8 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <time.h>
+#include <limits>
 
 #include "app.h"
 
@@ -302,6 +304,37 @@ static void drawReferenceLine(const LineChartWidgetOptions &options,
         gfx->drawLine(x, y, min(x + 3, right), y, options.referenceLineColor);
 }
 
+static bool pressureDayBoundaries(const LineChartWidgetOptions &options,
+                                  int left, int top, int right, int bottom, bool draw)
+{
+    if (static_cast<long double>(options.minimumX) < std::numeric_limits<time_t>::min() ||
+        static_cast<long double>(options.maximumX) >= std::numeric_limits<time_t>::max())
+        return false;
+    const time_t start = static_cast<time_t>(options.minimumX);
+    struct tm local;
+    if (!localtime_r(&start, &local))
+        return false;
+    local.tm_hour = local.tm_hour < 12 ? 12 : 24;
+    local.tm_min = local.tm_sec = 0;
+    for (;;)
+    {
+        local.tm_isdst = -1;
+        const time_t boundary = mktime(&local);
+        if (boundary == static_cast<time_t>(-1) || boundary <= start)
+            return false;
+        if (boundary >= options.maximumX)
+            return true;
+        if (draw && boundary > options.minimumX)
+        {
+            const int x = chartPixel(
+                (boundary - options.minimumX) / (options.maximumX - options.minimumX),
+                left, right);
+            gfx->drawLine(x, top, x, bottom, local.tm_hour == 12 ? CYD_BLUE : CYD_RED);
+        }
+        local.tm_hour += 12;
+    }
+}
+
 static bool drawChartWidget(const LineChartWidgetOptions &options,
                              const LineChartSeries *series, size_t seriesCount,
                              double barWidth, int zeroBarHeight,
@@ -465,6 +498,13 @@ static bool drawChartWidget(const LineChartWidgetOptions &options,
         }
     }
 
+    const bool pressureTrend = floatingBars && seriesCount == 3 && !rangeLine;
+    if (pressureTrend && !pressureDayBoundaries(options, left, top, right, bottom, false))
+    {
+        Serial.println("Pressure trend chart widget: invalid local day boundaries.");
+        return false;
+    }
+
     gfx->fillRect(options.x, options.y, options.width, options.height,
                   options.backgroundColor);
     if (options.showGrid)
@@ -511,6 +551,9 @@ static bool drawChartWidget(const LineChartWidgetOptions &options,
         gfx->setTextColor(COLOR_TEXT);
         gfx->setTextSize(2);
     }
+
+    if (pressureTrend)
+        pressureDayBoundaries(options, left, top, right, bottom, true);
 
     if (precipitationBars)
     {

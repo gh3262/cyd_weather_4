@@ -3,6 +3,18 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <ctime>
+
+#if defined(_WIN32)
+inline struct tm *localtime_r(const time_t *value, struct tm *result)
+{
+    const struct tm *local = std::localtime(value);
+    if (!local)
+        return nullptr;
+    *result = *local;
+    return result;
+}
+#endif
 
 struct RecordingSerial
 {

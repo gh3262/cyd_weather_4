@@ -53,6 +53,7 @@ static const int HOME_OUTLOOK_X = HOME_FACT_LEFT;
 static const int HOME_OUTLOOK_Y = HOME_ALERT_AREA_BOTTOM + 3;
 static const int HOME_OUTLOOK_WIDTH = HOME_WIND_X - HOME_OUTLOOK_X - 5;
 static const int HOME_OUTLOOK_HEIGHT = 50;
+static const char *const HOME_OUTLOOK_FEED = "pages4.om-weatherdesc4home";
 static const int HOME_ALERT_BUTTON_W = 200;
 static const int HOME_ALERT_BUTTON_H = 30;
 static const int HOME_ALERT_BUTTON_X = HOME_CONTENT_LEFT - 5;
@@ -79,19 +80,6 @@ static bool forceBarometerRender = true;
 static String renderedOutlookPayload;
 static bool renderedOutlookAvailable = false;
 static bool forceOutlookRender = true;
-
-static bool isOutlookDaySeparator(const char *text)
-{
-    while (isspace(static_cast<unsigned char>(*text)))
-        ++text;
-    const size_t length = strlen(text);
-    if (length < 6 || strncmp(text, "---", 3) != 0)
-        return false;
-    const char *end = text + length;
-    while (end > text && isspace(static_cast<unsigned char>(end[-1])))
-        --end;
-    return end - text >= 6 && strncmp(end - 3, "---", 3) == 0;
-}
 
 static void drawHomeOutlookLine(const char *source, uint16_t color, int row)
 {
@@ -125,7 +113,7 @@ static void drawHomeOutlookLine(const char *source, uint16_t color, int row)
 static void refreshHomeOutlook()
 {
     String payload;
-    const bool available = adafruitIOManager.getFeedValue(WEATHER_OUTLOOK_FEED, payload);
+    const bool available = adafruitIOManager.getFeedValue(HOME_OUTLOOK_FEED, payload);
     if (!forceOutlookRender && available == renderedOutlookAvailable &&
         (!available || payload == renderedOutlookPayload))
         return;
@@ -140,7 +128,7 @@ static void refreshHomeOutlook()
         const DeserializationError jsonError = deserializeJson(document, payload.c_str());
         error = jsonError ? jsonError.c_str() : validateWeatherOutlook(document);
         if (error)
-            Serial.printf("Home: invalid %s: %s.\n", WEATHER_OUTLOOK_FEED, error);
+            Serial.printf("Home: invalid %s: %s.\n", HOME_OUTLOOK_FEED, error);
     }
 
     gfx->fillRoundRect(HOME_OUTLOOK_X, HOME_OUTLOOK_Y, HOME_OUTLOOK_WIDTH,
@@ -158,8 +146,6 @@ static void refreshHomeOutlook()
         for (JsonVariantConst entry : document.as<JsonArrayConst>())
         {
             const char *text = entry["wthr"].as<const char *>();
-            if (isOutlookDaySeparator(text))
-                continue;
             uint16_t color;
             weatherOutlookColor(entry["clr"].as<const char *>(), color);
             drawHomeOutlookLine(text, color, row++);
@@ -592,7 +578,7 @@ void drawHomeScreen()
         "feed-avg", "currentpressure", "currentpressuretrend", "hours24pressure",
         "currenttemperatureapparent",
         "currentwindspeed", "currentwinddirection",
-        WEATHER_OUTLOOK_FEED,
+        HOME_OUTLOOK_FEED,
     };
     if (!adafruitIOManager.setActiveFeeds(
             activeFeeds, sizeof(activeFeeds) / sizeof(activeFeeds[0])))

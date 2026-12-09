@@ -106,6 +106,7 @@ bool drawFloatingBarChartWidget(const LineChartWidgetOptions &options,
 
 // Pressure range colors: green <= 0.8, yellow > 0.8, orange > 1.5 hPa.
 // Average points must share X and lie within each range. Ticks use labelColor.
+// X values are timestamps; local noon/midnight lines use CYD_BLUE/CYD_RED.
 bool drawPressureTrendChartWidget(const LineChartWidgetOptions &options,
                                  const LineChartPoint *lower,
                                  const LineChartPoint *upper,

@@ -85,6 +85,7 @@ static void refresh(const char *value)
 int main()
 {
     bool catalogEntry = false;
+    bool homeCatalogEntry = false;
     for (size_t i = 0; i < AIO_FEED_COUNT; ++i)
     {
         if (std::string(AIO_FEEDS[i].key) == "pages4.om-weatherdesc")
@@ -94,8 +95,16 @@ int main()
                 AIO_FEEDS[i].refreshPolicy == AdafruitIORefreshPolicy::PagePeriodic &&
                 AIO_FEEDS[i].refreshIntervalMinutes == 1;
         }
+        if (std::string(AIO_FEEDS[i].key) == "pages4.om-weatherdesc4home")
+        {
+            homeCatalogEntry = AIO_FEEDS[i].type == AdafruitIOValueType::LongText &&
+                AIO_FEEDS[i].mayExceed45Chars &&
+                AIO_FEEDS[i].refreshPolicy == AdafruitIORefreshPolicy::PagePeriodic &&
+                AIO_FEEDS[i].refreshIntervalMinutes == 1;
+        }
     }
     check(catalogEntry, "register the long page feed with minute refresh");
+    check(homeCatalogEntry, "register the Home outlook feed with minute refresh");
     enterEightHourOutlookScreen();
     check(activeFeed == "pages4.om-weatherdesc" &&
           state.currentScreen == SCREEN_8_HOUR_OUTLOOK,

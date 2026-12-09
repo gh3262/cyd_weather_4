@@ -238,7 +238,8 @@ bool AdafruitIOManager::setActiveFeeds(const char *const feedKeys[], size_t coun
             _feedCache[i].attempted = false;
         _feedCache[i].active = selected[i];
         if (!selected[i] &&
-            AIO_FEEDS[i].refreshPolicy == AdafruitIORefreshPolicy::PagePeriodic)
+            AIO_FEEDS[i].refreshPolicy == AdafruitIORefreshPolicy::PagePeriodic &&
+            !AIO_FEEDS[i].retainWhenInactive)
         {
             FeedCache &feed = _feedCache[i];
             // Empty String assignment retains capacity on ESP32; nullptr frees it.
