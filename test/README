@@ -1,6 +1,15 @@
 
 This directory is intended for PlatformIO Test Runner and project tests.
 
+Cloud levels native tests
+-------------------------
+Checks 96 hourly records, calendar bounds, values, missing slots, nulls,
+invalid input and atomic retention. An optional file argument accepts the
+supplied pasted sample, including its Markdown code fence.
+
+python -m ziglang c++ -std=c++11 -Wall -Wextra -Werror -Isrc "-I.pio\libdeps\esp32dev\ArduinoJson\src" src\adafruitio\numeric_history.cpp test\cloud_levels\test_main.cpp -o "$env:TEMP\cyd-cloud-levels-tests.exe"
+if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-cloud-levels-tests.exe" }
+
 DS18B20 temperature sensor native tests
 ---------------------------------------
 Checks conversion timing, Fahrenheit output, timer rollover, read errors, and
@@ -104,7 +113,8 @@ if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-header-tests.exe" }
 Text block layout and summary paging native tests
 ------------------------------------------------
 Checks the 12-line layout, Summary paging, Forecast day/night grouping and
-colors, feed updates, loading, unmatched periods, navigation, and paging.
+colors, feed updates, loading, unmatched periods, sequential page numbers,
+estimated numbering on backward wrap, navigation, and paging.
 
 g++ -std=c++11 -Wall -Wextra -Werror -Itest\text_block_page\stubs -Itest\numeric_history\stubs -Iinclude -Isrc src\screens\summary_screen.cpp src\screens\forecast_screen.cpp test\text_block_page\test_main.cpp -o "$env:TEMP\cyd-text-block-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-text-block-tests.exe" }
@@ -412,7 +422,7 @@ navigation to Details. Hourly Humidity checks cover the hourly snapshot parser,
 gray one-standard-deviation band, magenta/green local-hour line transition,
 null gaps, 24-hour frame, feed activation and interval, and Back/Hourly routing.
 
-g++ -std=c++11 -Wall -Wextra -Werror -Itest\combined_weather_feeds\stubs -Itest\numeric_history\stubs -Isrc -Isrc\adafruitio "-I.pio\libdeps\esp32dev\ArduinoJson\src" src\adafruitio\adafruitio_manager.cpp src\adafruitio\feed_catalog.cpp src\adafruitio\numeric_history.cpp src\screens\snapshot_history_page.cpp src\screens\temperatures_screen.cpp src\screens\temperature_history_screen.cpp src\screens\temperature_daily_screen.cpp src\screens\temperature_hourly_screen.cpp src\screens\precipitation_screen.cpp src\screens\precipitation_daily_screen.cpp src\screens\precipitation_history_screen.cpp src\screens\wind_screen.cpp src\screens\wind_history_screen.cpp src\screens\humidity_screen.cpp src\screens\humidity_hourly_screen.cpp src\screens\barometer_screen.cpp src\screens\barometer_history_screen.cpp src\screens\barometer_trend_screen.cpp src\screens\clouds_screen.cpp src\screens\astronomical_screen.cpp src\screens\aqi_screen.cpp test\combined_weather_feeds\test_main.cpp -o "$env:TEMP\cyd-combined-weather-tests.exe"
+g++ -std=c++11 -Wall -Wextra -Werror -Itest\combined_weather_feeds\stubs -Itest\numeric_history\stubs -Isrc -Isrc\adafruitio "-I.pio\libdeps\esp32dev\ArduinoJson\src" src\adafruitio\adafruitio_manager.cpp src\adafruitio\feed_catalog.cpp src\adafruitio\numeric_history.cpp src\screens\snapshot_history_page.cpp src\screens\temperatures_screen.cpp src\screens\temperature_history_screen.cpp src\screens\temperature_daily_screen.cpp src\screens\temperature_hourly_screen.cpp src\screens\precipitation_screen.cpp src\screens\precipitation_daily_screen.cpp src\screens\precipitation_history_screen.cpp src\screens\wind_screen.cpp src\screens\wind_history_screen.cpp src\screens\humidity_screen.cpp src\screens\humidity_hourly_screen.cpp src\screens\barometer_screen.cpp src\screens\barometer_history_screen.cpp src\screens\barometer_trend_screen.cpp src\screens\clouds_screen.cpp src\screens\cloud_levels_screen.cpp src\screens\astronomical_screen.cpp src\screens\aqi_screen.cpp test\combined_weather_feeds\test_main.cpp -o "$env:TEMP\cyd-combined-weather-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-combined-weather-tests.exe" }
 
 Pass `--temperature-only` to check the Temperatures page's whole-degree values.
@@ -420,6 +430,7 @@ Pass `--wind-navigation-only` to check the Wind, Direction, Speed, and Daily rou
 Pass `--multi-column-only` for Barometer and Precipitation panel and refresh checks.
 Pass `--wind-only` to run the Wind table's feed, row, layout, and update checks.
 Pass `--humidity-only` to run the Humidity table's feed, row, layout, and update checks.
+Pass `--cloud-levels-only` for Levels feed activation, error retention, and navigation.
 Pass `--aqi-only` to run just the Air Quality page checks, including its title,
 9-point pollutant font, 20-pixel margins, wrapping/ellipsis, and footer clearance.
 

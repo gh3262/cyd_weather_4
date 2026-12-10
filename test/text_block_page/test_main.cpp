@@ -151,7 +151,7 @@ int main()
     testLineCount = 13;
     drawForecastScreen();
     check(renderedPage.useContentPanel && renderedPage.backgroundColor == COLOR_BACKGROUND &&
-          renderedPage.textTapAction && renderedTitle == "Forecast 1-2/14" &&
+          renderedPage.textTapAction && renderedTitle == "Forecast 1" &&
           renderedText == "Today: Sunny\nBreezy\n\n\nTonight: Clear" &&
           renderedPage.yellowSourceLineCount == 2 &&
           std::strcmp(renderedPage.button2.label, "Previous") == 0 &&
@@ -167,37 +167,36 @@ int main()
     for (int start = 2; start < 14; start += 2)
     {
         handleForecastTouch(3, 0);
-        const std::string title = "Forecast " + std::to_string(start + 1) + "-" +
-                                  std::to_string(start + 2) + "/14";
+        const std::string title = "Forecast " + std::to_string(start / 2 + 1);
         check(renderedTitle == title && renderedPage.yellowSourceLineCount == 1,
               "next advances by one complete day/night pair");
     }
     handleForecastTouch(3, 0);
-    check(renderedTitle == "Forecast 1-2/14", "next wraps without skipping entries");
+    check(renderedTitle == "Forecast 1", "next wraps without skipping entries");
     handleForecastTouch(2, 0);
-    check(renderedTitle == "Forecast 13-14/14", "previous wraps to the final pair");
+    check(renderedTitle == "Forecast 7", "previous wraps to the final pair");
     handleForecastTouch(4, 0);
-    check(renderedTitle == "Forecast 1-2/14", "today returns to the first pair");
+    check(renderedTitle == "Forecast 1", "today returns to the first pair");
 
     forecasts[0] = "OVERNIGHT: Clear";
     for (int i = 1; i < 14; ++i)
         forecasts[i] = i % 2 ? "Tuesday: Sunny" : "Tuesday NIGHT: Clear";
     drawForecastScreen();
-    check(renderedTitle == "Forecast 1/14" && renderedText == "OVERNIGHT: Clear" &&
+    check(renderedTitle == "Forecast 1" && renderedText == "OVERNIGHT: Clear" &&
           renderedPage.yellowSourceLineCount == 0,
           "first night is shown alone in white");
     handleForecastTouch(3, 0);
-    check(renderedTitle == "Forecast 2-3/14" &&
+    check(renderedTitle == "Forecast 2" &&
           renderedText == "Tuesday: Sunny\n\n\nTuesday NIGHT: Clear" &&
           renderedPage.yellowSourceLineCount == 1,
           "a night-first sequence starts its next page with entries two and three");
     handleForecastTouch(2, 0);
-    check(renderedTitle == "Forecast 1/14", "previous returns to the first night");
+    check(renderedTitle == "Forecast 1", "previous returns to the first night");
     handleForecastTouch(2, 0);
-    check(renderedTitle == "Forecast 14/14" && renderedPage.yellowSourceLineCount == 1,
+    check(renderedTitle == "Forecast 8" && renderedPage.yellowSourceLineCount == 1,
           "an unpaired final day remains reachable when wrapping backward");
     handleForecastTouch(3, 0);
-    check(renderedTitle == "Forecast 1/14", "next wraps from the final day");
+    check(renderedTitle == "Forecast 1", "next wraps from the final day");
 
     forecasts[0] = "Monday: Sunny overnight";
     forecastAvailable[1] = false;
@@ -208,31 +207,31 @@ int main()
     forecasts[1] = "Monday Night: Rain";
     forecastAvailable[1] = true;
     refreshForecastResults();
-    check(renderedTitle == "Forecast 1-2/14" &&
+    check(renderedTitle == "Forecast 1" &&
           renderedText == "Monday: Sunny overnight\n\n\nMonday Night: Rain",
           "partner arrival automatically completes the displayed pair");
     forecastAvailable[1] = false;
     refreshForecastResults();
     handleForecastTouch(3, 0);
-    check(renderedTitle == "Forecast 2/14" && renderedText == "Loading...",
+    check(renderedTitle == "Forecast 2" && renderedText == "Loading...",
           "next can browse to a partner still loading without skipping it");
     forecastAvailable[1] = true;
     refreshForecastResults();
-    check(renderedTitle == "Forecast 2/14" && renderedText == "Monday Night: Rain",
+    check(renderedTitle == "Forecast 2" && renderedText == "Monday Night: Rain",
           "a pending forecast appears when its feed arrives");
     handleForecastTouch(2, 0);
-    check(renderedTitle == "Forecast 1-2/14" &&
+    check(renderedTitle == "Forecast 1" &&
           renderedText == "Monday: Sunny overnight\n\n\nMonday Night: Rain",
           "previous reunites the day and night after the feed arrives");
 
     forecasts[1] = "Tuesday: Sunny";
     forecasts[2] = "Tuesday Night: Clear";
     refreshForecastResults();
-    check(renderedTitle == "Forecast 1/14", "consecutive day entries are not paired");
+    check(renderedTitle == "Forecast 1", "consecutive day entries are not paired");
     handleForecastTouch(3, 0);
-    check(renderedTitle == "Forecast 2-3/14", "consecutive day entry remains accessible");
+    check(renderedTitle == "Forecast 2", "consecutive day entry remains accessible");
     handleForecastTouch(2, 0);
-    check(renderedTitle == "Forecast 1/14", "previous preserves an unpaired day");
+    check(renderedTitle == "Forecast 1", "previous preserves an unpaired day");
 
     forecasts[0] = "Tonight: Clear";
     forecasts[12] = "Saturday: Sunny";
@@ -243,7 +242,7 @@ int main()
     handleForecastTouch(2, 0);
     check(renderedText == "Loading previous forecast...", "previous waits for missing feeds");
     handleForecastTouch(3, 0);
-    check(renderedTitle == "Forecast 1/14" && renderedText == "Tonight: Clear",
+    check(renderedTitle == "Forecast 1" && renderedText == "Tonight: Clear",
           "next cancels a pending previous request without advancing");
     handleForecastTouch(2, 0);
     forecastAvailable[13] = true;
@@ -255,9 +254,39 @@ int main()
     check(renderedText == "Previous forecast unavailable", "empty previous feed is visible");
     forecasts[12] = "Saturday: Sunny";
     refreshForecastResults();
-    check(renderedTitle == "Forecast 13-14/14" &&
+    check(renderedTitle == "Forecast 8" &&
           renderedText == "Saturday: Sunny\n\n\nSaturday Night: Rain",
           "previous resumes automatically when both feeds arrive");
+
+    for (int i = 1; i < 12; ++i)
+        forecastAvailable[i] = false;
+    drawForecastScreen();
+    handleForecastTouch(2, 0);
+    check(renderedTitle == "Forecast 8" &&
+          renderedText == "Saturday: Sunny\n\n\nSaturday Night: Rain",
+          "backward wrap estimates missing intermediate forecast pairs");
+    handleForecastTouch(3, 0);
+    check(renderedTitle == "Forecast 1", "next resets the estimated wrap number");
+
+    forecasts[0] = "Monday: Sunny";
+    forecasts[1] = "Monday Night: Clear";
+    forecasts[2] = "Tuesday: Sunny";
+    forecasts[3] = "Tuesday Night: Clear";
+    forecastAvailable[1] = false;
+    forecastAvailable[2] = true;
+    forecastAvailable[3] = true;
+    drawForecastScreen();
+    handleForecastTouch(3, 0);
+    check(renderedTitle == "Forecast 2" && renderedText == "Loading...",
+          "a loading entry advances one page");
+    forecastAvailable[1] = true;
+    refreshForecastResults();
+    handleForecastTouch(3, 0);
+    check(renderedTitle == "Forecast 3" &&
+          renderedText == "Tuesday: Sunny\n\n\nTuesday Night: Clear",
+          "page numbers continue sequentially after a late partner arrives");
+    for (int i = 0; i < 14; ++i)
+        forecastAvailable[i] = true;
 
     state.currentScreen = SCREEN_HOME;
     enterForecastScreen();

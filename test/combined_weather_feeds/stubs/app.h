@@ -24,6 +24,7 @@ enum Screen
     SCREEN_WIND_DAILY,
     SCREEN_WIND_DIRECTION,
     SCREEN_CLOUDS,
+    SCREEN_CLOUD_LEVELS,
     SCREEN_BAROMETER,
     SCREEN_BAROMETER_HISTORY,
     SCREEN_BAROMETER_TREND,
@@ -169,6 +170,10 @@ void enterCloudsScreen();
 void drawCloudsScreen();
 void refreshCloudsResults();
 void handleCloudsTouch(int, int);
+void enterCloudLevelsScreen();
+void drawCloudLevelsScreen();
+void refreshCloudLevelsResults();
+void handleCloudLevelsTouch(int, int);
 
 void enterTemperaturesScreen();
 void drawTemperaturesScreen();

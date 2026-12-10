@@ -3,6 +3,7 @@
 #include "screens/snapshot_history_page.h"
 #include "widgets/line_chart_widget.h"
 #include "screens/clouds_history.h"
+#include "screens/cloud_levels_history.h"
 #include "screens/precipitation_daily_history.h"
 #include "screens/degree_days_history.h"
 #include "screens/hourly_forecast.h"
@@ -32,6 +33,7 @@ static size_t trendDraws = 0;
 static bool pressureForecastTest = false;
 static double pressureForecastDivider = NAN;
 static size_t cloudDraws = 0;
+static size_t cloudLevelsDraws = 0;
 static double cloudDivider = NAN;
 static size_t dailyForecastDraws = 0;
 static double dailyDivider = NAN;
@@ -251,6 +253,24 @@ bool drawBarLineChartWidget(const LineChartWidgetOptions &chart,
               std::fabs(cloudCover[i].y - CLOUDS_MEAN[i]) < 0.00001 &&
               std::fabs(sunshine[i].y - CLOUDS_SUNSHINE[i]) < 0.00001,
               "cloud renderer preserves supplied sunshine and mean cover values and centers");
+    return true;
+}
+
+bool drawBarLinesChartWidget(const LineChartWidgetOptions &chart,
+                             const LineChartSeries *series, size_t count, double width)
+{
+    checkChartPanel(chart);
+    ++cloudLevelsDraws;
+    check(count == 4 && width == 2700 && chart.minimumY == 0 && chart.maximumY == 100 &&
+          chart.maximumX - chart.minimumX == 96 * 3600 && chart.lineColor == CYD_WHITE,
+          "cloud levels uses a four-day fixed percentage chart");
+    const uint16_t colors[] = {CYD_WHITE, CYD_BLUE, CYD_GREEN, CYD_RED};
+    const double values[] = {60, 10, 20, 30};
+    for (size_t s = 0; s < 4; ++s)
+        check(series[s].pointCount == 96 && series[s].color == colors[s] &&
+              series[s].points[0].x == chart.minimumX + 1800 &&
+              series[s].points[0].y == values[s] && std::isnan(series[s].points[1].y),
+              "cloud levels preserves series colors, values, and missing hours");
     return true;
 }
 
@@ -701,6 +721,29 @@ int main()
     refreshHistoryChartData(cloudPage, trends, status, false);
     check(cloudDraws == 3 && graphics.printed.back() == "No cloud/sunshine readings",
           "empty Clouds shows an explicit message without claiming a past-only window");
+    static const HistoryChartSeries levelsSeries[] = {
+        {"pages4.om-cloudlevels", HistoryAggregation::Average, CYD_WHITE, "Overall"},
+        {"pages4.om-cloudlevels", HistoryAggregation::Average, CYD_BLUE, "Low"},
+        {"pages4.om-cloudlevels", HistoryAggregation::Average, CYD_GREEN, "Mid"},
+        {"pages4.om-cloudlevels", HistoryAggregation::Average, CYD_RED, "High"},
+    };
+    const HistoryChartPage levelsPage = {
+        "Cloud Levels", levelsSeries, 4, 96 * 3600, 3600, "96 hours", " %",
+        0, 0, true, humidityScale, HistoryChartStyle::CloudLevels,
+    };
+    static SnapshotHistoryResult levels[4];
+    check(!parseCloudLevelsHistory(
+        "[{\"ts\":\"2026120800\",\"cloud_cover\":60,\"cloud_cover_low\":10,"
+        "\"cloud_cover_mid\":20,\"cloud_cover_high\":30}]", levels),
+        "parse cloud levels renderer fixture");
+    drawHistoryChartFrame(levelsPage);
+    ++status.revision;
+    refreshHistoryChartData(levelsPage, levels, status, false);
+    check(cloudLevelsDraws == 1 &&
+          std::find(graphics.printed.begin(), graphics.printed.end(), "12/08 00:00") != graphics.printed.end() &&
+          std::find(graphics.printed.begin(), graphics.printed.end(), "12/11 23:00") != graphics.printed.end() &&
+          std::find(graphics.printed.begin(), graphics.printed.end(), "96 hours") != graphics.printed.end(),
+          "cloud levels renders all four calendar days with labels");
     static const HistoryChartSeries precipitationSeries[] = {
         {"pages.om-precip", HistoryAggregation::Average, CYD_CYAN, "Rain"},
         {"pages.om-precip", HistoryAggregation::Average, CYD_MAGENTA, "Showers"},

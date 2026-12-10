@@ -86,6 +86,18 @@ static void drawHistorySummary(const HistoryChartPage &page,
         gfx->setTextColor(COLOR_TEXT);
         return;
     }
+    if (page.style == HistoryChartStyle::CloudLevels)
+    {
+        for (size_t i = 0; i < page.seriesCount; ++i)
+        {
+            gfx->setTextColor(page.series[i].color);
+            gfx->print(page.series[i].label);
+            gfx->print("  ");
+        }
+        gfx->setTextColor(COLOR_TEXT);
+        gfx->print("(%)");
+        return;
+    }
     if (page.style == HistoryChartStyle::DegreeDays)
     {
         for (size_t i = 0; i < page.seriesCount; ++i)
@@ -202,6 +214,7 @@ static void refreshHistoryChartResults(const HistoryChartPage &page,
     const bool pressureForecast = page.style == HistoryChartStyle::PressureForecastTrendBars;
     const bool trendBars = page.style == HistoryChartStyle::PressureTrendBars || pressureForecast;
     const bool clouds = page.style == HistoryChartStyle::CloudBarsLine;
+    const bool cloudLevels = page.style == HistoryChartStyle::CloudLevels;
     const bool precipitation = page.style == HistoryChartStyle::DailyPrecipitationBars;
     const bool degreeDays = page.style == HistoryChartStyle::DegreeDays;
     const bool forecastLine = page.style == HistoryChartStyle::DailyForecastLine;
@@ -319,8 +332,8 @@ static void refreshHistoryChartResults(const HistoryChartPage &page,
                 if (bucket.count)
                     maximum = max(maximum, bucket.value(window.aggregation));
         }
-        std::unique_ptr<LineChartPoint[]> points[3];
-        LineChartSeries series[3];
+        std::unique_ptr<LineChartPoint[]> points[4];
+        LineChartSeries series[4];
         size_t pointBytes = 0;
         for (size_t s = 0; s < page.seriesCount; ++s)
         {
@@ -368,7 +381,7 @@ static void refreshHistoryChartResults(const HistoryChartPage &page,
         chart.minimumX = static_cast<double>(window.startUtc);
         chart.maximumX = static_cast<double>(window.endUtc);
         chart.minimumY = page.zeroBasedY ? 0.0 : minimum - page.yPadding;
-        chart.maximumY = clouds ? 100.0 : precipitation ? 24.0 : maximum + page.yPadding;
+        chart.maximumY = clouds || cloudLevels ? 100.0 : precipitation ? 24.0 : maximum + page.yPadding;
         if (isfinite(referenceLineY))
         {
             chart.minimumY = min(chart.minimumY, referenceLineY - page.yPadding);
@@ -429,6 +442,9 @@ static void refreshHistoryChartResults(const HistoryChartPage &page,
             ? drawFloatingBarLineChartWidget(chart, points[0].get(), points[1].get(),
                                              points[2].get(), window.buckets.size(),
                                              window.bucketSeconds, page.series[2].color)
+            : cloudLevels
+            ? drawBarLinesChartWidget(chart, series, page.seriesCount,
+                                      window.bucketSeconds * 0.75)
             : precipitation
             ? drawPrecipitationChartWidget(chart, points[0].get(), points[1].get(),
                                            points[2].get(), window.buckets.size(),
@@ -484,9 +500,24 @@ static void refreshHistoryChartResults(const HistoryChartPage &page,
             gfx->setCursor(SCREEN_WIDTH - 42, NAV_Y - 18);
             gfx->print("24:00");
         }
+        else if (cloudLevels)
+        {
+            const time_t first = static_cast<time_t>(window.startUtc);
+            const time_t last = static_cast<time_t>(window.endUtc - 3600);
+            struct tm calendar;
+            char label[24];
+            gfx->setCursor(12, NAV_Y - 18);
+            if (gmtime_r(&first, &calendar) &&
+                strftime(label, sizeof(label), "%m/%d %H:%M", &calendar))
+                gfx->print(label);
+            gfx->setCursor(SCREEN_WIDTH - 84, NAV_Y - 18);
+            if (gmtime_r(&last, &calendar) &&
+                strftime(label, sizeof(label), "%m/%d %H:%M", &calendar))
+                gfx->print(label);
+        }
         else
             drawHistoryTimes(window, daily);
-        const String count = hourlyForecast ? String(window.buckets.size()) + " hours" :
+        const String count = cloudLevels || hourlyForecast ? String(window.buckets.size()) + " hours" :
             trendBars ? String(window.buckets.size()) + " bars" :
             floatingBars ? String(pairedDays) + "/" +
                 String(window.buckets.size()) + " days" :

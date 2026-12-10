@@ -27,6 +27,7 @@ void refreshCloudsResults()
 void drawCloudsScreen()
 {
     drawSnapshotHistoryPage(cloudsPage(), "pages.om-sun", nullptr);
+    drawNav3("Levels");
 }
 
 void enterCloudsScreen()
@@ -39,4 +40,6 @@ void handleCloudsTouch(int x, int y)
 {
     if (navPressed1(x, y))
         enterDetailsScreen();
+    else if (navPressed3(x, y))
+        enterCloudLevelsScreen();
 }

@@ -33,6 +33,7 @@ enum Screen
     SCREEN_WIND_DAILY,
     SCREEN_WIND_DIRECTION,
     SCREEN_CLOUDS,
+    SCREEN_CLOUD_LEVELS,
     SCREEN_TEMPERATURES,
     SCREEN_TEMPERATURE_HISTORY,
     SCREEN_TEMPERATURE_DAILY,
@@ -236,6 +237,10 @@ void leaveWindDirectionScreen();
 // clouds_screen.cpp
 void drawCloudsScreen();
 void enterCloudsScreen();
+void drawCloudLevelsScreen();
+void enterCloudLevelsScreen();
+void handleCloudLevelsTouch(int x, int y);
+void refreshCloudLevelsResults();
 void handleCloudsTouch(int x, int y);
 void refreshCloudsResults();
 

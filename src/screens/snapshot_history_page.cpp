@@ -2,12 +2,13 @@
 #include "screens/snapshot_history_page.h"
 #include "screens/barometer_trend_history.h"
 #include "screens/clouds_history.h"
+#include "screens/cloud_levels_history.h"
 #include "screens/precipitation_daily_history.h"
 #include "screens/degree_days_history.h"
 #include "screens/hourly_forecast.h"
 #include "memory_diagnostics.h"
 
-static SnapshotHistoryResult snapshotHistories[PRESSURE_TREND_SERIES_COUNT];
+static SnapshotHistoryResult snapshotHistories[4];
 static NumericHistoryStatus snapshotStatus;
 static const char *snapshotFeed = nullptr;
 static const SnapshotHistoryField *snapshotFields = nullptr;
@@ -30,6 +31,7 @@ void refreshSnapshotHistoryPage(const HistoryChartPage &page)
     const bool trend = page.style == HistoryChartStyle::PressureTrendBars ||
         page.style == HistoryChartStyle::PressureForecastTrendBars;
     const bool clouds = page.style == HistoryChartStyle::CloudBarsLine;
+    const bool cloudLevels = page.style == HistoryChartStyle::CloudLevels;
     const bool precipitation = page.style == HistoryChartStyle::DailyPrecipitationBars;
     const bool degreeDays = page.style == HistoryChartStyle::DegreeDays;
     const bool hourlyTemperature = page.style == HistoryChartStyle::HourlyTemperatureBand;
@@ -54,6 +56,8 @@ void refreshSnapshotHistoryPage(const HistoryChartPage &page)
                 error = parseBarometerTrendHistory(payload.c_str(), snapshotHistories);
             else if (clouds)
                 error = parseCloudsHistory(payload.c_str(), snapshotHistories);
+            else if (cloudLevels)
+                error = parseCloudLevelsHistory(payload.c_str(), snapshotHistories);
             else if (precipitation)
                 error = parsePrecipitationDailyHistory(payload.c_str(), snapshotHistories);
             else if (degreeDays)
@@ -90,12 +94,15 @@ void refreshSnapshotHistoryPage(const HistoryChartPage &page)
     int64_t dailyEnd = 0;
     const int64_t now = static_cast<int64_t>(time(nullptr));
     const bool hourlyForecast = hourlyTemperature || hourlyHumidity;
-    const bool oldWindow = hourlyForecast
+    const bool oldWindow = cloudLevels && snapshotHistories[0].endUtc
+        ? !currentLocalForecastHour(now, dailyEnd) ||
+            dailyEnd < snapshotHistories[0].startUtc || dailyEnd >= snapshotHistories[0].endUtc
+        : hourlyForecast
         ? !currentLocalForecastHour(now, dailyEnd) ||
             dailyEnd < snapshotHistories[0].startUtc || dailyEnd >= snapshotHistories[0].endUtc
         : daily
         ? !completedHistoryEndUtc(now, dailyEnd) || dailyEnd > snapshotHistories[0].endUtc
-        : !clouds && !dailyForecast && !precipitation && !degreeDays && snapshotHistories[0].endUtc &&
+        : !clouds && !cloudLevels && !dailyForecast && !precipitation && !degreeDays && snapshotHistories[0].endUtc &&
             now > snapshotHistories[0].endUtc + page.bucketSeconds;
     const bool stale = snapshotStatus.state == NumericHistoryState::Failed ||
         WiFi.status() != WL_CONNECTED ||

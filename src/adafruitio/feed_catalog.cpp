@@ -119,6 +119,7 @@ const AdafruitIOFeedDefinition AIO_FEEDS[] = {
     {"pages.baro-trend", "Barometer Trend", "Barometer", AdafruitIOValueType::LongText, "hPa", true, AdafruitIORefreshPolicy::PagePeriodic},
     {"pages.baro-forecasttrend", "Barometer Forecast Trend", "Barometer", AdafruitIOValueType::LongText, "hPa", true, AdafruitIORefreshPolicy::PagePeriodic},
     {"pages.om-sun", "Clouds and Sunshine", "Clouds", AdafruitIOValueType::LongText, "%", true, AdafruitIORefreshPolicy::PagePeriodic, 60},
+    {"pages4.om-cloudlevels", "Hourly Cloud Levels", "Clouds", AdafruitIOValueType::LongText, "%", true, AdafruitIORefreshPolicy::PagePeriodic, 60},
     {"pages.prcp-line", "Daily Precipitation History", "Precipitation", AdafruitIOValueType::LongText, "in", true, AdafruitIORefreshPolicy::PagePeriodic},
     {"pages4.p07-humid", "Humidity Page Values", "Humidity", AdafruitIOValueType::LongText, "%", true, AdafruitIORefreshPolicy::PagePeriodic},
     {"pages.om-humid-avg", "Hourly Humidity and Seven Day Bounds", "Humidity", AdafruitIOValueType::LongText, "%", true, AdafruitIORefreshPolicy::PagePeriodic, 30},

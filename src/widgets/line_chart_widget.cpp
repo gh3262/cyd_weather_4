@@ -400,12 +400,20 @@ static bool drawChartWidget(const LineChartWidgetOptions &options,
     }
 
     if (barLine)
-        for (size_t i = 0; i < series[0].pointCount; ++i)
-            if (series[0].points[i].x != series[1].points[i].x)
+        for (size_t s = 1; s < seriesCount; ++s)
+        {
+            if (series[s].pointCount != series[0].pointCount)
             {
-                Serial.println("Bar line chart widget: mismatched X.");
+                Serial.println("Bar line chart widget: mismatched point counts.");
                 return false;
             }
+            for (size_t i = 0; i < series[0].pointCount; ++i)
+                if (series[0].points[i].x != series[s].points[i].x)
+                {
+                    Serial.println("Bar line chart widget: mismatched X.");
+                    return false;
+                }
+        }
 
     if (twoBarLine)
         for (size_t i = 0; i < series[0].pointCount; ++i)
@@ -721,6 +729,20 @@ bool drawBarLineChartWidget(const LineChartWidgetOptions &options,
         {line, pointCount, lineColor},
     };
     return drawChartWidget(options, series, 2, barWidth, 0, false, false, true);
+}
+
+bool drawBarLinesChartWidget(const LineChartWidgetOptions &options,
+                             const LineChartSeries *series, size_t seriesCount,
+                             double barWidth)
+{
+    if (!series || seriesCount < 2 || !isfinite(barWidth) || barWidth <= 0.0 ||
+        options.minimumY != 0.0 ||
+        !isfinite(barWidth / (options.maximumX - options.minimumX)))
+    {
+        Serial.println("Bar line chart widget: invalid series, width, or baseline.");
+        return false;
+    }
+    return drawChartWidget(options, series, seriesCount, barWidth, 0, false, false, true);
 }
 
 bool drawTwoBarLineChartWidget(const LineChartWidgetOptions &options,

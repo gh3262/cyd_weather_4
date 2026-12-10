@@ -812,6 +812,35 @@ int main()
     check(!drawBarLineChartWidget(options, sunshineBars, meanClouds, 3, 1, CYD_RED) &&
           graphics.rectangles.empty(), "negative sunshine bars reject before clearing");
     sunshineBars[1].y = 50;
+    LineChartPoint low[] = {{0.5, 10}, {1.5, 20}, {2.5, 30}};
+    LineChartPoint mid[] = {{0.5, 20}, {1.5, NAN}, {2.5, 40}};
+    LineChartPoint high[] = {{0.5, 30}, {1.5, 40}, {2.5, 50}};
+    const LineChartSeries levels[] = {
+        {sunshineBars, 3, CYD_WHITE}, {low, 3, CYD_BLUE},
+        {mid, 3, CYD_GREEN}, {high, 3, CYD_RED},
+    };
+    graphics.reset();
+    check(drawBarLinesChartWidget(options, levels, 4, 0.75),
+          "four-series cloud chart draws");
+    check(graphics.rectangles.size() == 3 &&
+          graphics.rectangles[1].color == CYD_WHITE &&
+          graphics.rectangles[2].color == CYD_WHITE,
+          "overall values render as white bars");
+    int blueLines = 0, greenLines = 0, redLines = 0;
+    for (const auto &line : graphics.lines)
+    {
+        blueLines += line.color == CYD_BLUE;
+        greenLines += line.color == CYD_GREEN;
+        redLines += line.color == CYD_RED;
+    }
+    check(blueLines == 2 && greenLines == 0 && redLines == 2,
+          "three independent colored lines break at missing values");
+    high[1].x = 1.6;
+    graphics.reset();
+    check(!drawBarLinesChartWidget(options, levels, 4, 0.75) && graphics.rectangles.empty(),
+          "unaligned fourth series is rejected before drawing");
+    high[1].x = 1.5;
+    graphics.reset();
     check(!drawBarLineChartWidget(options, sunshineBars, nullptr, 3, 1, CYD_RED) &&
           !drawBarLineChartWidget(options, sunshineBars, meanClouds, 3, 0, CYD_RED) &&
           graphics.rectangles.empty(), "missing line buffer and invalid bar width reject safely");

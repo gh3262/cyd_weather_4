@@ -176,6 +176,7 @@ static const ScreenDef screens[] = {
     /* SCREEN_WIND_DAILY */ { drawWindDailyScreen, handleWindDailyTouch, nullptr, refreshWindDailyResults, true },
     /* SCREEN_WIND_DIRECTION */ { drawWindDirectionScreen, handleWindDirectionTouch, nullptr, refreshWindDirectionResults, true },
     /* SCREEN_CLOUDS       */ { drawCloudsScreen, handleCloudsTouch, nullptr, refreshCloudsResults, true },
+    /* SCREEN_CLOUD_LEVELS */ { drawCloudLevelsScreen, handleCloudLevelsTouch, nullptr, refreshCloudLevelsResults, true },
     /* SCREEN_TEMPERATURES */ { drawTemperaturesScreen, handleTemperaturesTouch, nullptr,               refreshTemperaturesResults, true },
     /* SCREEN_TEMPERATURE_HISTORY */ { drawTemperatureHistoryScreen, handleTemperatureHistoryTouch, nullptr, refreshTemperatureHistoryResults, true },
     /* SCREEN_TEMPERATURE_DAILY */ { drawTemperatureDailyScreen, handleTemperatureDailyTouch, nullptr, refreshTemperatureDailyResults, true },
@@ -212,6 +213,7 @@ static bool isHistoryChartScreen(Screen screen)
         screen == SCREEN_BAROMETER_TREND ||
         screen == SCREEN_BAROMETER_FORECAST_TREND ||
         screen == SCREEN_CLOUDS ||
+        screen == SCREEN_CLOUD_LEVELS ||
         screen == SCREEN_DEGREE_DAYS ||
         screen == SCREEN_PRECIPITATION_DAILY ||
         screen == SCREEN_WIND_HISTORY ||

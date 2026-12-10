@@ -171,6 +171,7 @@ src/
     wind_direction_screen.cpp  12-hour compass dial and wind rose
     wind_history_screen.cpp    72-hour speed/gust chart
     clouds_screen.cpp, clouds_history.h  Daily cloud ranges and sunshine forecast
+    cloud_levels_screen.cpp, cloud_levels_history.h  Four-day hourly cloud levels
     snapshot_history_page.*   Shared combined-feed history loading/refresh
     astronomical_screen.cpp, alerts_screen.cpp (list, details, full text)
     System screens:
@@ -585,7 +586,8 @@ produces a logged error and an explanatory Details message, not a truncated list
 | Wind Direction | Back | — | Daily | Speed | Home |
 | Wind History | Back | Dir | — | Daily | Home |
 | Daily Wind | Back | Dir | — | Speed | Home |
-| Clouds | Back | — | — | — | Home |
+| Clouds | Back | — | Levels | — | Home |
+| Cloud Levels | Back | — | — | — | Home |
 | Temperatures | Back | Daily | Hourly | History | Home |
 | Temperature History (72 hours) | Back | Daily | — | Hourly | Home |
 | Daily Temperatures (28 days) | Back | Hourly | — | History | Home |
@@ -617,7 +619,10 @@ A nighttime entry without a preceding day appears on its own. Night is detected
 case-insensitively from "night" in the first two words, such as "Tonight",
 "Overnight", or "Tuesday Night". An unmatched day also remains visible alone.
 Previous and Next browse the groups across `nws.00`–`nws.13`, wrapping at either
-end; Today returns to `nws.00`. Back returns to Home or Summary, whichever
+end; Today returns to `nws.00`. The header counts forecast pages from 1.
+When wrapping backward before earlier forecasts have loaded, the last page
+number is estimated assuming unknown entries form day/night pairs.
+Back returns to Home or Summary, whichever
 opened Forecast. Loading and unavailable entries are shown
 explicitly. When a group exceeds 12 lines, a small arrow appears at the bottom
 right; tap the text to page down (it wraps to the top). Forecast loads
@@ -777,6 +782,14 @@ An empty array shows no readings. Loading, memory-failure, retry, and offline
 behavior use the shared snapshot-history page. Staleness uses feed receipt age
 (two hours, or two polling intervals), not forecast dates. No raw numeric history is requested.
 Back returns to Details; Home returns Home.
+
+**Clouds > Levels** charts the `pages4.om-cloudlevels` snapshot over four local
+calendar days (96 hourly slots). White bars show overall cloud cover; blue,
+green, and red lines show low, mid, and high cloud cover respectively, on a
+fixed 0-100% scale. Timestamps use local `YYYYMMDDHH` calendar hours without
+time-zone shifts; missing hours or null values leave gaps. The feed is fetched
+on entry and refreshed hourly while the page is open. Invalid updates retain
+the previous chart marked Stale. Back returns to Clouds.
 
 Barometer uses a monospaced three-column table with cyan **Time**, **Pressure**,
 and **Trend** headers. Its rows show Current, 1 Hour, 2 Hours, 6 Hours, 12 Hours,

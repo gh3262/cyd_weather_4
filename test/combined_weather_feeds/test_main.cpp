@@ -16,6 +16,7 @@
 #include "screens/hourly_forecast.h"
 #include "screens/barometer_trend_history.h"
 #include "screens/clouds_history.h"
+#include "screens/cloud_levels_history.h"
 #include "clouds_fixture.h"
 #include "humidity_hourly_fixture.h"
 #include "temperature_daily_fixture.h"
@@ -105,7 +106,7 @@ private:
     std::map<void *, size_t> sizes;
 };
 
-static SnapshotHistoryResult displayed[3];
+static SnapshotHistoryResult displayed[4];
 static NumericHistoryStatus displayedStatus;
 static bool displayedStale = false;
 static uint32_t displayedWindow = 0;
@@ -173,6 +174,7 @@ void drawCurrentScreen()
     case SCREEN_BAROMETER_TREND: drawBarometerTrendScreen(); break;
     case SCREEN_BAROMETER_FORECAST_TREND: drawBarometerForecastTrendScreen(); break;
     case SCREEN_CLOUDS: drawCloudsScreen(); break;
+    case SCREEN_CLOUD_LEVELS: drawCloudLevelsScreen(); break;
     case SCREEN_ASTRONOMICAL: drawAstronomicalScreen(); break;
     case SCREEN_AQI: drawAqiScreen(); break;
     case SCREEN_HUMIDITY: drawHumidityScreen(); break;
@@ -283,7 +285,7 @@ static const char *parsePayload(const std::string &key, const char *payload)
     if (key == "pages4.p03-wind") return parseWindPageValues(payload, wind);
     if (key == "pages.p04-baro") return parseBarometerPageValues(payload, barometer);
     if (key == "pages4.p05-astro") return parseAstronomicalPageValues(payload, astronomical, daylight);
-    SnapshotHistoryResult histories[3];
+    SnapshotHistoryResult histories[4];
     if (key == "pages.baro-trend" || key == "pages.baro-forecasttrend")
         return parseBarometerTrendHistory(payload, histories);
     if (key == "pages.om-temp")
@@ -292,6 +294,8 @@ static const char *parsePayload(const std::string &key, const char *payload)
         return parseTemperatureHourlyForecast(payload, histories);
     if (key == "pages.om-sun")
         return parseCloudsHistory(payload, histories);
+    if (key == "pages4.om-cloudlevels")
+        return parseCloudLevelsHistory(payload, histories);
     if (key == "pages.om-precip")
         return parsePrecipitationDailyHistory(payload, histories);
     if (key == "pages.om-hdd")
@@ -886,6 +890,38 @@ int main(int argc, char **argv)
     setenv("TZ", "CST6CDT,M3.2.0,M11.1.0", 1);
     tzset();
 #endif
+    if (argc == 2 && std::strcmp(argv[1], "--cloud-levels-only") == 0)
+    {
+        check(adafruitIOManager.begin(), "fake manager starts");
+        cache("pages.om-sun", CLOUDS_SNAPSHOT);
+        enterCloudsScreen();
+        check(navLabels[2] == "Levels", "Clouds offers Levels navigation");
+        cache("pages4.om-cloudlevels",
+              "[{\"ts\":\"2026120800\",\"cloud_cover\":60,\"cloud_cover_low\":10,"
+              "\"cloud_cover_mid\":20,\"cloud_cover_high\":30}]");
+        handleCloudsTouch(3, 0);
+        assertOnlyFeed("pages4.om-cloudlevels", 60);
+        check(state.currentScreen == SCREEN_CLOUD_LEVELS &&
+              displayedStyle == HistoryChartStyle::CloudLevels &&
+              displayedStatus.state == NumericHistoryState::Ready &&
+              displayed[0].buckets.size() == 96 &&
+              displayed[0].buckets[0].latest == 60 &&
+              displayed[1].buckets[0].latest == 10 &&
+              displayed[2].buckets[0].latest == 20 &&
+              displayed[3].buckets[0].latest == 30,
+              "Levels opens its four-series hourly snapshot");
+        cache("pages4.om-cloudlevels", "[{\"ts\":\"invalid\"}]");
+        refreshCloudLevelsResults();
+        check(displayedStatus.state == NumericHistoryState::Failed &&
+              displayedStatus.hasData && displayedStale &&
+              displayed[0].buckets[0].latest == 60,
+              "invalid updates retain prior data as stale");
+        handleCloudLevelsTouch(1, 0);
+        assertOnlyFeed("pages.om-sun", 60);
+        check(state.currentScreen == SCREEN_CLOUDS, "Levels Back returns to Clouds");
+        std::printf("PASS: %zu cloud levels integration checks\n", checks);
+        return 0;
+    }
     if (argc == 2 && std::strcmp(argv[1], "--temperature-only") == 0)
     {
         check(adafruitIOManager.begin(), "fake manager starts");

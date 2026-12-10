@@ -90,6 +90,7 @@ struct SnapshotHistoryField
 };
 
 static const size_t SNAPSHOT_HISTORY_BUCKETS = 72;
+static const size_t CLOUD_LEVEL_HISTORY_BUCKETS = 96;
 
 struct SnapshotHistoryBucket
 {
@@ -116,7 +117,7 @@ public:
     const SnapshotHistoryBucket &back() const { return _storage[_size - 1]; }
 
 private:
-    std::array<SnapshotHistoryBucket, SNAPSHOT_HISTORY_BUCKETS> _storage = {};
+    std::array<SnapshotHistoryBucket, CLOUD_LEVEL_HISTORY_BUCKETS> _storage = {};
     size_t _size = 0;
 };
 

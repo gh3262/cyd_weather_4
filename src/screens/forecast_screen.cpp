@@ -29,6 +29,7 @@ struct ForecastView
 };
 
 static size_t forecastIndex = 0;
+static size_t forecastPageNumber = 1;
 static ForecastView forecastView;
 static size_t forecastFirstLine = 0;
 static size_t forecastLineCount = 0;
@@ -158,17 +159,30 @@ static ForecastView readForecastView()
     return view;
 }
 
+static size_t estimateForecastPageNumber(size_t targetIndex)
+{
+    size_t pageNumber = 1;
+    for (size_t index = 0; index < targetIndex; ++pageNumber)
+    {
+        String current;
+        const ForecastFeedStatus currentStatus = readForecastFeed(index, current);
+        bool paired = currentStatus == ForecastFeedStatus::Loading;
+        if (currentStatus == ForecastFeedStatus::Ready && !isNightForecast(current))
+        {
+            String next;
+            const ForecastFeedStatus nextStatus = readForecastFeed(index + 1, next);
+            paired = nextStatus == ForecastFeedStatus::Loading ||
+                     (nextStatus == ForecastFeedStatus::Ready && isNightForecast(next));
+        }
+        index += paired && index + 1 < targetIndex ? 2 : 1;
+    }
+    return pageNumber;
+}
+
 static TextBlockPage forecastPage()
 {
-    if (forecastView.entries == 2)
-        snprintf(forecastTitle, sizeof(forecastTitle), "Forecast %u-%u/%u",
-                 static_cast<unsigned>(forecastIndex + 1),
-                 static_cast<unsigned>(forecastIndex + 2),
-                 static_cast<unsigned>(FORECAST_COUNT));
-    else
-        snprintf(forecastTitle, sizeof(forecastTitle), "Forecast %u/%u",
-                 static_cast<unsigned>(forecastIndex + 1),
-                 static_cast<unsigned>(FORECAST_COUNT));
+    snprintf(forecastTitle, sizeof(forecastTitle), "Forecast %u",
+             static_cast<unsigned>(forecastPageNumber));
     TextBlockPage page = {
         forecastTitle,
         COLOR_BACKGROUND,
@@ -247,6 +261,12 @@ static void showPreviousForecast()
         return;
     }
     pendingPrevious = false;
+    if (forecastIndex == 0)
+        forecastPageNumber = estimateForecastPageNumber(start);
+    else if (start == 0)
+        forecastPageNumber = 1;
+    else if (forecastPageNumber > 1)
+        --forecastPageNumber;
     forecastIndex = start;
     drawForecastPage();
 }
@@ -262,6 +282,10 @@ static void showNextForecast()
     const size_t advance = forecastView.ready && !forecastView.waitingForNext
         ? forecastView.entries : 1;
     forecastIndex = (forecastIndex + advance) % FORECAST_COUNT;
+    if (forecastIndex == 0)
+        forecastPageNumber = 1;
+    else
+        ++forecastPageNumber;
     loadForecasts(forecastIndex, FORECAST_PREFETCH + 1, true);
     drawForecastPage();
 }
@@ -270,6 +294,7 @@ static void showTodayForecast()
 {
     pendingPrevious = false;
     forecastIndex = 0;
+    forecastPageNumber = 1;
     loadForecasts(0, FORECAST_PREFETCH + 1, true);
     drawForecastPage();
 }
@@ -292,6 +317,7 @@ void drawForecastScreen()
     loadForecasts(0, FORECAST_INITIAL_LOAD, true);
 
     forecastIndex = 0;
+    forecastPageNumber = 1;
     forecastScrollable = false;
     drawForecastPage();
 }

@@ -32,6 +32,7 @@ enum class HistoryChartStyle
     PressureTrendBars,
     PressureForecastTrendBars,
     CloudBarsLine,
+    CloudLevels,
     DailyPrecipitationBars,
     DegreeDays,
     HourlyTemperatureBand,
@@ -41,7 +42,7 @@ enum class HistoryChartStyle
 struct HistoryChartPage
 {
     const char *title;
-    // Up to two numeric-history series, or three snapshot series.
+    // Up to two numeric-history series, or four snapshot series.
     const HistoryChartSeries *series;
     size_t seriesCount;
     uint32_t windowSeconds;

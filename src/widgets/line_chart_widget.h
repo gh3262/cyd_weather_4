@@ -85,6 +85,11 @@ bool drawBarLineChartWidget(const LineChartWidgetOptions &options,
                             const LineChartPoint *bars, const LineChartPoint *line,
                             size_t pointCount, double barWidth, uint16_t lineColor);
 
+// One zero-based bar series followed by one or more independent lines.
+bool drawBarLinesChartWidget(const LineChartWidgetOptions &options,
+                             const LineChartSeries *series, size_t seriesCount,
+                             double barWidth);
+
 // Two zero-based bar series with an independent line drawn on top.
 bool drawTwoBarLineChartWidget(const LineChartWidgetOptions &options,
                                const LineChartPoint *first, const LineChartPoint *second,
