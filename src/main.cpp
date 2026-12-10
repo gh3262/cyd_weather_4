@@ -6,6 +6,7 @@
 #include "battery/battery_history.h"
 #include "screens/history_chart_page.h"
 #include "memory_diagnostics.h"
+#include "temperature_sensor.h"
 #include "touch_press_settler.h"
 #include "wifi/wifi_connection.h"
 
@@ -56,6 +57,7 @@ void setup()
         }
     }
 
+    temperatureSensorInit();
     showSplash("CYD Weather Display");
 
     if (!soundInit())
@@ -271,9 +273,12 @@ static void pollCurrentScreen()
         return;
     lastPoll = millis();
 
-    // Fact rotation is time-based even when the feed cache has not changed.
+    // Sensor readings and fact rotation change independently of the feed cache.
     if (state.currentScreen == SCREEN_HOME)
+    {
+        refreshHomeTemperature();
         refreshHomeFact();
+    }
 
     static uint32_t lastRevision = 0;
     const uint32_t revision = adafruitIOManager.getCacheRevision();
@@ -341,6 +346,7 @@ static void logTouchPosition(const char *phase, int x, int y)
 
 void loop()
 {
+    temperatureSensorUpdate();
     int x, y;
     static bool touchArmed = true;
     static unsigned long lastTouchMs = 0;
@@ -423,6 +429,7 @@ void loop()
         if (backlightSleeping)
         {
             backlightOn();
+            ledSetEnabled(true);
             backlightSleeping = false;
             // Consume the entire wake press, including a held finger.
             touchArmed = false;
@@ -487,6 +494,7 @@ void loop()
             now - lastTouchActivityMs >= BACKLIGHT_IDLE_TIMEOUT_MS)
         {
             backlightOff();
+            ledSetEnabled(false);
             backlightSleeping = true;
         }
     }

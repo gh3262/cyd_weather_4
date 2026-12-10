@@ -46,6 +46,10 @@
 // ====================================================
 #define BATTERY_ADC 34
 // ====================================================
+// DS18B20 Temperature Sensor
+// ====================================================
+#define TEMPERATURE_SENSOR_PIN 25
+// ====================================================
 // RGB Status LED
 // Common-Anode
 // LOW  = ON
@@ -54,6 +58,8 @@
 #define LED_RED     22
 #define LED_GREEN   16
 #define LED_BLUE    17
+// Single WS2812-compatible NeoPixel data input
+#define NEOPIXEL_PIN 32
 // ====================================================
 // Common Colors (RGB565)
 // ====================================================

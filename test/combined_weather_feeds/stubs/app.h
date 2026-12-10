@@ -44,6 +44,7 @@ static const uint16_t CYD_BLACK = 0x0000;
 static const uint16_t CYD_GREEN = 0x07e0;
 static const uint16_t CYD_YELLOW = 0xffe0;
 static const uint16_t CYD_RED = 0xf800;
+static const uint16_t CYD_BLUE = 0x001f;
 static const uint16_t CYD_NAVY = 0x000f;
 static const uint16_t CYD_SKY_BLUE = 0x867f;
 static const uint16_t COLOR_TEXT = 0xffff;

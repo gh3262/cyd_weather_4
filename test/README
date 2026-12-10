@@ -1,6 +1,23 @@
 
 This directory is intended for PlatformIO Test Runner and project tests.
 
+DS18B20 temperature sensor native tests
+---------------------------------------
+Checks conversion timing, Fahrenheit output, timer rollover, read errors, and
+recovery.
+
+python -m ziglang c++ -std=c++11 -Wall -Wextra -Werror -Itest\temperature_sensor\stubs -Iinclude -Isrc src\temperature_sensor.cpp test\temperature_sensor\test_main.cpp -o "$env:TEMP\cyd-temperature-sensor-tests.exe"
+if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-temperature-sensor-tests.exe" }
+
+Status LED native tests
+-----------------------
+Checks onboard and NeoPixel color mirroring, initialization, repeated colors,
+sleep and wake (including status changes while asleep), and NeoPixel allocation
+failure.
+
+python -m ziglang c++ -std=c++11 -Wall -Wextra -Werror -Itest\status_led\stubs -Iinclude src\cyd_led.cpp test\status_led\test_main.cpp -o "$env:TEMP\cyd-status-led-tests.exe"
+if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-status-led-tests.exe" }
+
 Random facts and Home native tests
 ---------------------------------
 Checks unavailable/blank feeds, selection across all sources, delayed arrival,
@@ -37,6 +54,8 @@ values, and separation from other Home redraws. Also checks the first three
 colored entries from the Home outlook feed, truncation, and widget bounds.
 Also checks the Home widget shortcuts, their boundaries, and separation from
 the alert and random-fact touch areas.
+Checks the orange sensor temperature beside the outdoor temperature, independent
+updates, missing readings, and fitting long temperatures into the available area.
 
 python -m ziglang c++ -std=c++11 -Wall -Wextra -Werror -Itest\random_facts\stubs -Itest\numeric_history\stubs -Iinclude -Isrc "-I.pio\libdeps\esp32dev\ArduinoJson\src" src\adafruitio\random_facts.cpp src\screens\home_screen.cpp src\screens\weather_outlook_data.cpp src\screens\wind_direction_stats.cpp src\widgets\thermometer_widget.cpp src\widgets\wind_widget.cpp src\widgets\barometer_widget.cpp test\barometer_widget\test_main.cpp -o "$env:TEMP\cyd-barometer-widget-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-barometer-widget-tests.exe" }
@@ -165,6 +184,8 @@ layering, clipping, outside-range omission, and invalid reference values.
 Pressure day-boundary checks cover full-height blue noons and red midnights,
 moving Trend windows, fixed Forecast positions, missing buckets, daylight-saving
 transitions, and separation from other chart styles.
+Hourly noon-reference checks cover blue full-height placement over the band,
+Y-scale gutters, missing readings, and off-plot/invalid reference values.
 
 From the repository root, using an installed C++11 compiler (PowerShell):
 

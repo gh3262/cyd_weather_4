@@ -7,6 +7,7 @@
 #include "widgets/wind_widget.h"
 #include "widgets/barometer_widget.h"
 #include "screens/wind_direction_stats.h"
+#include "temperature_sensor.h"
 
 #include <Fonts/FreeSans18pt7b.h>
 #include <ctype.h>
@@ -61,6 +62,7 @@ static const int HOME_ALERT_BUTTON_Y =
     (HOME_ALERT_AREA_TOP + HOME_ALERT_AREA_BOTTOM - HOME_ALERT_BUTTON_H) / 2;
 
 static String lastRenderedTemperature;
+static String lastRenderedSensorTemperature;
 static String lastRenderedWeather;
 static long renderedAlertCount = -1;
 static bool invalidPressureLogged = false;
@@ -421,9 +423,19 @@ void refreshHomeTemperature()
         temperature += " F";
     }
 
-    if (temperature == lastRenderedTemperature)
+    float sensorFahrenheit;
+    String sensorTemperature = "-- F";
+    if (temperatureSensorFahrenheit(sensorFahrenheit))
+    {
+        sensorTemperature = String(static_cast<long>(lroundf(sensorFahrenheit)));
+        sensorTemperature += " F";
+    }
+
+    if (temperature == lastRenderedTemperature &&
+        sensorTemperature == lastRenderedSensorTemperature)
         return;
     lastRenderedTemperature = temperature;
+    lastRenderedSensorTemperature = sensorTemperature;
 
     gfx->fillRect(
         HOME_CONTENT_LEFT - 1,
@@ -434,17 +446,44 @@ void refreshHomeTemperature()
 
     gfx->setFont(FONT_EXTRA_LARGE);
     gfx->setTextSize(1);
-    gfx->setTextColor(COLOR_TEXT);
+    gfx->setTextColor(CYD_YELLOW);
 
     int16_t x1, y1;
     uint16_t width, height;
     gfx->getTextBounds(
         temperature.c_str(), 0, 0, &x1, &y1, &width, &height);
+    gfx->setFont(FONT_SANS_LARGE);
+    int16_t sensorX1, sensorY1;
+    uint16_t sensorWidth, sensorHeight;
+    gfx->getTextBounds(sensorTemperature.c_str(), 0, 0, &sensorX1, &sensorY1,
+                       &sensorWidth, &sensorHeight);
+    const int gap = 16;
+    const bool useSmallFont =
+        width + gap + sensorWidth > HOME_WIND_X - HOME_CONTENT_LEFT;
+    if (useSmallFont)
+    {
+        setDefaultFont();
+        gfx->setTextSize(2);
+        gfx->getTextBounds(temperature.c_str(), 0, 0, &x1, &y1, &width, &height);
+        gfx->getTextBounds(sensorTemperature.c_str(), 0, 0, &sensorX1, &sensorY1,
+                           &sensorWidth, &sensorHeight);
+    }
+    else
+        gfx->setFont(FONT_EXTRA_LARGE);
     gfx->setCursor(
         HOME_CONTENT_LEFT - x1,
         HOME_TEMPERATURE_TOP - y1);
     gfx->print(temperature);
 
+    if (!useSmallFont)
+        gfx->setFont(FONT_SANS_LARGE);
+    gfx->setTextColor(CYD_ORANGE);
+    gfx->setCursor(
+        HOME_CONTENT_LEFT + width + gap - sensorX1,
+        HOME_TEMPERATURE_TOP + (height - sensorHeight) / 2 - sensorY1);
+    gfx->print(sensorTemperature);
+
+    gfx->setTextColor(COLOR_TEXT);
     setDefaultFont();
     gfx->setTextSize(2);
 }
@@ -553,6 +592,7 @@ void drawHomeScreen()
 {
     clearScreen(COLOR_BACKGROUND);
     lastRenderedTemperature = "";
+    lastRenderedSensorTemperature = "";
     lastRenderedWeather = "";
     renderedAlertCount = -1;
     invalidPressureLogged = false;

@@ -4,67 +4,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include "cyd_pins.h"
-// ====================================================
-// RGB LED Helpers
-//
-// LED is Common-Anode:
-// LOW  = ON
-// HIGH = OFF
-// ====================================================
-inline void ledInit()
-{
-    pinMode(LED_RED, OUTPUT);
-    pinMode(LED_GREEN, OUTPUT);
-    pinMode(LED_BLUE, OUTPUT);
-    digitalWrite(LED_RED, HIGH);
-    digitalWrite(LED_GREEN, HIGH);
-    digitalWrite(LED_BLUE, HIGH);
-}
-inline void ledOff()
-{
-    digitalWrite(LED_RED, HIGH);
-    digitalWrite(LED_GREEN, HIGH);
-    digitalWrite(LED_BLUE, HIGH);
-}
-inline void ledRed()
-{
-    ledOff();
-    digitalWrite(LED_RED, LOW);
-}
-inline void ledGreen()
-{
-    ledOff();
-    digitalWrite(LED_GREEN, LOW);
-}
-inline void ledBlue()
-{
-    ledOff();
-    digitalWrite(LED_BLUE, LOW);
-}
-inline void ledYellow()
-{
-    ledOff();
-    digitalWrite(LED_RED, LOW);
-    digitalWrite(LED_GREEN, LOW);
-}
-inline void ledMagenta()
-{
-    ledOff();
-    digitalWrite(LED_RED, LOW);
-    digitalWrite(LED_BLUE, LOW);
-}
-inline void ledCyan()
-{
-    ledOff();
-    digitalWrite(LED_GREEN, LOW);
-    digitalWrite(LED_BLUE, LOW);
-}
-inline void ledWhite()
-{
-    digitalWrite(LED_RED, LOW);
-    digitalWrite(LED_GREEN, LOW);
-    digitalWrite(LED_BLUE, LOW);
-}
+#include "cyd_led.h"
 // ====================================================
 // Display Backlight
 // ====================================================

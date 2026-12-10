@@ -33,6 +33,8 @@ LineChartWidgetOptions::LineChartWidgetOptions()
       forecastBarInterval(0.0),
       referenceLineY(NAN),
       referenceLineColor(CYD_RED),
+      referenceLineX(NAN),
+      verticalReferenceLineColor(CYD_BLUE),
       futureLineStartX(NAN),
       futureLineColor(CYD_GREEN),
       rangeBarsStartAtX(false),
@@ -291,9 +293,17 @@ static void drawPastForecastDivider(const LineChartWidgetOptions &options,
     gfx->setTextSize(2);
 }
 
-static void drawReferenceLine(const LineChartWidgetOptions &options,
+static void drawReferenceLines(const LineChartWidgetOptions &options,
                               int left, int top, int right, int bottom)
 {
+    if (!isnan(options.referenceLineX) &&
+        options.referenceLineX >= options.minimumX &&
+        options.referenceLineX <= options.maximumX)
+    {
+        const int x = chartPixel((options.referenceLineX - options.minimumX) /
+                                 (options.maximumX - options.minimumX), left, right);
+        gfx->drawLine(x, top, x, bottom, options.verticalReferenceLineColor);
+    }
     if (isnan(options.referenceLineY) ||
         options.referenceLineY < options.minimumY ||
         options.referenceLineY > options.maximumY)
@@ -356,6 +366,7 @@ static bool drawChartWidget(const LineChartWidgetOptions &options,
         !isfinite(options.minimumX) || !isfinite(options.maximumX) ||
         !isfinite(options.minimumY) || !isfinite(options.maximumY) ||
         isinf(options.pastForecastX) || isinf(options.referenceLineY) ||
+        isinf(options.referenceLineX) ||
         isinf(options.futureLineStartX) ||
         options.lineWidth < 1 || options.lineWidth > 5 || options.lineWidth % 2 == 0 ||
         !isfinite(options.forecastBarInterval) || options.forecastBarInterval < 0 ||
@@ -591,7 +602,7 @@ static bool drawChartWidget(const LineChartWidgetOptions &options,
             if (wetY < showersY)
                 gfx->fillRect(x0, wetY, x1 - x0 + 1, showersY - wetY, CYD_WHITE);
         }
-        drawReferenceLine(options, left, top, right, bottom);
+        drawReferenceLines(options, left, top, right, bottom);
         drawPastForecastDivider(options, left, top, right, bottom);
         return true;
     }
@@ -639,7 +650,7 @@ static bool drawChartWidget(const LineChartWidgetOptions &options,
         }
         if (rangeLine)
             drawSeries(options, series[2], rangeX, rangeY, left, top, right, bottom);
-        drawReferenceLine(options, left, top, right, bottom);
+        drawReferenceLines(options, left, top, right, bottom);
         drawPastForecastDivider(options, left, top, right, bottom);
         return true;
     }
@@ -651,7 +662,7 @@ static bool drawChartWidget(const LineChartWidgetOptions &options,
         else
             drawSeries(options, series[s], rangeX, rangeY, left, top, right, bottom);
     }
-    drawReferenceLine(options, left, top, right, bottom);
+    drawReferenceLines(options, left, top, right, bottom);
     drawPastForecastDivider(options, left, top, right, bottom);
     return true;
 }

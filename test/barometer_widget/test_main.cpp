@@ -5,6 +5,8 @@
 #include <map>
 
 TestSerial Serial;
+bool testSensorAvailable = false;
+float testSensorFahrenheit = 0;
 uint32_t testMillis = 0;
 const char *testTime = "12:00";
 AppState state = {SCREEN_HOME};
@@ -88,6 +90,42 @@ static std::vector<TestGraphics::Text> outlookLines()
 
 int main()
 {
+    values["feed-avg"] = "72";
+    drawHomeScreen();
+    assert(graphics.texts[0].value == "72 F" && graphics.texts[0].color == CYD_YELLOW);
+    assert(graphics.texts[1].value == "-- F" && graphics.texts[1].color == CYD_ORANGE);
+    assert(graphics.texts[1].x > graphics.texts[0].x);
+    graphics.texts.clear();
+    graphics.rects.clear();
+    testSensorAvailable = true;
+    testSensorFahrenheit = 77.3f;
+    refreshHomeTemperature();
+    assert(graphics.texts.size() == 2 && graphics.texts[0].value == "72 F" &&
+           graphics.texts[0].color == CYD_YELLOW &&
+           graphics.texts[1].value == "77 F" && graphics.texts[1].color == CYD_ORANGE);
+    assert(graphics.texts[1].x + 2 == graphics.texts[0].x + 2 + 4 * 30 + 16);
+    assert(graphics.texts[1].x + 2 + 4 * 20 <= 251);
+    assert(graphics.rects.size() == 1 && graphics.rects[0].x + graphics.rects[0].w <= 251);
+    graphics.texts.clear();
+    graphics.rects.clear();
+    refreshHomeTemperature();
+    assert(graphics.texts.empty() && graphics.rects.empty());
+    testSensorFahrenheit = -40;
+    values["feed-avg"] = "-67";
+    refreshHomeTemperature();
+    assert(graphics.texts.size() == 2 && graphics.texts[0].value == "-67 F" &&
+           graphics.texts[0].color == CYD_YELLOW &&
+           graphics.texts[1].value == "-40 F" && graphics.texts[1].color == CYD_ORANGE);
+    assert(graphics.texts[0].font == nullptr && graphics.texts[1].font == nullptr);
+    assert(graphics.texts[1].x == graphics.texts[0].x + 5 * 12 + 16 &&
+           graphics.texts[1].x + 5 * 12 <= 251);
+    graphics.texts.clear();
+    testSensorAvailable = false;
+    refreshHomeTemperature();
+    assert(graphics.texts.size() == 2 && graphics.texts[1].value == "-- F" &&
+           graphics.texts[1].color == CYD_ORANGE);
+    values.erase("feed-avg");
+
     checkWidget(BarometerTrend::Rising, "1013", 195);
     assert(graphics.lines.size() == 7 && graphics.lines[0].x0 == 296 &&
            graphics.lines[0].y0 == 144);

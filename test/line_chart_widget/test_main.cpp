@@ -175,10 +175,57 @@ static void testPressureDayBoundaries()
     graphics.reset();
 }
 
+static void testHourlyNoonLine()
+{
+    LineChartWidgetOptions options = testOptions();
+    options.maximumX = 86400;
+    options.referenceLineX = 43200;
+    options.showYScale = true;
+    options.rangeBarsStartAtX = true;
+    const LineChartPoint lower[] = {{0, 2}, {43200, NAN}};
+    const LineChartPoint upper[] = {{0, 8}, {43200, NAN}};
+    const LineChartPoint values[] = {{0, 5}, {43200, NAN}};
+    graphics.reset();
+    check(drawFloatingBarLineChartWidget(options, lower, upper, values, 2, 3600, CYD_MAGENTA),
+          "hourly chart accepts noon marker with missing noon readings");
+    const auto &noon = graphics.lines.back();
+    check(noon.color == CYD_BLUE && noon.x0 == 72 && noon.x1 == 72 &&
+          noon.y0 == 44 && noon.y1 == 140,
+          "blue noon marker spans the full plot at its midpoint after the Y-label gutter");
+
+    options.referenceLineY = 3.2;
+    for (uint16_t futureColor : {CYD_YELLOW, CYD_GREEN})
+    {
+        options.futureLineColor = futureColor;
+        graphics.reset();
+        check(drawFloatingBarLineChartWidget(options, lower, upper, values, 2, 3600, CYD_MAGENTA),
+              "temperature and humidity noon markers coexist with other references");
+        size_t blueLines = 0;
+        for (const auto &line : graphics.lines)
+            if (line.color == CYD_BLUE)
+                ++blueLines;
+        check(blueLines == 1 && graphics.lines.back().color == CYD_RED,
+              "one solid blue marker preserves the red horizontal reference");
+    }
+
+    options.referenceLineY = NAN;
+    for (double outside : {-3600.0, 90000.0})
+    {
+        options.referenceLineX = outside;
+        graphics.reset();
+        check(drawFloatingBarLineChartWidget(options, lower, upper, values, 2, 3600, CYD_MAGENTA) &&
+              pressureBoundaries().empty(), "off-plot vertical reference is omitted");
+    }
+    options.referenceLineX = INFINITY;
+    expectInvalid(options, values, 2);
+    graphics.reset();
+}
+
 int main()
 {
     setTestTimezone("UTC0");
     testPressureDayBoundaries();
+    testHourlyNoonLine();
     LineChartWidgetOptions options = testOptions();
     const LineChartPoint diagonal[] = {{0, 0}, {10, 10}};
     check(drawLineChartWidget(options, diagonal, 2), "draw diagonal");

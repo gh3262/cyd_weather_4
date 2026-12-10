@@ -7,6 +7,8 @@
 #include <map>
 
 TestSerial Serial;
+bool testSensorAvailable = false;
+float testSensorFahrenheit = 0;
 uint32_t testMillis = 0;
 const char *testTime = "12:00";
 AppState state = {SCREEN_HOME};

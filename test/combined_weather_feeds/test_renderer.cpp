@@ -114,7 +114,8 @@ bool drawPrecipitationChartWidget(const LineChartWidgetOptions &chart,
 
 LineChartWidgetOptions::LineChartWidgetOptions()
     : backgroundColor(COLOR_BACKGROUND), pastForecastX(NAN), forecastBarInterval(0.0), referenceLineY(NAN),
-      referenceLineColor(CYD_RED), futureLineStartX(NAN), futureLineColor(CYD_YELLOW),
+      referenceLineColor(CYD_RED), referenceLineX(NAN), verticalReferenceLineColor(CYD_BLUE),
+      futureLineStartX(NAN), futureLineColor(CYD_YELLOW),
       rangeBarsStartAtX(false), lineWidth(1) {}
 bool drawLineChartSeriesWidget(const LineChartWidgetOptions &chart,
                                const LineChartSeries *series, size_t count)
@@ -294,6 +295,9 @@ bool drawFloatingBarLineChartWidget(const LineChartWidgetOptions &chart,
                                     double width, uint16_t color)
 {
     checkChartPanel(chart);
+    check(chart.referenceLineX == chart.minimumX + 12 * 3600 &&
+          chart.verticalReferenceLineColor == CYD_BLUE,
+          "hourly temperature and humidity mark noon on the wall-clock axis in blue");
     if (chart.referenceLineY == 32)
     {
         ++hourlyTemperatureDraws;

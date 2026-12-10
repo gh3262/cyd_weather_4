@@ -386,6 +386,7 @@ static void refreshHistoryChartResults(const HistoryChartPage &page,
             chart.lineWidth = 3;
         if (hourlyForecast)
         {
+            chart.referenceLineX = chart.minimumX + 12 * 3600;
             chart.rangeBarsStartAtX = true;
             chart.lineWidth = 3;
             if (hourlyHumidity)

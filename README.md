@@ -29,9 +29,12 @@ clock building blocks alongside weather screens.
   disable these extra logs; calibration and wake presses are excluded. WiFi
   setup touch coordinates are never logged, including in diagnostic mode.
 - **Backlight timeout:** GPIO 27 starts HIGH (backlight on). After five
-  minutes without a touch, it goes LOW to turn only the backlight off.
+  minutes without a touch, it goes LOW to turn the backlight off, and the
+  onboard RGB LED and NeoPixel turn off.
   Touch anywhere to wake it and restart the timer; the wake press does not
   activate buttons or beep, and must be released before another action.
+  The LEDs resume their current status color on wake, including any status
+  changes that occurred while the backlight was off.
   The timer starts after startup finishes, and a held touch keeps the light on.
   The processor, WiFi, feed polling, and screen updates continue normally;
   this is not processor sleep or display-controller power-down.
@@ -58,6 +61,17 @@ clock building blocks alongside weather screens.
   the last successfully saved touchscreen network, then the strongest known
   network from `credentials.h`. WiFi Status offers a network scanner and
   touchscreen password entry.
+- **Status LEDs:** a single WS2812-compatible RGB NeoPixel on GPIO 32 mirrors
+  the onboard RGB LED, including its WiFi connection and signal colors.
+  Connect GPIO 32 to the pixel's data input, share ground with the ESP32, and
+  power the pixel from a suitable supply (not the GPIO pin). For a 5 V pixel,
+  use a 3.3 V-to-5 V data level shifter and a series data resistor.
+- **DS18B20 temperature:** a single externally powered sensor on GPIO 25 is
+  read at startup and every 60 seconds. Fahrenheit readings and read failures
+  appear on the 115200-baud serial console. Home shows the sensor reading in
+  orange next to the yellow outdoor temperature, or `-- F` when unavailable.
+  Connect VDD and the data pull-up
+  to 3.3 V and share ground with the ESP32.
 - **Clock:** NTP synchronization at startup and on demand, local time zone
   configuration, title-bar clock, and time/date formatting helpers.
 - **Touch calibration:** a four-target calibration screen accessible from
@@ -113,11 +127,14 @@ include/
   cyd_display.h         Display, title bar, clock, and button helpers
   cyd_touch.h           Touch initialization and navigation hit tests
   cyd_time.h            NTP synchronization and time/date helpers
-  cyd_helpers.h         LED, backlight, battery ADC, and uptime helpers
+  cyd_helpers.h         Backlight, battery ADC, and uptime helpers
+  cyd_led.h             Shared onboard RGB and NeoPixel status LED helpers
   credentials*.h        WiFi/NTP settings template and local configuration
 src/
   main.cpp              Startup, WiFi connect/maintain, screen table, touch loop
   cyd_globals.cpp       Shared display and touch objects
+  cyd_led.cpp           Mirrored RGB and NeoPixel status output
+  temperature_sensor.*  Non-blocking DS18B20 conversion and serial logging
   adafruitio/
     adafruitio_manager.* Background worker: feed polling, value cache, history
     feed_catalog.csv     Editable feed catalog
@@ -705,6 +722,7 @@ which supplies `relative_humidity_2m` and its `lower_bound`/`upper_bound`
 one-standard-deviation range for each timestamped hour. The chart shows the
 gray range behind a humidity line that is magenta through the current local
 hour and green afterward. The feed refreshes every 30 minutes while open.
+A full-height blue (`CYD_BLUE`) vertical line marks noon.
 Its ordered records use local `YYYYMMDDHH` timestamps, with up to 24 readings
 from one date, for example:
 
@@ -864,6 +882,7 @@ each hourly slot, showing the producer's seven-day, one-standard-deviation
 range. The bounds are used directly; `avg_by_hour`, `std_dev`, and `deviation`
 are not plotted or recomputed. Temperatures may lie outside the band.
 The Y scale includes all plotted values and the dashed red 32 F freezing line.
+A full-height blue (`CYD_BLUE`) vertical line marks noon.
 
 Wall-clock hours are encoded without timezone shifts so the axis remains
 00:00–24:00 even on DST transition dates; the current hour uses the display's

@@ -84,6 +84,7 @@ struct TestGraphics
 extern TestGraphics *gfx;
 void drawHomeScreen();
 void refreshHomeScreen();
+void refreshHomeTemperature();
 void refreshHomeFact();
 void refreshHomeTime();
 void handleHomeTouch(int, int);
