@@ -228,7 +228,7 @@ static void refreshHistoryChartResults(const HistoryChartPage &page,
     if (forecast && !completedHistoryEndUtc(static_cast<int64_t>(time(nullptr)), forecastDay))
         forecastDay = 0;
     int64_t forecastHour = 0;
-    if (hourlyForecast &&
+    if ((hourlyForecast || cloudLevels) &&
         !currentLocalForecastHour(static_cast<int64_t>(time(nullptr)), forecastHour))
         forecastHour = 0;
     int64_t pressureForecastBucket = 0;
@@ -237,7 +237,7 @@ static void refreshHistoryChartResults(const HistoryChartPage &page,
         pressureForecastBucket = 0;
     if (status.revision == renderedRevision && stale == renderedStale &&
         hasData == renderedHasData && (!forecast || forecastDay == renderedForecastDay) &&
-        (!hourlyForecast || forecastHour == renderedForecastHour) &&
+        (!(hourlyForecast || cloudLevels) || forecastHour == renderedForecastHour) &&
         (!pressureForecast || pressureForecastBucket == renderedPressureForecastBucket))
         return;
 
@@ -395,8 +395,19 @@ static void refreshHistoryChartResults(const HistoryChartPage &page,
         chart.lineColor = page.series[0].color;
         chart.referenceLineY = referenceLineY;
         chart.zeroBarColor = CYD_YELLOW;
-        if (clouds)
+        if (clouds || cloudLevels)
             chart.lineWidth = 3;
+        if (cloudLevels)
+        {
+            if (forecastHour)
+            {
+                chart.referenceLineX = static_cast<double>(forecastHour);
+                chart.verticalReferenceLineLabel = "Now";
+            }
+            else
+                Serial.printf("%s: local hour unavailable for current-hour marker.\n", page.title);
+            chart.verticalReferenceLineColor = CYD_YELLOW;
+        }
         if (hourlyForecast)
         {
             chart.referenceLineX = chart.minimumX + 12 * 3600;
@@ -428,7 +439,8 @@ static void refreshHistoryChartResults(const HistoryChartPage &page,
                 Serial.printf("%s: local bucket unavailable for Past/Forecast divider.\n", page.title);
         }
         // The smaller panel may need fewer scale labels than the full-width chart.
-        const int plotHeight = chart.height - 9 - (isnan(chart.pastForecastX) ? 0 : 12);
+        const int plotHeight = chart.height - 9 -
+            ((!isnan(chart.pastForecastX) || chart.verticalReferenceLineLabel) ? 12 : 0);
         const double rangeY = chart.maximumY - chart.minimumY;
         while (isfinite(rangeY) && isfinite(chart.yLabelInterval) &&
                chart.yLabelInterval > 0.0 &&

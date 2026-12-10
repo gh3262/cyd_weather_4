@@ -23,17 +23,22 @@ int main()
 {
     batteryMonitor.record(0, 4000);
     titleBar("Title");
-    assert(graphics.circles.size() == 2);
-    const auto alert = graphics.circles[0];
-    const auto battery = graphics.circles[1];
+    assert(graphics.circles.size() == 3);
+    const auto info = graphics.circles[0];
+    const auto alert = graphics.circles[1];
+    const auto battery = graphics.circles[2];
+    assert(info.x == 13 && info.y == 14 && info.radius == 9 &&
+           info.color == COLOR_HEADER_TEXT);
     assert(alert.x == 369 && alert.y == 14 && alert.radius == 8 &&
            alert.color == CYD_BRIGHTRED);
     assert(battery.x == 469 && battery.y == 14 && battery.radius == 8 &&
            battery.color == CYD_GREEN);
-    assert(graphics.texts.size() == 3 &&
-           graphics.texts[1].value == "12/08/2026" && graphics.texts[1].x == 388 &&
-           graphics.texts[2].value == "10:00 AM" && graphics.texts[2].x == 388);
-    assert(graphics.texts[1].x + static_cast<int>(graphics.texts[1].value.size()) * 6 <
+    assert(graphics.texts.size() == 4 &&
+           graphics.texts[0].value == "i" &&
+           graphics.texts[1].value == "Title" && graphics.texts[1].x == 27 &&
+           graphics.texts[2].value == "12/08/2026" && graphics.texts[2].x == 388 &&
+           graphics.texts[3].value == "10:00 AM" && graphics.texts[3].x == 388);
+    assert(graphics.texts[2].x + static_cast<int>(graphics.texts[2].value.size()) * 6 <
            battery.x - battery.radius);
 
     graphics.rectangles.clear();
@@ -62,8 +67,13 @@ int main()
     graphics.circles.clear();
     testMillis = 500;
     titleBar("Title");
-    assert(graphics.circles.size() == 1 &&
-           graphics.circles[0].x == BATTERY_INDICATOR_X &&
-           graphics.circles[0].color == COLOR_HEADER_BG);
+    assert(graphics.circles.size() == 2 &&
+           graphics.circles[1].x == BATTERY_INDICATOR_X &&
+           graphics.circles[1].color == COLOR_HEADER_BG);
+    graphics.texts.clear();
+    graphics.circles.clear();
+    titleBar("Calibration", COLOR_HEADER_BG, COLOR_HEADER_TEXT, false);
+    assert(graphics.circles.size() == 1 && graphics.texts[0].value == "Calibration" &&
+           graphics.texts[0].x == 5);
     std::puts("PASS: header indicator and clock layout");
 }

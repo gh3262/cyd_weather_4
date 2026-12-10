@@ -5,6 +5,8 @@
 #include "adafruitio/adafruitio_manager.h"
 #include "battery/battery_history.h"
 #include "screens/history_chart_page.h"
+#include "screens/screen_help.h"
+#include "screens/screen_repaint.h"
 #include "memory_diagnostics.h"
 #include "temperature_sensor.h"
 #include "touch_press_settler.h"
@@ -229,6 +231,12 @@ static bool pollsEveryInterval(Screen screen)
 
 void drawCurrentScreen()
 {
+    if (screenHelpVisible())
+    {
+        if (screenHelpScreen() == state.currentScreen)
+            return;
+        dismissScreenHelp();
+    }
     if (state.currentScreen != SCREEN_WIFI_SETUP)
         leaveWifiSetupScreen();
     const uint32_t startedAt = millis();
@@ -248,6 +256,8 @@ void drawCurrentScreen()
 void refreshCurrentScreenResults()
 {
     screenPollPending = true;
+    if (screenHelpVisible())
+        return;
     const ScreenDef &screen = screens[state.currentScreen];
 
     if (screen.refreshResults)
@@ -274,6 +284,11 @@ static void pollCurrentScreen()
     if (millis() - lastPoll < SCREEN_POLL_INTERVAL_MS)
         return;
     lastPoll = millis();
+    if (screenHelpVisible())
+    {
+        updateAlertIndicator();
+        return;
+    }
 
     // Sensor readings and fact rotation change independently of the feed cache.
     if (state.currentScreen == SCREEN_HOME)
@@ -313,6 +328,15 @@ void colorTest()
 
 static void handleTouch(int x, int y)
 {
+    const bool helpWasVisible = screenHelpVisible();
+    const bool handled = handleScreenHelpTouch(state.currentScreen, x, y);
+    if (helpWasVisible && !screenHelpVisible())
+    {
+        ScreenRepaintScope repaint;
+        drawCurrentScreen();
+    }
+    if (handled)
+        return;
     const ScreenDef &screen = screens[state.currentScreen];
 
     // Home button (present on every screen except Home)
@@ -402,7 +426,7 @@ void loop()
         if (timeinfo.tm_min != lastMinute)
         {
             drawClock();
-            if (state.currentScreen == SCREEN_HOME)
+            if (state.currentScreen == SCREEN_HOME && !screenHelpVisible())
                 refreshHomeTime();
 
             lastMinute = timeinfo.tm_min;

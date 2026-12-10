@@ -2,6 +2,7 @@
 
 #include "adafruitio/adafruitio_manager.h"
 #include "screens/text_block_page.h"
+#include "screen_repaint.h"
 
 static const char *const SUMMARY_FEED_KEYS[] = {"om-current"};
 
@@ -75,6 +76,11 @@ static void toggleSummaryPage()
 
 void drawSummaryScreen()
 {
+    if (ScreenRepaintScope::active())
+    {
+        drawSummaryPage();
+        return;
+    }
     if (!adafruitIOManager.setActiveFeeds(
             SUMMARY_FEED_KEYS,
             sizeof(SUMMARY_FEED_KEYS) / sizeof(SUMMARY_FEED_KEYS[0])))

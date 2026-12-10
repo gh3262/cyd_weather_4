@@ -3,6 +3,7 @@
 #include "adafruitio/adafruitio_manager.h"
 #include "adafruitio/random_facts.h"
 #include "screens/text_block_page.h"
+#include "screen_repaint.h"
 
 static String factText;
 static String displayedFacts[3];
@@ -109,6 +110,11 @@ void refreshRandomFactsResults()
 
 void drawRandomFactsScreen()
 {
+    if (ScreenRepaintScope::active())
+    {
+        drawTextBlockPage(factsPage(), &factLineCount);
+        return;
+    }
     if (!adafruitIOManager.setActiveFeeds(nullptr, 0))
         Serial.println("Random Facts: could not deactivate page-specific feeds.");
     factScrollable = false;

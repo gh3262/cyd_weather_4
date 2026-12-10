@@ -2,6 +2,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <cstring>
 #include <time.h>
 #include <limits>
 
@@ -303,6 +304,17 @@ static void drawReferenceLines(const LineChartWidgetOptions &options,
         const int x = chartPixel((options.referenceLineX - options.minimumX) /
                                  (options.maximumX - options.minimumX), left, right);
         gfx->drawLine(x, top, x, bottom, options.verticalReferenceLineColor);
+        if (options.verticalReferenceLineLabel && options.verticalReferenceLineLabel[0])
+        {
+            const int textWidth = static_cast<int>(std::strlen(options.verticalReferenceLineLabel)) * 6;
+            setDefaultFont();
+            gfx->setTextSize(1);
+            gfx->setTextColor(options.verticalReferenceLineColor);
+            gfx->setCursor(max(left, min(x - textWidth / 2, right - textWidth + 1)), top - 12);
+            gfx->print(options.verticalReferenceLineLabel);
+            gfx->setTextColor(COLOR_TEXT);
+            gfx->setTextSize(2);
+        }
     }
     if (isnan(options.referenceLineY) ||
         options.referenceLineY < options.minimumY ||
@@ -471,13 +483,14 @@ static bool drawChartWidget(const LineChartWidgetOptions &options,
     }
 
     int left = options.x + 2;
-    const int top = options.y + (options.showYScale ? 4 : 2) +
-        (isnan(options.pastForecastX) ? 0 : 12);
+    const bool hasTopLabel = !isnan(options.pastForecastX) ||
+        (options.verticalReferenceLineLabel && options.verticalReferenceLineLabel[0]);
+    const int top = options.y + (options.showYScale ? 4 : 2) + (hasTopLabel ? 12 : 0);
     const int right = options.x + options.width - 3;
     const int bottom = options.y + options.height - (options.showYScale ? 5 : 3);
-    if (!isnan(options.pastForecastX) && bottom - top < 7)
+    if (hasTopLabel && bottom - top < 7)
     {
-        Serial.println("Line chart widget: bounds are too small for the Past/Forecast divider.");
+        Serial.println("Line chart widget: bounds are too small for chart labels.");
         return false;
     }
     ScaleSteps ticks = {};

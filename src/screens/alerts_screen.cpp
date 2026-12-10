@@ -2,6 +2,7 @@
 
 #include "adafruitio/adafruitio_manager.h"
 #include "screens/text_block_page.h"
+#include "screen_repaint.h"
 
 static String alertText;
 static String alertTitle;
@@ -183,6 +184,11 @@ static void scrollAlertDown()
 
 void drawAlertsScreen()
 {
+    if (ScreenRepaintScope::active())
+    {
+        drawTextBlockPage(alertPage(), &lineCount);
+        return;
+    }
     alertCount = readAlertCount();
     detailIndex = 0;
     activateAlertFeed();

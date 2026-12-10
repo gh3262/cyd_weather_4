@@ -34,6 +34,7 @@ static bool pressureForecastTest = false;
 static double pressureForecastDivider = NAN;
 static size_t cloudDraws = 0;
 static size_t cloudLevelsDraws = 0;
+static double cloudLevelsMarker = NAN;
 static double cloudDivider = NAN;
 static size_t dailyForecastDraws = 0;
 static double dailyDivider = NAN;
@@ -261,15 +262,26 @@ bool drawBarLinesChartWidget(const LineChartWidgetOptions &chart,
 {
     checkChartPanel(chart);
     ++cloudLevelsDraws;
+    cloudLevelsMarker = chart.referenceLineX;
+    int64_t currentHour = 0;
+    check(currentLocalForecastHour(static_cast<int64_t>(time(nullptr)), currentHour) &&
+          chart.referenceLineX == static_cast<double>(currentHour) &&
+          chart.verticalReferenceLineColor == CYD_YELLOW &&
+          chart.verticalReferenceLineLabel &&
+          std::string(chart.verticalReferenceLineLabel) == "Now",
+          "cloud levels labels the yellow current-hour marker Now");
     check(count == 4 && width == 2700 && chart.minimumY == 0 && chart.maximumY == 100 &&
-          chart.maximumX - chart.minimumX == 96 * 3600 && chart.lineColor == CYD_WHITE,
-          "cloud levels uses a four-day fixed percentage chart");
+          chart.maximumX - chart.minimumX == 24 * 3600 && chart.lineColor == CYD_WHITE &&
+          chart.lineWidth == 3,
+          "cloud levels spreads its rolling window across a chart with thick lines");
     const uint16_t colors[] = {CYD_WHITE, CYD_BLUE, CYD_GREEN, CYD_RED};
     const double values[] = {60, 10, 20, 30};
     for (size_t s = 0; s < 4; ++s)
-        check(series[s].pointCount == 96 && series[s].color == colors[s] &&
+        check(series[s].pointCount == 24 && series[s].color == colors[s] &&
               series[s].points[0].x == chart.minimumX + 1800 &&
-              series[s].points[0].y == values[s] && std::isnan(series[s].points[1].y),
+              series[s].points[0].y == values[s] && std::isnan(series[s].points[1].y) &&
+              series[s].points[23].x == chart.maximumX - 1800 &&
+              series[s].points[23].y == values[s],
               "cloud levels preserves series colors, values, and missing hours");
     return true;
 }
@@ -728,22 +740,49 @@ int main()
         {"pages4.om-cloudlevels", HistoryAggregation::Average, CYD_RED, "High"},
     };
     const HistoryChartPage levelsPage = {
-        "Cloud Levels", levelsSeries, 4, 96 * 3600, 3600, "96 hours", " %",
+        "Cloud Levels", levelsSeries, 4, 24 * 3600, 3600, "24 hours", " %",
         0, 0, true, humidityScale, HistoryChartStyle::CloudLevels,
     };
     static SnapshotHistoryResult levels[4];
     check(!parseCloudLevelsHistory(
-        "[{\"ts\":\"2026120800\",\"cloud_cover\":60,\"cloud_cover_low\":10,"
+        "[{\"ts\":\"2026120712\",\"cloud_cover\":60,\"cloud_cover_low\":10,"
+        "\"cloud_cover_mid\":20,\"cloud_cover_high\":30},"
+        "{\"ts\":\"2026120811\",\"cloud_cover\":60,\"cloud_cover_low\":10,"
         "\"cloud_cover_mid\":20,\"cloud_cover_high\":30}]", levels),
         "parse cloud levels renderer fixture");
     drawHistoryChartFrame(levelsPage);
     ++status.revision;
     refreshHistoryChartData(levelsPage, levels, status, false);
     check(cloudLevelsDraws == 1 &&
-          std::find(graphics.printed.begin(), graphics.printed.end(), "12/08 00:00") != graphics.printed.end() &&
-          std::find(graphics.printed.begin(), graphics.printed.end(), "12/11 23:00") != graphics.printed.end() &&
-          std::find(graphics.printed.begin(), graphics.printed.end(), "96 hours") != graphics.printed.end(),
-          "cloud levels renders all four calendar days with labels");
+          std::find(graphics.printed.begin(), graphics.printed.end(), "12/07 12:00") != graphics.printed.end() &&
+          std::find(graphics.printed.begin(), graphics.printed.end(), "12/08 11:00") != graphics.printed.end() &&
+          std::find(graphics.printed.begin(), graphics.printed.end(), "24 hours") != graphics.printed.end(),
+          "cloud levels labels the actual rolling window rather than calendar days");
+    int64_t currentHour = 0;
+    check(currentLocalForecastHour(static_cast<int64_t>(time(nullptr)), currentHour),
+          "current hour available for rolling cloud window");
+    const int64_t shift = currentHour - 12 * 3600 - levels[0].startUtc;
+    for (auto &history : levels)
+    {
+        history.startUtc += shift;
+        history.endUtc += shift;
+        for (auto &bucket : history.buckets)
+            bucket.startUtc += shift;
+    }
+    ++status.revision;
+    refreshHistoryChartData(levelsPage, levels, status, false);
+    check(cloudLevelsDraws == 2 &&
+          cloudLevelsMarker == levels[0].startUtc + 12 * 3600,
+          "current hour marker is centered in the past-12/next-12-hour window");
+    refreshHistoryChartData(levelsPage, levels, status, false);
+    check(cloudLevelsDraws == 2, "unchanged cloud levels hour does not redraw");
+    const double previousHourMarker = cloudLevelsMarker;
+    setTestTimezone("UTC-11");
+    refreshHistoryChartData(levelsPage, levels, status, false);
+    check(cloudLevelsDraws == 3 && cloudLevelsMarker == previousHourMarker - 3600,
+          "cloud levels marker moves with local hour without a feed revision");
+    refreshHistoryChartData(levelsPage, levels, status, false);
+    check(cloudLevelsDraws == 3, "new cloud levels hour is cached after redraw");
     static const HistoryChartSeries precipitationSeries[] = {
         {"pages.om-precip", HistoryAggregation::Average, CYD_CYAN, "Rain"},
         {"pages.om-precip", HistoryAggregation::Average, CYD_MAGENTA, "Showers"},

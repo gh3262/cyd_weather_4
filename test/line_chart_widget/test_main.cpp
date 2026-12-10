@@ -209,12 +209,27 @@ static void testHourlyNoonLine()
     }
 
     options.referenceLineY = NAN;
+    options.verticalReferenceLineLabel = "Now";
+    options.verticalReferenceLineColor = CYD_YELLOW;
+    graphics.reset();
+    check(drawFloatingBarLineChartWidget(options, lower, upper, values, 2, 3600, CYD_MAGENTA),
+          "vertical reference supports a label above the plot");
+    const auto &marker = graphics.lines.back();
+    const auto label = std::find_if(graphics.texts.begin(), graphics.texts.end(),
+        [](const RecordedText &text) { return text.value == "Now"; });
+    check(label != graphics.texts.end() && label->color == CYD_YELLOW &&
+          label->x + 9 == marker.x0 && label->y == marker.y0 - 12 &&
+          marker.y0 == 56 && marker.y1 == 140,
+          "Now is centered above its yellow marker in reserved label space");
     for (double outside : {-3600.0, 90000.0})
     {
         options.referenceLineX = outside;
         graphics.reset();
         check(drawFloatingBarLineChartWidget(options, lower, upper, values, 2, 3600, CYD_MAGENTA) &&
               pressureBoundaries().empty(), "off-plot vertical reference is omitted");
+        check(std::none_of(graphics.texts.begin(), graphics.texts.end(),
+                  [](const RecordedText &text) { return text.value == "Now"; }),
+              "off-plot vertical reference does not leave a Now label");
     }
     options.referenceLineX = INFINITY;
     expectInvalid(options, values, 2);
@@ -835,6 +850,21 @@ int main()
     }
     check(blueLines == 2 && greenLines == 0 && redLines == 2,
           "three independent colored lines break at missing values");
+    options.lineWidth = 3;
+    graphics.reset();
+    check(drawBarLinesChartWidget(options, levels, 4, 0.75),
+          "four-series cloud chart supports thicker lines");
+    blueLines = greenLines = redLines = 0;
+    for (const auto &line : graphics.lines)
+    {
+        blueLines += line.color == CYD_BLUE;
+        greenLines += line.color == CYD_GREEN;
+        redLines += line.color == CYD_RED;
+    }
+    check(blueLines == 6 && greenLines == 0 && redLines == 6 &&
+          graphics.rectangles.size() == 3,
+          "three-pixel cloud lines preserve gaps and overall bars");
+    options.lineWidth = 1;
     high[1].x = 1.6;
     graphics.reset();
     check(!drawBarLinesChartWidget(options, levels, 4, 0.75) && graphics.rectangles.empty(),

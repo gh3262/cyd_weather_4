@@ -113,13 +113,23 @@ inline void drawBatteryIndicator(uint32_t now = millis())
 inline void titleBar(
     const char *title,
     uint16_t bgColor = COLOR_HEADER_BG,
-    uint16_t textColor = COLOR_HEADER_TEXT)
+    uint16_t textColor = COLOR_HEADER_TEXT,
+    bool showHelp = true)
 {
     gfx->fillRect(0, 0, SCREEN_WIDTH, HEADER_HEIGHT, bgColor);
+    if (showHelp)
+    {
+        gfx->fillCircle(13, 14, 9, textColor);
+        setDefaultFont();
+        gfx->setTextSize(1);
+        gfx->setTextColor(bgColor);
+        gfx->setCursor(11, 10);
+        gfx->print("i");
+    }
     setHeaderFont();
     gfx->setTextColor(textColor);
     gfx->setTextSize(1);
-    gfx->setCursor(5, 22);
+    gfx->setCursor(showHelp ? 27 : 5, 22);
     gfx->print(title);
 
     setDefaultFont();

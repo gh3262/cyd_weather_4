@@ -2,8 +2,8 @@
 #include "screens/snapshot_history_page.h"
 
 static const HistoryChartSeries CLOUD_LEVEL_SERIES[] = {
-    {"pages4.om-cloudlevels", HistoryAggregation::Average, CYD_WHITE, "Overall"},
-    {"pages4.om-cloudlevels", HistoryAggregation::Average, CYD_BLUE, "Low"},
+    {"pages4.om-cloudlevels", HistoryAggregation::Average, CYD_BLUE, "Overall"},
+    {"pages4.om-cloudlevels", HistoryAggregation::Average, CYD_WHITE, "Low"},
     {"pages4.om-cloudlevels", HistoryAggregation::Average, CYD_GREEN, "Mid"},
     {"pages4.om-cloudlevels", HistoryAggregation::Average, CYD_RED, "High"},
 };
@@ -16,8 +16,8 @@ static HistoryChartScale cloudLevelsScale(double, double)
 static HistoryChartPage cloudLevelsPage()
 {
     return {
-        "Cloud Levels", CLOUD_LEVEL_SERIES, 4, 96U * 3600U, 3600,
-        "96 hours", " %", 0, 0, true, cloudLevelsScale, HistoryChartStyle::CloudLevels,
+        "Cloud Levels", CLOUD_LEVEL_SERIES, 4, 24U * 3600U, 3600,
+        "24 hours", " %", 0, 0, true, cloudLevelsScale, HistoryChartStyle::CloudLevels,
     };
 }
 

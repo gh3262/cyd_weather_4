@@ -43,6 +43,7 @@ struct LineChartWidgetOptions
     // NaN disables the solid vertical reference line.
     double referenceLineX;
     uint16_t verticalReferenceLineColor;
+    const char *verticalReferenceLineLabel = nullptr;
     // NaN keeps each series' color; segments after this X use futureLineColor.
     double futureLineStartX;
     uint16_t futureLineColor;

@@ -1,11 +1,24 @@
 
 This directory is intended for PlatformIO Test Runner and project tests.
 
+Screen Help native tests
+-------------------------
+Checks the 80%-sized primitive panel, Forecast body font, text bounds and
+complete pagination, Previous/More/Close, modal touch consumption, navigation
+pass-through and calibration exclusion. Text-page tests also check that Help
+restoration preserves Summary scrolling and the selected Forecast period and
+scroll position. The Cloud Levels integration selector verifies last-good chart
+retention on restoration.
+
+python -m ziglang c++ -std=c++11 -Wall -Wextra -Werror -Itest\screen_help\stubs -Iinclude -Isrc src\screens\screen_help.cpp src\screens\screen_help_text.cpp test\screen_help\test_main.cpp -o "$env:TEMP\cyd-screen-help-tests.exe"
+if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-screen-help-tests.exe" }
+
 Cloud levels native tests
 -------------------------
-Checks 96 hourly records, calendar bounds, values, missing slots, nulls,
-invalid input and atomic retention. An optional file argument accepts the
-supplied pasted sample, including its Markdown code fence.
+Checks rolling 24-hour windows crossing midnight, inclusive 25-hour endpoints,
+the 72-slot safety limit, values, missing slots, nulls, invalid input and atomic
+retention. An optional file argument accepts a 24/25-hour producer sample,
+including its Markdown code fence.
 
 python -m ziglang c++ -std=c++11 -Wall -Wextra -Werror -Isrc "-I.pio\libdeps\esp32dev\ArduinoJson\src" src\adafruitio\numeric_history.cpp test\cloud_levels\test_main.cpp -o "$env:TEMP\cyd-cloud-levels-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-cloud-levels-tests.exe" }
@@ -105,7 +118,8 @@ if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-battery-chart-tests.exe" }
 
 Header clock and battery indicator native tests
 -----------------------------------------------
-Checks the shared title bar, clock/alert/indicator separation, and flashing.
+Checks the shared title bar's info indicator, calibration opt-out,
+clock/alert/battery separation, and battery flashing.
 
 python -m ziglang c++ -std=c++11 -Wall -Wextra -Werror -Itest\header_display\stubs -Itest\numeric_history\stubs -Iinclude -Isrc test\header_display\test_main.cpp -o "$env:TEMP\cyd-header-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-header-tests.exe" }

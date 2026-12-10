@@ -2,6 +2,7 @@
 
 #include "adafruitio/adafruitio_manager.h"
 #include "screens/text_block_page.h"
+#include "screen_repaint.h"
 
 #include <ctype.h>
 
@@ -311,6 +312,12 @@ static void showMoreForecast()
 
 void drawForecastScreen()
 {
+    if (ScreenRepaintScope::active())
+    {
+        drawTextBlockPage(forecastPage(), &forecastLineCount);
+        drawNav3("Next");
+        return;
+    }
     pendingPrevious = false;
     for (size_t i = 0; i < FORECAST_COUNT; ++i)
         forecastLoaded[i] = false;

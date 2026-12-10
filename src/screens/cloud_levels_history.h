@@ -25,12 +25,12 @@ inline const char *parseCloudLevelsHistory(
         [&](int64_t timestamp, const double values[]) {
             if (validationError)
                 return;
-            if (count == CLOUD_LEVEL_HISTORY_BUCKETS)
+            if (count == SNAPSHOT_HISTORY_BUCKETS)
                 validationError = "too many cloud level readings";
             else if (count && timestamp <= last)
                 validationError = "cloud level hours must be ordered and unique";
-            else if (count && timestamp >= first + 96 * 3600)
-                validationError = "cloud level readings exceed four days";
+            else if (count && timestamp >= first + static_cast<int64_t>(SNAPSHOT_HISTORY_BUCKETS) * 3600)
+                validationError = "cloud level readings exceed hourly capacity";
             for (size_t s = 0; !validationError && s < 4; ++s)
                 if (!std::isnan(values[s]) && (values[s] < 0 || values[s] > 100))
                     validationError = "cloud percentages must be between 0 and 100";
@@ -38,9 +38,9 @@ inline const char *parseCloudLevelsHistory(
                 return;
             if (!count)
             {
-                first = timestamp - timestamp % 86400;
+                first = timestamp;
                 for (size_t s = 0; s < 4; ++s)
-                    for (size_t i = 0; i < CLOUD_LEVEL_HISTORY_BUCKETS; ++i)
+                    for (size_t i = 0; i < SNAPSHOT_HISTORY_BUCKETS; ++i)
                         parsed[s].buckets[i].startUtc = first + i * 3600;
             }
             const size_t slot = static_cast<size_t>((timestamp - first) / 3600);
@@ -67,10 +67,10 @@ inline const char *parseCloudLevelsHistory(
     for (size_t s = 0; s < 4; ++s)
     {
         parsed[s].startUtc = count ? first : 0;
-        parsed[s].endUtc = count ? first + 96 * 3600 : 0;
+        parsed[s].endUtc = count ? last + 3600 : 0;
         parsed[s].bucketSeconds = 3600;
         parsed[s].aggregation = fields[s].aggregation;
-        parsed[s].buckets.resize(count ? CLOUD_LEVEL_HISTORY_BUCKETS : 0);
+        parsed[s].buckets.resize(count ? static_cast<size_t>((last - first) / 3600 + 1) : 0);
         results[s] = std::move(parsed[s]);
     }
     return nullptr;

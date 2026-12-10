@@ -41,7 +41,7 @@ static void drawCalibrationTarget(int x, int y)
 void drawTouchCalibrationScreen()
 {
     clearScreen(COLOR_BACKGROUND);
-    titleBar("TOUCH CALIBRATION");
+    titleBar("TOUCH CALIBRATION", COLOR_HEADER_BG, COLOR_HEADER_TEXT, false);
 
     setDefaultFont();
     gfx->setTextSize(1);

@@ -183,7 +183,7 @@ static void drawPassword()
         drawButton(5, CONTROL_Y, 85, 32, upper ? "lower" : "UPPER");
         drawButton(94, CONTROL_Y, 75, 32, symbols ? "ABC" : "123");
         drawButton(173, CONTROL_Y, 160, 32, "Space");
-        drawButton(337, CONTROL_Y, 138, 32, "Delete");
+        drawButton(337, CONTROL_Y, 138, 32, "Backspace");
     }
 
     drawNav1("Back");

@@ -1,4 +1,5 @@
 #include "app.h"
+#include "screen_repaint.h"
 
 #include <Fonts/FreeMono9pt7b.h>
 #include <math.h>
@@ -351,15 +352,18 @@ void refreshWindDirectionResults()
 
 void drawWindDirectionScreen()
 {
-    snapshot = {};
-    snapshotParsed = false;
-    snapshotHasData = false;
-    adafruitIOManager.cancelNumericHistory();
-    const char *const feeds[] = {SNAPSHOT_FEED};
-    snapshotFeedActive = adafruitIOManager.setActiveFeeds(feeds, 1);
-    snapshotFailed = !snapshotFeedActive;
-    if (!snapshotFeedActive)
-        Serial.printf("Wind Direction: could not activate %s.\n", SNAPSHOT_FEED);
+    if (!ScreenRepaintScope::active())
+    {
+        snapshot = {};
+        snapshotParsed = false;
+        snapshotHasData = false;
+        adafruitIOManager.cancelNumericHistory();
+        const char *const feeds[] = {SNAPSHOT_FEED};
+        snapshotFeedActive = adafruitIOManager.setActiveFeeds(feeds, 1);
+        snapshotFailed = !snapshotFeedActive;
+        if (!snapshotFeedActive)
+            Serial.printf("Wind Direction: could not activate %s.\n", SNAPSHOT_FEED);
+    }
 
     clearScreen(COLOR_BACKGROUND);
     titleBar("Wind Direction");

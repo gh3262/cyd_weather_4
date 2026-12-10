@@ -1,6 +1,7 @@
 #include "app.h"
 #include "adafruitio/adafruitio_manager.h"
 #include "screens/text_block_page.h"
+#include "screens/screen_repaint.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -131,6 +132,11 @@ int main()
     checkPage(0, "More");
     handleSummaryTouch(0, 0);
     checkPage(11, "More");
+    {
+        ScreenRepaintScope repaint;
+        drawSummaryScreen();
+        checkPage(11, "More");
+    }
     handleSummaryTouch(0, 0);
     checkPage(22, "More");
     handleSummaryTouch(0, 0);
@@ -175,6 +181,14 @@ int main()
     check(renderedTitle == "Forecast 1", "next wraps without skipping entries");
     handleForecastTouch(2, 0);
     check(renderedTitle == "Forecast 7", "previous wraps to the final pair");
+    renderedPage.textTapAction();
+    {
+        ScreenRepaintScope repaint;
+        drawForecastScreen();
+        check(renderedTitle == "Forecast 7" && renderedPage.firstLine == 11 &&
+              renderedText == "Today: Sunny\n\n\nTonight: Clear",
+              "closing Help repaints the selected forecast and scroll position");
+    }
     handleForecastTouch(4, 0);
     check(renderedTitle == "Forecast 1", "today returns to the first pair");
 

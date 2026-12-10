@@ -3,6 +3,7 @@
 #include "adafruitio/adafruitio_manager.h"
 #include "screens/historic_temps_page.h"
 #include "screens/text_block_page.h"
+#include "screen_repaint.h"
 
 static const char *const HISTORIC_TEMPS_FEED_KEYS[] = {"pages4.p08-hist"};
 
@@ -84,6 +85,11 @@ static void showMoreHistoricTemps()
 
 void drawHistoricTempsScreen()
 {
+    if (ScreenRepaintScope::active())
+    {
+        drawTextBlockPage(historicTempsPage(), &historicLineCount);
+        return;
+    }
     if (!adafruitIOManager.setActiveFeeds(
             HISTORIC_TEMPS_FEED_KEYS,
             sizeof(HISTORIC_TEMPS_FEED_KEYS) / sizeof(HISTORIC_TEMPS_FEED_KEYS[0])))

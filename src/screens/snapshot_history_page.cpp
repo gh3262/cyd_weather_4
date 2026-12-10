@@ -1,5 +1,6 @@
 #include "app.h"
 #include "screens/snapshot_history_page.h"
+#include "screen_repaint.h"
 #include "screens/barometer_trend_history.h"
 #include "screens/clouds_history.h"
 #include "screens/cloud_levels_history.h"
@@ -116,6 +117,12 @@ void refreshSnapshotHistoryPage(const HistoryChartPage &page)
 void drawSnapshotHistoryPage(const HistoryChartPage &page, const char *feedKey,
                              const SnapshotHistoryField fields[], double referenceLineY)
 {
+    if (ScreenRepaintScope::active())
+    {
+        drawHistoryChartFrame(page);
+        refreshSnapshotHistoryPage(page);
+        return;
+    }
     for (SnapshotHistoryResult &history : snapshotHistories)
     {
         history.buckets.resize(0);

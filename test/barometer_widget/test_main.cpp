@@ -1,6 +1,7 @@
 #include "app.h"
 #include "adafruitio/adafruitio_manager.h"
 #include "widgets/barometer_widget.h"
+#include "screens/screen_repaint.h"
 #include <cassert>
 #include <map>
 
@@ -236,6 +237,17 @@ int main()
     refreshHomeFact();
     for (const auto &rect : graphics.rects)
         assert(rect.y >= 235);
+    values["pages.lifehacks"] = "Replacement fact";
+    graphics.texts.clear();
+    {
+        ScreenRepaintScope repaint;
+        drawHomeScreen();
+    }
+    bool retainedFact = false;
+    for (const auto &text : graphics.texts)
+        if (text.value == "Fact" && text.y >= 235)
+            retainedFact = true;
+    assert(retainedFact);
 
     values["pages4.om-weatherdesc"] = "[{\"wthr\":\"Wrong feed\",\"clr\":\"CYD_RED\"}]";
     values["pages4.om-weatherdesc4home"] =

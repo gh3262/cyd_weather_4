@@ -151,6 +151,9 @@ src/
     text_table_page.*   Reusable two-column, eight-row weather page layout
     text_block_page.*   Reusable word-wrapped long-text page layout
     history_chart_page.*  Reusable timestamped line/daily-bar history page
+    screen_help.*       Shared text-only Help overlay
+    screen_help_text.cpp  Editable Help drafts and page lookup
+    screen_repaint.h    Preserve page state when closing Help
     Pure logic (no display code, native-tested):
     weather_descriptor.h  Pressure-based one-word forecast (Home)
     wind_direction_stats.*  Speed-weighted mean, range, steadiness, wind rose
@@ -171,7 +174,7 @@ src/
     wind_direction_screen.cpp  12-hour compass dial and wind rose
     wind_history_screen.cpp    72-hour speed/gust chart
     clouds_screen.cpp, clouds_history.h  Daily cloud ranges and sunshine forecast
-    cloud_levels_screen.cpp, cloud_levels_history.h  Four-day hourly cloud levels
+    cloud_levels_screen.cpp, cloud_levels_history.h  Rolling hourly cloud levels
     snapshot_history_page.*   Shared combined-feed history loading/refresh
     astronomical_screen.cpp, alerts_screen.cpp (list, details, full text)
     System screens:
@@ -565,6 +568,31 @@ all three views show "No Current Alerts" instead of old cached alert text.
 The API allows at most 1000 history entries in a request; a larger alert count
 produces a logged error and an explanatory Details message, not a truncated list.
 
+## Page Help
+
+Tap the **i** indicator, or anywhere in the left third of the title bar, to
+open Help. A white rounded panel covers approximately 80% of the content area,
+leaving the title bar and bottom navigation visible. Help uses black text in
+the same FreeSans9pt7b body font as Forecast. **More** and **Previous** page
+through longer descriptions. **Close** restores the underlying page; touching
+the bottom navigation dismisses Help and performs the usual navigation action.
+Other touches are consumed while Help is open. Help is disabled during touch
+calibration so the targets keep their normal behavior.
+
+Edit the ASCII text blocks and screen lookup in
+[`src/screens/screen_help_text.cpp`](src/screens/screen_help_text.cpp), then
+rebuild and upload. Initial drafts cover Home, Forecast, Cloud Levels, WiFi
+Setup and System; other pages show a shared, explicitly unfinished placeholder.
+Use blank lines between paragraphs. The text wraps and pages automatically;
+no Markdown renderer, network service or filesystem is involved.
+
+Help strings remain in flash. The overlay uses a 96-byte temporary line buffer
+and a few retained pointers/offsets, not an image buffer or a copy of the page's
+text cache. Closing Help repaints retained page state, including Forecast's
+selected period and text scroll position. Covered-page rendering pauses while
+Help is visible; feed polling, sensor readings, WiFi and background jobs continue.
+The header clock and status indicators can still update.
+
 ## Example navigation
 
 | Screen | Button 1 | Button 2 | Button 3 | Button 4 | Button 5 |
@@ -783,11 +811,17 @@ behavior use the shared snapshot-history page. Staleness uses feed receipt age
 (two hours, or two polling intervals), not forecast dates. No raw numeric history is requested.
 Back returns to Details; Home returns Home.
 
-**Clouds > Levels** charts the `pages4.om-cloudlevels` snapshot over four local
-calendar days (96 hourly slots). White bars show overall cloud cover; blue,
-green, and red lines show low, mid, and high cloud cover respectively, on a
-fixed 0-100% scale. Timestamps use local `YYYYMMDDHH` calendar hours without
-time-zone shifts; missing hours or null values leave gaps. The feed is fetched
+**Clouds > Levels** charts the `pages4.om-cloudlevels` snapshot containing the
+past 12 hours and next 12 hours. The supplied range fills the chart, starting
+at the first supplied hour rather than midnight, with endpoint labels and an
+hour count matching the data (including 25 slots if both endpoints are supplied).
+White bars show overall cloud cover; blue, green, and red three-pixel lines
+show low, mid, and high cloud cover respectively, on a fixed 0-100% scale.
+A yellow vertical line labeled **Now** marks the current local hour, near the center of the
+past-12/next-12-hour window, and updates when the hour changes.
+Timestamps use local `YYYYMMDDHH` calendar hours without time-zone shifts;
+missing hours or null values leave gaps. The existing 72-slot safety limit
+still applies. The feed is fetched
 on entry and refreshed hourly while the page is open. Invalid updates retain
 the previous chart marked Stale. Back returns to Clouds.
 

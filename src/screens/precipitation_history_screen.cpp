@@ -1,4 +1,5 @@
 #include "app.h"
+#include "screen_repaint.h"
 #include "adafruitio/adafruitio_manager.h"
 #include "screens/precipitation_hourly_forecast.h"
 
@@ -111,15 +112,18 @@ void refreshPrecipitationHistoryResults()
 
 void drawPrecipitationHistoryScreen()
 {
-    parsed = false;
-    hasForecast = false;
+    if (!ScreenRepaintScope::active())
+    {
+        parsed = false;
+        hasForecast = false;
+        adafruitIOManager.cancelNumericHistory();
+        const char *const feeds[] = {HOURLY_PRECIPITATION_FEED};
+        feedActive = adafruitIOManager.setActiveFeeds(feeds, 1);
+        failed = !feedActive;
+        if (!feedActive)
+            Serial.printf("Hourly Precip: could not activate %s.\n", HOURLY_PRECIPITATION_FEED);
+    }
     rendered = false;
-    adafruitIOManager.cancelNumericHistory();
-    const char *const feeds[] = {HOURLY_PRECIPITATION_FEED};
-    feedActive = adafruitIOManager.setActiveFeeds(feeds, 1);
-    failed = !feedActive;
-    if (!feedActive)
-        Serial.printf("Hourly Precip: could not activate %s.\n", HOURLY_PRECIPITATION_FEED);
     clearScreen(COLOR_BACKGROUND);
     titleBar("Hourly Precipitation");
     drawNav1("Back");

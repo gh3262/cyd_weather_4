@@ -7,8 +7,8 @@ inline unsigned int batteryChargePercent(uint32_t millivolts)
 {
     struct Point { uint16_t millivolts; uint8_t percent; };
     static const Point points[] = {
-        {3300, 0}, {3500, 8}, {3700, 23}, {3800, 40},
-        {3900, 60}, {4000, 80}, {4200, 100},
+        {3300, 0}, {3500, 8}, {3600, 23}, {3700, 40},
+        {3800, 60}, {3900, 80}, {4100, 100},
     };
     if (millivolts <= points[0].millivolts)
         return points[0].percent;

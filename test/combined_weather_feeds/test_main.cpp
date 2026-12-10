@@ -1,4 +1,5 @@
 #include "app.h"
+#include "screens/screen_repaint.h"
 #include <HTTPClient.h>
 
 #define private public
@@ -897,14 +898,17 @@ int main(int argc, char **argv)
         enterCloudsScreen();
         check(navLabels[2] == "Levels", "Clouds offers Levels navigation");
         cache("pages4.om-cloudlevels",
-              "[{\"ts\":\"2026120800\",\"cloud_cover\":60,\"cloud_cover_low\":10,"
+              "[{\"ts\":\"2026120712\",\"cloud_cover\":60,\"cloud_cover_low\":10,"
+              "\"cloud_cover_mid\":20,\"cloud_cover_high\":30},"
+              "{\"ts\":\"2026120811\",\"cloud_cover\":60,\"cloud_cover_low\":10,"
               "\"cloud_cover_mid\":20,\"cloud_cover_high\":30}]");
         handleCloudsTouch(3, 0);
         assertOnlyFeed("pages4.om-cloudlevels", 60);
         check(state.currentScreen == SCREEN_CLOUD_LEVELS &&
               displayedStyle == HistoryChartStyle::CloudLevels &&
               displayedStatus.state == NumericHistoryState::Ready &&
-              displayed[0].buckets.size() == 96 &&
+              displayed[0].buckets.size() == 24 &&
+              displayed[0].endUtc - displayed[0].startUtc == 24 * 3600 &&
               displayed[0].buckets[0].latest == 60 &&
               displayed[1].buckets[0].latest == 10 &&
               displayed[2].buckets[0].latest == 20 &&
@@ -916,6 +920,13 @@ int main(int argc, char **argv)
               displayedStatus.hasData && displayedStale &&
               displayed[0].buckets[0].latest == 60,
               "invalid updates retain prior data as stale");
+        {
+            ScreenRepaintScope repaint;
+            drawCloudLevelsScreen();
+            check(displayedStatus.state == NumericHistoryState::Failed &&
+                  displayedStatus.hasData && displayed[0].buckets[0].latest == 60,
+                  "closing Help preserves the chart's last good snapshot after an invalid update");
+        }
         handleCloudLevelsTouch(1, 0);
         assertOnlyFeed("pages.om-sun", 60);
         check(state.currentScreen == SCREEN_CLOUDS, "Levels Back returns to Clouds");

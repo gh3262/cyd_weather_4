@@ -1,4 +1,5 @@
 #include "app.h"
+#include "screen_repaint.h"
 #include "adafruitio/adafruitio_manager.h"
 #include "adafruitio/random_facts.h"
 #include "screens/weather_descriptor.h"
@@ -596,9 +597,12 @@ void drawHomeScreen()
     lastRenderedWeather = "";
     renderedAlertCount = -1;
     invalidPressureLogged = false;
-    homeFact = "";
-    factAttempted = false;
-    factSelectedAt = millis();
+    if (!ScreenRepaintScope::active())
+    {
+        homeFact = "";
+        factAttempted = false;
+        factSelectedAt = millis();
+    }
     forceThermometerRender = true;
     forceWindRender = true;
     forceBarometerRender = true;
@@ -628,6 +632,8 @@ void drawHomeScreen()
     refreshHomeTime();
     refreshHomeWeather();
     refreshHomeFact();
+    if (ScreenRepaintScope::active())
+        drawHomeFact();
     refreshHomeThermometer();
     refreshHomeWind();
     refreshHomeBarometer();
