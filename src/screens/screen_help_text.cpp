@@ -25,7 +25,7 @@ Use Previous and Next to change periods. Today returns to the first forecast.
 
 Tap long forecast text to read more. Closing Help keeps your period and reading position.
 
-Help draft: add forecast source, update timing and any local notes here.
+This information comes from the NWS office in Memphis, TN. There is a total of seven days of forecasts available.
 
 Buttons:
 ----------
@@ -42,7 +42,7 @@ static const ScreenHelpText CLOUD_LEVELS_HELP = {
 
 Low clouds are up to 6500 feet, middle clouds are from 6500 to 20000 feet, and high clouds are above 20000 feet.
 
-    All values are percentages, from 0 to 100. Missing readings leave gaps.
+    All values are percentages, from 0% (no clouds) to 100% (completely overcast). Missing readings leave gaps.
 
 The feed covers the past 12 hours and next 12 hours. The yellow Now line marks the current local hour.
 
@@ -101,19 +101,19 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText SNAPSHOT_HELP = {
     "Snapshot",
-    R"(Help for this page is being written.
+    R"(These are basic weather readings for the current conditions, including temperature, wind, barometric pressure, cloud cover, precipitation, humidity, and other relevant data. You can dig down into greater detail on the respective pages for each parameter using the Details button on the Home page.
 
 Buttons:
 ----------
 BACK: Return to the Home page.
 SUMMARY: Open the written weather summary.
-HISTORY: Open Historic Temps.
+HISTORY: Open Historic Temperatures for this date.
 HOME: Return to the Home page.)",
 };
 
 static const ScreenHelpText HISTORIC_TEMPS_HELP = {
     "Historic Temps",
-    R"(Help for this page is being written. Tap long text to read more.
+    R"(This page shows the historic temperatures during the past 70 years. It lists the average temperature, record high and record low for this date.
 
 Buttons:
 ----------
@@ -123,7 +123,7 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText SUMMARY_HELP = {
     "Summary",
-    R"(Help for this page is being written.
+    R"(This screen provides a written summary of the current weather conditions and outlook. It highlights key weather events and trends in a concise format.
 
 Buttons:
 ----------
@@ -142,7 +142,7 @@ Buttons:
 TEMPERATURE: Open the temperature table.
 WIND: Open the wind table.
 BAROMETER: Open the pressure table.
-CLOUDS: Open the cloud and sunshine chart.
+CLOUDS: Open the cloud and sunshine information pages.
 PRECIPITATION: Open the precipitation table.
 HUMIDITY: Open the humidity table.
 ASTRONOMICAL: Open sun, moon and astronomical information.
@@ -155,7 +155,7 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText OUTLOOK_HELP = {
     "Weather Outlook",
-    R"(Help for this page is being written.
+    R"(This page provides a weather description and outlook summary for the upcoming periods with simple text statements, starting with the current conditions. When a following hour is the same as the current hour it is skipped (but will repeat every 6 hours to avoid long gaps). The '+ more' is for reference and does not give access to additional hour forecasts. You'll just have to wait and see.
 
 Buttons:
 ----------
@@ -318,12 +318,18 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText CLOUDS_HELP = {
     "Clouds",
-    R"(Help for this page is being written.
+    R"(This chart shows 28 days of cloud cover information, prior two weeks and forecast for the next two weeks. 
+
+    The yellow bars indicate the percent of the daylight hours was sunny (keeping in mind this only accounts for daylight hours).
+
+    The magenta line indicates average cloud cover percentage averaged over the entire 24 hour day. 
+
+    So a day can be sunny during the daylight hours but still have significant cloud cover at night.
 
 Buttons:
 ----------
 BACK: Return to the Details page.
-LEVELS: Open hourly cloud cover by height.
+LEVELS: Open 24 hour cloud cover by cloud height.
 HOME: Return to the Home page.)",
 };
 
