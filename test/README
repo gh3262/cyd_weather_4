@@ -102,6 +102,11 @@ System screen native tests
 --------------------------
 Checks WiFi placement and touch navigation, the removed upper shortcut, the
 battery voltage and charge estimate on entry and Refresh, themed panels, and navigation controls.
+Also checks the installed firmware version's position and panel bounds.
+The version generator test covers new commits, repeated builds, uncommitted
+changes, and missing Git metadata.
+
+python test\system_screen\test_firmware_version.py
 
 g++ -std=c++11 -Wall -Wextra -Werror -Itest\system_screen\stubs -Itest\numeric_history\stubs -Iinclude -Isrc src\screens\system_screen.cpp test\system_screen\test_main.cpp -o "$env:TEMP\cyd-system-screen-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-system-screen-tests.exe" }

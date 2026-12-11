@@ -2,6 +2,7 @@
 #include "adafruitio/adafruitio_manager.h"
 #include "battery/battery_charge.h"
 #include "screens/content_panel.h"
+#include "firmware_version.h"
 #include <esp_heap_caps.h>
 
 static const int SYSTEM_BUTTON_W = 92;
@@ -97,6 +98,12 @@ void drawSystemScreen()
     gfx->print("Battery Voltage: ");
     gfx->setTextColor(COLOR_TEXT);
     gfx->println(batteryVoltage);
+
+    gfx->setCursor(SYSTEM_TEXT_X, 229 + SYSTEM_TEXT_Y_OFFSET);
+    gfx->setTextColor(COLOR_LABEL_TEXT);
+    gfx->print("Version: ");
+    gfx->setTextColor(COLOR_TEXT);
+    gfx->println(FIRMWARE_VERSION);
 
     drawNav1("Back");
     drawNav2("Tools");

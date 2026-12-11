@@ -83,11 +83,13 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText SYSTEM_HELP = {
     "System",
-    R"(This page shows memory use, firmware size and device information.
+    R"(This page shows memory use, firmware size and device information. It helps you monitor the system's resource usage. 
 
-Free Heap is available working memory. Min Heap is the lowest free heap since startup. Largest Block is the biggest single allocation currently possible.
+Free Heap is available working memory. Min Heap is the lowest free heap since startup. Largest Block is the biggest single allocation currently possible. AIO Stack Free is the available stack space for retreiving data.
 
-Help draft: describe the other system values and controls here.
+Uptime is the duration since the device was last restarted - also shows the time it last restarted. Battery Voltage indicates the current battery/charge level. The battery will last about 12 hours unplugged. 
+
+Version shows the currently installed firmware version.
 
 Buttons:
 ----------

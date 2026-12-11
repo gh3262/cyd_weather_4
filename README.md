@@ -691,6 +691,15 @@ The stack field shows **Not running** if the worker has not started.
 These diagnostics, together with free/minimum heap, are sampled when System
 is opened or its Refresh button is pressed; they do not poll the network.
 
+System also shows the installed **Version** as `YYYY.MM.DD.N`: the current
+Git commit's date and the number of commits reachable from it. PlatformIO
+generates this at build time, so committing and syncing before a build updates
+the version without a separate editing step. Rebuilding or syncing the same
+commit does not change it, and uncommitted changes do not advance it. The
+count is not a daily counter and may differ between branches; it is not a
+globally unique identifier. A complete Git clone and Git on PATH are required
+to build. A new version appears on the device only after uploading firmware.
+
 Serial memory diagnostics are controlled by `CYD_MEMORY_DIAGNOSTICS` in
 `platformio.ini`. They are currently disabled (`0`); set the build flag to `1`
 to enable them during troubleshooting, then restore it to `0`.

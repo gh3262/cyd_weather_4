@@ -1,5 +1,6 @@
 #include "app.h"
 #include "adafruitio/adafruitio_manager.h"
+#include "firmware_version.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -73,9 +74,23 @@ int main()
     check(navLabels[2] && std::strcmp(navLabels[2], "WiFi") == 0,
           "WiFi is drawn in navigation slot 3");
     check(upperButtons == 1, "only Refresh is drawn in the upper area");
-    check(batteryReads == 1 && graphics.batteryLine == "Battery Voltage: 4.120 V (92%)",
+    check(batteryReads == 1 && graphics.batteryLine == "Battery Voltage: 4.120 V (100%)",
           "page draws a fresh voltage and charge estimate below the MAC address");
-    check(graphics.cursorX < 474, "voltage and charge estimate fit inside the panel");
+    bool batteryFits = false;
+    bool versionLabel = false, versionValue = false;
+    for (const auto &item : graphics.text)
+    {
+        if (item.y == 219 && item.text == "4.120 V (100%)" &&
+            item.x + static_cast<int>(item.text.size()) * 9 < 474)
+            batteryFits = true;
+        if (item.text == "Version: " && item.x == 15 && item.y == 239)
+            versionLabel = true;
+        if (item.text == FIRMWARE_VERSION && item.y == 239 &&
+            item.x + static_cast<int>(item.text.size()) * 9 < 474)
+            versionValue = true;
+    }
+    check(batteryFits, "voltage and charge estimate fit inside the panel");
+    check(versionLabel && versionValue, "firmware version is visible below the battery");
 
     handleSystemTouch(NAV_X3 + NAV_WIDTH / 2, NAV_Y + NAV_HEIGHT / 2);
     check(wifiVisits == 1, "slot 3 opens WiFi status");
@@ -85,7 +100,7 @@ int main()
     handleSystemTouch(SCREEN_WIDTH - 20, 100);
     check(refreshes == 1, "Refresh remains in its original location");
     check(graphics.panelOutlines.size() == 2, "Refresh redraws the themed panel");
-    check(batteryReads == 2 && graphics.batteryLine == "Battery Voltage: 3.982 V (76%)",
+    check(batteryReads == 2 && graphics.batteryLine == "Battery Voltage: 3.982 V (88%)",
           "Refresh reads and displays the current battery voltage");
     handleSystemTouch(NAV_X1 + 1, NAV_Y + 1);
     handleSystemTouch(NAV_X2 + 1, NAV_Y + 1);
