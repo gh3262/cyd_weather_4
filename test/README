@@ -5,7 +5,9 @@ Screen Help native tests
 -------------------------
 Checks the 80%-sized primitive panel, Forecast body font, text bounds and
 complete pagination, Previous/More/Close, modal touch consumption, navigation
-pass-through and calibration exclusion. Text-page tests also check that Help
+pass-through and calibration exclusion for every Help page. Also checks the final
+Buttons section's exact ten-dash separator and uppercase NAME: description format.
+Text-page tests also check that Help
 restoration preserves Summary scrolling and the selected Forecast period and
 scroll position. The Cloud Levels integration selector verifies last-good chart
 retention on restoration.
@@ -64,7 +66,8 @@ if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-random-facts-tests.exe" }
 Random Facts page native tests
 ------------------------------
 Checks the shared text renderer, source colors across wrapped and multiline
-entries, missing values, refreshes, paging, and Back navigation.
+entries, missing values, refreshes, paging, and Back navigation. Includes
+four-source random selection and the first, cyan weather fact.
 
 python -m ziglang c++ -std=c++11 -Wall -Wextra -Werror -Itest\combined_weather_feeds\stubs -Itest\random_facts\stubs -Itest\numeric_history\stubs -Iinclude -Isrc "-I.pio\libdeps\esp32dev\ArduinoJson\src" src\adafruitio\random_facts.cpp src\screens\random_facts_screen.cpp src\screens\text_block_page.cpp test\random_facts\test_screen.cpp -o "$env:TEMP\cyd-facts-page-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-facts-page-tests.exe" }
@@ -76,6 +79,8 @@ values, and separation from other Home redraws. Also checks the first three
 colored entries from the Home outlook feed, truncation, and widget bounds.
 Also checks the Home widget shortcuts, their boundaries, and separation from
 the alert and random-fact touch areas.
+Checks weather-fact selection on Home and the unchanged five-minute rotation
+despite the producer's 150-second update interval.
 Checks the orange sensor temperature beside the outdoor temperature, independent
 updates, missing readings, and fitting long temperatures into the available area.
 

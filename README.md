@@ -252,8 +252,9 @@ left-aligned lines. Facts exceeding all three lines end with
 an ellipsis. The weather word or alert shortcut retains its own area above it.
 A fact is selected on Home entry (or when the first text arrives) and every
 five minutes while Home remains visible. Selection can repeat the same fact.
-Tap the fact to open Random Facts: history is white, life hack yellow, and
-useless fact pink. The page shows the latest value of each feed in the Forecast
+Tap the fact to open Random Facts: weather appears first in cyan, followed by
+history in white, life hack in yellow, and useless fact in pink.
+The page shows the latest value of each feed in the Forecast
 font, with loading or empty messages where needed. Tap the text to page through
 overflow; Back returns to Home.
 The main time, temperature, and calculated condition are stacked at the upper
@@ -303,10 +304,12 @@ open the corresponding Wind, Temperature, Barometer, or Conditions detail page.
 Their Back buttons continue to return to Details.
 
 Edit `FACT_FEEDS` in `src/adafruitio/random_facts.cpp` to change the source list.
-Initially it contains `pages.lifehacks`, `pages.todayfact`, and
-`pages.uselessfacts`. These feeds have no history: only their latest text is
+It contains `pages.lifehacks`, `pages.todayfact`, `pages.uselessfacts`, and
+`pages.weather-facts`. These feeds have no history: only their latest text is
 used. They are polled every four minutes in the background, so other pages can
 also call `chooseRandomFact(String &text)` without changing page subscriptions.
+The weather feed supplies plain text every 150 seconds; polling does not follow
+each producer update, and Home keeps its normal five-minute selection interval.
 The helper chooses equally among cached, nonblank feeds and returns `false`
 if none is available yet; it does not perform network requests.
 
@@ -582,7 +585,11 @@ calibration so the targets keep their normal behavior.
 Edit the ASCII text blocks and screen lookup in
 [`src/screens/screen_help_text.cpp`](src/screens/screen_help_text.cpp), then
 rebuild and upload. Initial drafts cover Home, Forecast, Cloud Levels, WiFi
-Setup and System; other pages show a shared, explicitly unfinished placeholder.
+Setup and System; other pages have individual, explicitly unfinished descriptions
+with their actual button lists. End every description with `Buttons:`, a line of
+exactly ten dashes (`----------`), then one `BUTTON NAME: Brief description.`
+line per button. Capitalize the entire button name; include conditional buttons
+and alternative labels where appropriate.
 Use blank lines between paragraphs. The text wraps and pages automatically;
 no Markdown renderer, network service or filesystem is involved.
 

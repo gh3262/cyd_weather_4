@@ -5,12 +5,14 @@
 const char *const FACT_HISTORY_FEED = "pages.todayfact";
 const char *const FACT_LIFE_HACK_FEED = "pages.lifehacks";
 const char *const FACT_USELESS_FEED = "pages.uselessfacts";
+const char *const FACT_WEATHER_FEED = "pages.weather-facts";
 
 // Register additional feeds in feed_catalog.cpp/csv as well.
 static const char *const FACT_FEEDS[] = {
     FACT_LIFE_HACK_FEED,
     FACT_HISTORY_FEED,
     FACT_USELESS_FEED,
+    FACT_WEATHER_FEED,
 };
 
 bool chooseRandomFact(String &text)

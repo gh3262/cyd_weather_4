@@ -6,8 +6,9 @@
 #include "screen_repaint.h"
 
 static String factText;
-static String displayedFacts[3];
-static TextBlockColorRange factColors[2];
+static const size_t FACT_COUNT = 4;
+static String displayedFacts[FACT_COUNT];
+static TextBlockColorRange factColors[FACT_COUNT];
 static size_t factColorCount = 0;
 static size_t factFirstLine = 0;
 static size_t factLineCount = 0;
@@ -48,13 +49,18 @@ static void showMoreFacts()
 
 void refreshRandomFactsResults()
 {
-    const char *const keys[] = {FACT_HISTORY_FEED, FACT_LIFE_HACK_FEED, FACT_USELESS_FEED};
-    const char *const loading[] = {"Loading history...", "Loading life hack...", "Loading useless fact..."};
-    const char *const empty[] = {"No history available", "No life hack available", "No useless fact available"};
-    String values[3];
+    const char *const keys[FACT_COUNT] = {
+        FACT_WEATHER_FEED, FACT_HISTORY_FEED, FACT_LIFE_HACK_FEED, FACT_USELESS_FEED};
+    const char *const loading[FACT_COUNT] = {
+        "Loading weather fact...", "Loading history...", "Loading life hack...", "Loading useless fact..."};
+    const char *const empty[FACT_COUNT] = {
+        "No weather fact available", "No history available", "No life hack available", "No useless fact available"};
+    const TextTableColor colors[FACT_COUNT] = {
+        TextTableColor::Cyan, TextTableColor::White, TextTableColor::Yellow, TextTableColor::Pink};
+    String values[FACT_COUNT];
     bool changed = forceFactRender;
-    size_t length = 4;
-    for (size_t i = 0; i < 3; ++i)
+    size_t length = 2 * (FACT_COUNT - 1);
+    for (size_t i = 0; i < FACT_COUNT; ++i)
     {
         if (!adafruitIOManager.getFeedValue(keys[i], values[i]))
             values[i] = loading[i];
@@ -84,7 +90,7 @@ void refreshRandomFactsResults()
     }
 
     size_t sourceLine = 0;
-    for (size_t i = 0; i < 3; ++i)
+    for (size_t i = 0; i < FACT_COUNT; ++i)
     {
         if (i > 0)
         {
@@ -95,15 +101,13 @@ void refreshRandomFactsResults()
         for (size_t j = 0; j < values[i].length(); ++j)
             if (values[i][j] == '\n')
                 ++lines;
-        if (i > 0)
-            factColors[i - 1] = {sourceLine, lines,
-                                 i == 1 ? TextTableColor::Yellow : TextTableColor::Pink};
+        factColors[i] = {sourceLine, lines, colors[i]};
         formatted += values[i];
         sourceLine += lines - 1;
         displayedFacts[i] = std::move(values[i]);
     }
     factText = std::move(formatted);
-    factColorCount = 2;
+    factColorCount = FACT_COUNT;
     forceFactRender = false;
     drawFactsPage();
 }

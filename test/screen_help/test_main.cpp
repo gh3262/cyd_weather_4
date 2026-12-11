@@ -75,6 +75,30 @@ static std::string pageBody()
     return text;
 }
 
+static void checkButtonSection(const char *text)
+{
+    const std::string description = text;
+    const std::string heading = "\n\nButtons:\n----------\n";
+    const size_t start = description.find(heading);
+    check(start != std::string::npos, "each Help page ends with the standard Buttons heading");
+    size_t lineStart = start + heading.size();
+    check(lineStart < description.size(), "each Help page lists its buttons");
+    while (lineStart < description.size())
+    {
+        const size_t end = description.find('\n', lineStart);
+        const std::string line = description.substr(lineStart, end - lineStart);
+        const size_t colon = line.find(": ");
+        check(colon != std::string::npos && colon > 0 && colon + 2 < line.size(),
+              "each final section line has a button name and brief description");
+        for (size_t i = 0; i < colon; ++i)
+            check(!std::islower(static_cast<unsigned char>(line[i])),
+                  "button names are entirely uppercase");
+        if (end == std::string::npos)
+            break;
+        lineStart = end + 1;
+    }
+}
+
 int main()
 {
     check(!handleScreenHelpTouch(SCREEN_HOME, 200, 15) && !screenHelpVisible(),
@@ -84,9 +108,13 @@ int main()
     check(!handleScreenHelpTouch(SCREEN_TOUCH_CALIBRATION, 10, 15) &&
           !screenHelpVisible(), "calibration targets do not open Help");
 
-    for (Screen screen : {SCREEN_HOME, SCREEN_FORECAST, SCREEN_CLOUD_LEVELS,
-                          SCREEN_WIFI_SETUP, SCREEN_SYSTEM, SCREEN_DETAILS})
+    for (int index = 0; index < SCREEN_COUNT; ++index)
     {
+        const Screen screen = static_cast<Screen>(index);
+        if (screen == SCREEN_TOUCH_CALIBRATION)
+            continue;
+        check(screenHelpText(screen) != nullptr, "every supported page has its own Help entry");
+        checkButtonSection(screenHelpText(screen)->text);
         graphics.reset();
         check(handleScreenHelpTouch(screen, 10, 15) && screenHelpVisible() &&
               screenHelpScreen() == screen, "header tap opens the requested page Help");

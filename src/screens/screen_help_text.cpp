@@ -1,13 +1,20 @@
 #include "screen_help.h"
 
 // Edit these ASCII paragraphs and rebuild/upload. Blank lines separate topics.
+// End each description with Buttons:, ten dashes, then NAME: description lines.
 static const ScreenHelpText HOME_HELP = {
     "Home",
     R"(Current weather, wind and pressure share this page with the clock and a rotating fact.
 
 Tap a weather widget for its related page. The orange temperature is the indoor sensor when available.
 
-Help draft: add any other Home shortcuts or symbols here.)",
+Buttons:
+----------
+NOW: Go to the current weather page.
+FORECAST: Go to the forecast page.
+DETAILS: Go to the details page.
+SYSTEM: Go to the system page.
+ACTIVE ALERTS: Open weather alerts when the red alert button is shown.)",
 };
 
 static const ScreenHelpText FORECAST_HELP = {
@@ -18,18 +25,33 @@ Use Previous and Next to change periods. Today returns to the first forecast.
 
 Tap long forecast text to read more. Closing Help keeps your period and reading position.
 
-Help draft: add forecast source, update timing and any local notes here.)",
+Help draft: add forecast source, update timing and any local notes here.
+
+Buttons:
+----------
+BACK: Return to Home or Summary, whichever opened Forecast.
+PREVIOUS: Show the previous forecast period.
+NEXT: Show the next forecast period.
+TODAY: Return to the first forecast period.
+HOME: Return to the Home page.)",
 };
 
 static const ScreenHelpText CLOUD_LEVELS_HELP = {
     "Cloud Levels",
-    R"(White bars show overall cloud cover. Blue, green and red lines show low, middle and high cloud cover.
+    R"(Blue bars show overall cloud cover. White, green and red lines show low, middle and high level cloud cover.
 
-All values are percentages, from 0 to 100. Missing readings leave gaps.
+Low clouds are up to 6500 feet, middle clouds are from 6500 to 20000 feet, and high clouds are above 20000 feet.
+
+    All values are percentages, from 0 to 100. Missing readings leave gaps.
 
 The feed covers the past 12 hours and next 12 hours. The yellow Now line marks the current local hour.
 
-The page refreshes hourly while open. Stale means the retained data may be out of date.)",
+The page refreshes hourly while open. Stale means the retained data may be out of date.
+
+Buttons:
+----------
+BACK: Return to the Clouds page.
+HOME: Return to the Home page.)",
 };
 
 static const ScreenHelpText WIFI_HELP = {
@@ -40,7 +62,23 @@ UPPER/lower and 123/ABC change the keyboard. Space inserts a space; Backspace re
 
 Show/Hide controls password visibility. Clear removes the whole password.
 
-Help draft: add notes about supported networks here. Never put passwords in Help text.)",
+Help draft: add notes about supported networks here. Never put passwords in Help text.
+
+Buttons:
+----------
+BACK: Return to WiFi Status, or rescan networks when leaving the keyboard.
+PREV: Show the previous group of networks, when available.
+SCAN: Search for nearby WiFi networks again.
+NEXT: Show the next group of networks, when available.
+UPPER/LOWER: Switch between uppercase and lowercase letters.
+123/ABC: Switch between symbols and letters.
+SPACE: Insert a space in the password.
+BACKSPACE: Remove the last password character.
+SHOW/HIDE: Reveal or mask the password.
+CLEAR: Remove the whole password.
+CONNECT: Connect to the selected network.
+DONE: Return to WiFi Status after connecting.
+HOME: Return to the Home page.)",
 };
 
 static const ScreenHelpText SYSTEM_HELP = {
@@ -49,16 +87,418 @@ static const ScreenHelpText SYSTEM_HELP = {
 
 Free Heap is available working memory. Min Heap is the lowest free heap since startup. Largest Block is the biggest single allocation currently possible.
 
-Help draft: describe the other system values and controls here.)",
+Help draft: describe the other system values and controls here.
+
+Buttons:
+----------
+REFRESH: Update the displayed system information.
+BACK: Return to the Home page.
+TOOLS: Open network tests, time sync and other tools.
+WIFI: Open the WiFi Status page.
+BEEPS/SILENT: Toggle button sounds.
+HOME: Return to the Home page.)",
 };
 
-static const ScreenHelpText PLACEHOLDER_HELP = {
-    "Page Help",
+static const ScreenHelpText SNAPSHOT_HELP = {
+    "Snapshot",
     R"(Help for this page is being written.
 
-This space can explain what the page shows, its colors and units, the time range and how its buttons work.
+Buttons:
+----------
+BACK: Return to the Home page.
+SUMMARY: Open the written weather summary.
+HISTORY: Open Historic Temps.
+HOME: Return to the Home page.)",
+};
 
-Edit screen_help_text.cpp to add a description for this page, then rebuild and upload.)",
+static const ScreenHelpText HISTORIC_TEMPS_HELP = {
+    "Historic Temps",
+    R"(Help for this page is being written. Tap long text to read more.
+
+Buttons:
+----------
+BACK: Return to the Snapshot page.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText SUMMARY_HELP = {
+    "Summary",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the Snapshot page.
+MORE/UP: Page through long text or return to its beginning, when shown.
+FORECAST: Open the Forecast page.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText DETAILS_HELP = {
+    "Details",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+TEMPERATURE: Open the temperature table.
+WIND: Open the wind table.
+BAROMETER: Open the pressure table.
+CLOUDS: Open the cloud and sunshine chart.
+PRECIPITATION: Open the precipitation table.
+HUMIDITY: Open the humidity table.
+ASTRONOMICAL: Open sun, moon and astronomical information.
+AQI: Open the Air Quality page.
+DEGREE DAYS: Open the heating and cooling degree-day summary.
+CONDITIONS: Open the Weather Outlook page.
+BACK: Return to the Home page.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText OUTLOOK_HELP = {
+    "Weather Outlook",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the Details page.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText DEGREE_DAYS_HELP = {
+    "Degree Days",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the Degree Days Summary page.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText DEGREE_DAYS_SUMMARY_HELP = {
+    "Degree Days Summary",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the Details page.
+CHART: Open the degree-day chart.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText PRECIPITATION_HELP = {
+    "Precipitation",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the Details page.
+DAILY: Open the daily precipitation chart.
+HOURLY: Open hourly precipitation probabilities.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText PRECIPITATION_DAILY_HELP = {
+    "Daily Precipitation",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the Precipitation page.
+HOURLY: Open hourly precipitation probabilities.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText PRECIPITATION_HOURLY_HELP = {
+    "Hourly Precipitation",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the Precipitation page.
+DAILY: Open the daily precipitation chart.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText BAROMETER_HELP = {
+    "Barometer",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the Details page.
+TREND: Open recent pressure trends.
+FORECAST: Open forecast pressure trends.
+HISTORY: Open pressure history.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText BAROMETER_HISTORY_HELP = {
+    "Pressure History",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the Barometer page.
+FORECAST: Open forecast pressure trends.
+TREND: Open recent pressure trends.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText BAROMETER_TREND_HELP = {
+    "Pressure Trend",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the Barometer page.
+FORECAST: Open forecast pressure trends.
+HISTORY: Open pressure history.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText BAROMETER_FORECAST_HELP = {
+    "Pressure Forecast",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the page that opened this forecast.
+TREND: Open recent pressure trends.
+HISTORY: Open pressure history.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText WIND_HELP = {
+    "Wind",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the Details page.
+DIR: Open the wind direction graphic.
+DAILY: Open the daily wind forecast.
+SPEED: Open wind speed and gust history.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText WIND_HISTORY_HELP = {
+    "Wind History",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the Wind page.
+DIR: Open the wind direction graphic.
+DAILY: Open the daily wind forecast.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText WIND_DAILY_HELP = {
+    "Daily Wind",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the page that opened Daily Wind.
+DIR: Open the wind direction graphic.
+SPEED: Open wind speed and gust history.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText WIND_DIRECTION_HELP = {
+    "Wind Direction",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the Wind page.
+DAILY: Open the daily wind forecast.
+SPEED: Open wind speed and gust history.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText CLOUDS_HELP = {
+    "Clouds",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the Details page.
+LEVELS: Open hourly cloud cover by height.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText TEMPERATURES_HELP = {
+    "Temperatures",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the Details page.
+DAILY: Open daily low and high temperatures.
+HOURLY: Open the hourly temperature forecast.
+HISTORY: Open temperature history.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText TEMPERATURE_HISTORY_HELP = {
+    "Temperature History",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the Temperatures page.
+DAILY: Open daily low and high temperatures.
+HOURLY: Open the hourly temperature forecast.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText TEMPERATURE_DAILY_HELP = {
+    "Daily Temperatures",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the Temperatures page.
+HOURLY: Open the hourly temperature forecast.
+HISTORY: Open temperature history.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText TEMPERATURE_HOURLY_HELP = {
+    "Hourly Temperatures",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the Temperatures page.
+DAILY: Open daily low and high temperatures.
+HISTORY: Open temperature history.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText ASTRONOMICAL_HELP = {
+    "Astronomical",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the Details page.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText AQI_HELP = {
+    "Air Quality",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the Details page.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText ALERTS_HELP = {
+    "Alerts",
+    R"(Help for this page is being written. Tap long text to read more.
+
+Buttons:
+----------
+BACK: Return to the Home page.
+DETAILS: Open individual alert details.
+FULL ALERT: Open the full alert text.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText ALERT_DETAILS_HELP = {
+    "Alert Details",
+    R"(Help for this page is being written. Tap long text to read more.
+
+Buttons:
+----------
+BACK: Show the previous alert, wrapping at the beginning.
+NEXT: Show the next alert, wrapping at the end.
+ALERTS: Return to the alert headlines.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText FULL_ALERT_HELP = {
+    "Full Alert",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the alert headlines.
+UP: Scroll toward the beginning of the alert.
+DOWN: Scroll toward the end of the alert.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText WIFI_STATUS_HELP = {
+    "WiFi Status",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the System page.
+REFRESH: Run connectivity checks and update the results.
+SCAN: Open WiFi Setup and search for networks.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText TOOLS_HELP = {
+    "Tools",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+PING: Test connections to the gateway and internet.
+BACK: Return to the System page.
+NTP: Synchronize the clock with network time.
+BATTERY: Open battery voltage and history.
+CALI TS: Start touchscreen calibration.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText BATTERY_HELP = {
+    "Battery",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the Tools page.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText HUMIDITY_HELP = {
+    "Humidity",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the Details page.
+HOURLY: Open the hourly humidity forecast.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText HUMIDITY_HOURLY_HELP = {
+    "Hourly Humidity",
+    R"(Help for this page is being written.
+
+Buttons:
+----------
+BACK: Return to the Humidity page.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText RANDOM_FACTS_HELP = {
+    "Random Facts",
+    R"(The latest weather fact appears first in cyan, followed by history in white, a life hack in yellow and a useless fact in pink.
+
+Tap long text to read more. Only the latest fact from each feed is kept.
+
+Buttons:
+----------
+BACK: Return to the Home page.
+HOME: Return to the Home page.)",
 };
 
 const ScreenHelpText *screenHelpText(Screen screen)
@@ -66,11 +506,45 @@ const ScreenHelpText *screenHelpText(Screen screen)
     switch (screen)
     {
     case SCREEN_HOME: return &HOME_HELP;
+    case SCREEN_SNAPSHOT: return &SNAPSHOT_HELP;
+    case SCREEN_HISTORIC_TEMPS: return &HISTORIC_TEMPS_HELP;
+    case SCREEN_SUMMARY: return &SUMMARY_HELP;
     case SCREEN_FORECAST: return &FORECAST_HELP;
+    case SCREEN_DETAILS: return &DETAILS_HELP;
+    case SCREEN_8_HOUR_OUTLOOK: return &OUTLOOK_HELP;
+    case SCREEN_DEGREE_DAYS: return &DEGREE_DAYS_HELP;
+    case SCREEN_DEGREE_DAYS_SUMMARY: return &DEGREE_DAYS_SUMMARY_HELP;
+    case SCREEN_PRECIPITATION: return &PRECIPITATION_HELP;
+    case SCREEN_PRECIPITATION_DAILY: return &PRECIPITATION_DAILY_HELP;
+    case SCREEN_PRECIPITATION_HISTORY: return &PRECIPITATION_HOURLY_HELP;
+    case SCREEN_BAROMETER: return &BAROMETER_HELP;
+    case SCREEN_BAROMETER_HISTORY: return &BAROMETER_HISTORY_HELP;
+    case SCREEN_BAROMETER_TREND: return &BAROMETER_TREND_HELP;
+    case SCREEN_BAROMETER_FORECAST_TREND: return &BAROMETER_FORECAST_HELP;
+    case SCREEN_WIND: return &WIND_HELP;
+    case SCREEN_WIND_HISTORY: return &WIND_HISTORY_HELP;
+    case SCREEN_WIND_DAILY: return &WIND_DAILY_HELP;
+    case SCREEN_WIND_DIRECTION: return &WIND_DIRECTION_HELP;
+    case SCREEN_CLOUDS: return &CLOUDS_HELP;
     case SCREEN_CLOUD_LEVELS: return &CLOUD_LEVELS_HELP;
+    case SCREEN_TEMPERATURES: return &TEMPERATURES_HELP;
+    case SCREEN_TEMPERATURE_HISTORY: return &TEMPERATURE_HISTORY_HELP;
+    case SCREEN_TEMPERATURE_DAILY: return &TEMPERATURE_DAILY_HELP;
+    case SCREEN_TEMPERATURE_HOURLY: return &TEMPERATURE_HOURLY_HELP;
+    case SCREEN_ASTRONOMICAL: return &ASTRONOMICAL_HELP;
+    case SCREEN_AQI: return &AQI_HELP;
+    case SCREEN_ALERTS: return &ALERTS_HELP;
+    case SCREEN_ALERT_DETAILS: return &ALERT_DETAILS_HELP;
+    case SCREEN_FULL_ALERT: return &FULL_ALERT_HELP;
+    case SCREEN_WIFI_STATUS: return &WIFI_STATUS_HELP;
     case SCREEN_WIFI_SETUP: return &WIFI_HELP;
     case SCREEN_SYSTEM: return &SYSTEM_HELP;
+    case SCREEN_TOOLS: return &TOOLS_HELP;
+    case SCREEN_BATTERY: return &BATTERY_HELP;
     case SCREEN_TOUCH_CALIBRATION: return nullptr;
-    default: return &PLACEHOLDER_HELP;
+    case SCREEN_HUMIDITY: return &HUMIDITY_HELP;
+    case SCREEN_HUMIDITY_HOURLY: return &HUMIDITY_HOURLY_HELP;
+    case SCREEN_RANDOM_FACTS: return &RANDOM_FACTS_HELP;
+    default: return nullptr;
     }
 }

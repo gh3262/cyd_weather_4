@@ -85,7 +85,8 @@ static void testFactLatestPolling()
         manager._feedCache[i].attempted = true;
         manager._feedCache[i].lastAttempt = startedAt;
     }
-    const char *keys[] = {"pages.lifehacks", "pages.todayfact", "pages.uselessfacts"};
+    const char *keys[] = {
+        "pages.lifehacks", "pages.todayfact", "pages.uselessfacts", "pages.weather-facts"};
     for (const char *key : keys)
     {
         const int index = manager.findFeed(key);
@@ -115,8 +116,14 @@ static void testFactLatestPolling()
     check(manager.findDueFeed(testMillis, count) == -1,
           "background facts do not poll before four minutes");
     ++testMillis;
-    check(manager.findDueFeed(testMillis, count) == manager.findFeed(keys[0]) && count == 1,
-          "background facts poll at four minutes without enabling history");
+    for (const char *key : keys)
+    {
+        const int index = manager.findFeed(key);
+        check(manager.findDueFeed(testMillis, count) == index && count == 1,
+              "each background fact polls at four minutes without enabling history");
+        std::vector<String> values = {String("Next fact")};
+        manager.publishLatestValues(static_cast<size_t>(index), 1, values, true);
+    }
     testMillis = startedAt;
 }
 

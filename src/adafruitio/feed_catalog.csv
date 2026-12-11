@@ -129,3 +129,4 @@ pages4.om-weatherdesc4home,Home Weather Outlook,Forecast,long_text,,TRUE,page_pe
 pages.lifehacks,Life Hacks,Facts,long_text,,TRUE,periodic,4
 pages.todayfact,Today in History,Facts,long_text,,TRUE,periodic,4
 pages.uselessfacts,Random Facts,Facts,long_text,,TRUE,periodic,4
+pages.weather-facts,Weather Facts,Facts,long_text,,TRUE,periodic,4

@@ -1,5 +1,6 @@
 #include "app.h"
 #include "adafruitio/adafruitio_manager.h"
+#include "adafruitio/random_facts.h"
 #include "screens/text_block_page.h"
 
 #include <cassert>
@@ -14,7 +15,12 @@ TestGraphics *gfx = &graphics;
 static std::map<std::string, String> values;
 static bool deactivated = false;
 static bool homeOpened = false;
-uint32_t esp_random() { return 1; }
+uint32_t esp_random()
+{
+    static uint32_t seed = 1;
+    seed = seed * 1664525U + 1013904223U;
+    return seed >> 8;
+}
 
 bool AdafruitIOManager::setActiveFeeds(const char *const *keys, size_t count)
 {
@@ -79,29 +85,52 @@ static std::map<int, Row> rows()
 
 int main()
 {
+    String selected = "unchanged";
+    assert(!chooseRandomFact(selected) && selected == "unchanged");
+    values["pages.weather-facts"] = " \r\n ";
+    assert(!chooseRandomFact(selected) && selected == "unchanged");
+    values["pages.weather-facts"] = "  Weather fact  ";
+    assert(chooseRandomFact(selected) && selected == "Weather fact");
+    values["pages.todayfact"] = "History";
+    values["pages.lifehacks"] = "Hack";
+    values["pages.uselessfacts"] = "Fact";
+    std::map<std::string, int> selections;
+    for (int i = 0; i < 12000; ++i)
+    {
+        assert(chooseRandomFact(selected));
+        ++selections[selected.c_str()];
+    }
+    assert(selections.size() == 4);
+    for (const auto &entry : selections)
+        assert(entry.second > 2500 && entry.second < 3500);
+    values.clear();
+
     enterRandomFactsScreen();
     assert(state.currentScreen == SCREEN_RANDOM_FACTS && deactivated);
     assert(graphics.roundedRects.back().color == COLOR_PANEL_FILL &&
            graphics.roundedOutlines.back().color == COLOR_PANEL_OUTLINE);
     auto output = rows();
-    assert(output[52].text == "Loading history..." && output[52].color == COLOR_TEXT);
-    assert(output[90].text == "Loading life hack..." && output[90].color == CYD_YELLOW);
-    assert(output[128].text == "Loading useless fact..." && output[128].color == CYD_PINK);
+    assert(output[52].text == "Loading weather fact..." && output[52].color == CYD_CYAN);
+    assert(output[90].text == "Loading history..." && output[90].color == COLOR_TEXT);
+    assert(output[128].text == "Loading life hack..." && output[128].color == CYD_YELLOW);
+    assert(output[166].text == "Loading useless fact..." && output[166].color == CYD_PINK);
 
+    values["pages.weather-facts"] = "Weather fact";
     values["pages.todayfact"] = "Today in history\nSecond line";
     values["pages.lifehacks"] = std::string("Life hack ") + std::string(60, 'x');
     values["pages.uselessfacts"] = "Useless fact";
     graphics.textRecords.clear();
     refreshRandomFactsResults();
     output = rows();
-    assert(output[52].text == "Today in history" && output[52].color == COLOR_TEXT);
-    assert(output[71].text == "Second line" && output[71].color == COLOR_TEXT);
-    assert(output[109].text == "Life hack" && output[109].color == CYD_YELLOW);
+    assert(output[52].text == "Weather fact" && output[52].color == CYD_CYAN);
+    assert(output[90].text == "Today in history" && output[90].color == COLOR_TEXT);
+    assert(output[109].text == "Second line" && output[109].color == COLOR_TEXT);
+    assert(output[147].text == "Life hack" && output[147].color == CYD_YELLOW);
     bool sawWrappedYellow = false, sawPink = false;
     int lastYellow = 0, firstPink = 0;
     for (const auto &row : output)
     {
-        if (row.first > 109 && row.second.color == CYD_YELLOW)
+        if (row.first > 147 && row.second.color == CYD_YELLOW)
         {
             sawWrappedYellow = true;
             lastYellow = row.first;
@@ -122,38 +151,62 @@ int main()
     values["pages.uselessfacts"] = "Fact";
     refreshRandomFactsResults();
     output = rows();
-    assert(output[52].text == "History" && output[52].color == COLOR_TEXT &&
-           output[90].text == "Hack" && output[90].color == CYD_YELLOW &&
-           output[128].text == "Fact" && output[128].color == CYD_PINK);
+    assert(output[52].text == "Weather fact" && output[52].color == CYD_CYAN &&
+           output[90].text == "History" && output[90].color == COLOR_TEXT &&
+           output[128].text == "Hack" && output[128].color == CYD_YELLOW &&
+           output[166].text == "Fact" && output[166].color == CYD_PINK);
     graphics.textRecords.clear();
 
+    values["pages.weather-facts"] = " ";
     values["pages.lifehacks"] = " ";
     values.erase("pages.uselessfacts");
     refreshRandomFactsResults();
     output = rows();
-    assert(output[90].text == "No life hack available" && output[90].color == CYD_YELLOW);
-    assert(output[128].text == "Loading useless fact..." && output[128].color == CYD_PINK);
+    assert(output[52].text == "No weather fact available" && output[52].color == CYD_CYAN);
+    assert(output[128].text == "No life hack available" && output[128].color == CYD_YELLOW);
+    assert(output[166].text == "Loading useless fact..." && output[166].color == CYD_PINK);
 
     std::string longHistory;
     for (int i = 0; i < 14; ++i)
         longHistory += (i ? "\n" : "") + std::string("History line");
+    values["pages.weather-facts"] = "Weather fact";
     values["pages.todayfact"] = longHistory;
     values["pages.lifehacks"] = "Hack";
     values["pages.uselessfacts"] = "Fact";
     graphics.textRecords.clear();
     graphics.triangles.clear();
     refreshRandomFactsResults();
-    assert(!graphics.triangles.empty() && rows()[52].text == "History line");
+    assert(!graphics.triangles.empty() && rows()[52].text == "Weather fact");
     graphics.textRecords.clear();
     handleRandomFactsTouch(50, 100);
     output = rows();
-    assert(output[52].text == "History line" && output[128].text == "Hack" &&
-           output[128].color == CYD_YELLOW && output[166].text == "Fact" &&
-           output[166].color == CYD_PINK);
+    assert(output[52].text == "History line" && output[166].text == "Hack" &&
+           output[166].color == CYD_YELLOW && output[204].text == "Fact" &&
+           output[204].color == CYD_PINK);
     graphics.textRecords.clear();
     handleRandomFactsTouch(50, 100);
-    assert(rows()[52].text == "History line");
+    assert(rows()[52].text == "Weather fact");
+
+    values["pages.weather-facts"] =
+        "Sea breezes blow inland during sunny afternoons because land heats up faster than "
+        "ocean water, creating rising air over the shore.";
+    values["pages.todayfact"] = "History";
+    graphics.textRecords.clear();
+    refreshRandomFactsResults();
+    output = rows();
+    std::string weather;
+    size_t cyanRows = 0;
+    for (const auto &row : output)
+        if (row.second.color == CYD_CYAN)
+        {
+            if (!weather.empty())
+                weather += ' ';
+            weather += row.second.text;
+            ++cyanRows;
+        }
+    assert(cyanRows > 1 && weather == values["pages.weather-facts"].c_str());
+    assert(output[52].color == CYD_CYAN);
     handleRandomFactsTouch(1, 0);
     assert(homeOpened);
-    std::puts("PASS: random facts page colors, updates, paging, and navigation");
+    std::puts("PASS: four-source fact selection, weather-first colors, updates, paging, and navigation");
 }

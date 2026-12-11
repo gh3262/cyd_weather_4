@@ -249,6 +249,27 @@ int main()
             retainedFact = true;
     assert(retainedFact);
 
+    values.erase("pages.lifehacks");
+    values["pages.weather-facts"] = "Sea breezes blow inland.";
+    graphics.texts.clear();
+    drawHomeScreen();
+    bool weatherFactShown = false;
+    for (const auto &text : graphics.texts)
+        if (text.y >= 235 && text.value == "Sea breezes blow inland.")
+            weatherFactShown = true;
+    assert(weatherFactShown);
+    values["pages.weather-facts"] = "Hoarfrost forms from water vapor.";
+    graphics.texts.clear();
+    testMillis += 150000;
+    refreshHomeFact();
+    assert(graphics.texts.empty());
+    testMillis += 150000;
+    refreshHomeFact();
+    assert(graphics.texts.size() == 1 &&
+           graphics.texts[0].value == "Hoarfrost forms from water vapor.");
+    values.erase("pages.weather-facts");
+    values["pages.lifehacks"] = "Replacement fact";
+
     values["pages4.om-weatherdesc"] = "[{\"wthr\":\"Wrong feed\",\"clr\":\"CYD_RED\"}]";
     values["pages4.om-weatherdesc4home"] =
         "[{\"wthr\":\"1 pm Clear sky\",\"clr\":\"CYD_YELLOW\"},"
