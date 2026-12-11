@@ -8,20 +8,23 @@ static bool pixelReady = false;
 static bool pixelColorSet = false;
 static uint32_t previousColor = 0;
 static bool ledEnabled = true;
-static bool requestedRed = false;
-static bool requestedGreen = false;
-static bool requestedBlue = false;
+static uint32_t startupColor = 0;
+static uint32_t desiredColor = 0;
+static bool statusControlActive = false;
+static bool batteryMode = false;
+static bool wifiWasConnected = false;
+static uint32_t wifiChangedAt = 0;
+
+static const uint8_t NORMAL_BRIGHTNESS = 255 / 10;
+static const uint32_t WIFI_STABLE_MS = 5000;
+static const uint32_t WIFI_OUTAGE_MS = 30000;
+static const uint32_t WIFI_FLASH_CYCLE_MS = 5000;
+static const uint32_t BATTERY_FLASH_MS = 1000;
+static const uint32_t ALERT_FLASH_MS = 150;
 
 static void updateLedOutput()
 {
-    const bool red = ledEnabled && requestedRed;
-    const bool green = ledEnabled && requestedGreen;
-    const bool blue = ledEnabled && requestedBlue;
-    digitalWrite(LED_RED, red ? LOW : HIGH);
-    digitalWrite(LED_GREEN, green ? LOW : HIGH);
-    digitalWrite(LED_BLUE, blue ? LOW : HIGH);
-
-    const uint32_t color = pixel.Color(red ? 255/5 : 0, green ? 255/5 : 0, blue ? 255/5 : 0);
+    const uint32_t color = ledEnabled ? desiredColor : 0;
     if (pixelReady && (!pixelColorSet || color != previousColor))
     {
         pixel.setPixelColor(0, color);
@@ -33,9 +36,56 @@ static void updateLedOutput()
 
 static void setLedColor(bool red, bool green, bool blue)
 {
-    requestedRed = red;
-    requestedGreen = green;
-    requestedBlue = blue;
+    startupColor = pixel.Color(red ? NORMAL_BRIGHTNESS : 0,
+                               green ? NORMAL_BRIGHTNESS : 0,
+                               blue ? NORMAL_BRIGHTNESS : 0);
+    if (!statusControlActive)
+    {
+        desiredColor = startupColor;
+        updateLedOutput();
+    }
+}
+
+void ledUpdateStatus(uint32_t now, bool wifiConnected, BatteryStatus battery, bool weatherAlert)
+{
+    statusControlActive = true;
+    if (wifiConnected != wifiWasConnected)
+    {
+        wifiWasConnected = wifiConnected;
+        wifiChangedAt = now;
+    }
+    if (!batteryMode && wifiConnected &&
+        static_cast<uint32_t>(now - wifiChangedAt) >= WIFI_STABLE_MS)
+        batteryMode = true;
+
+    if (weatherAlert)
+        desiredColor = (now / ALERT_FLASH_MS) % 2 == 0 ? pixel.Color(255, 0, 0) : 0;
+    else if (!batteryMode)
+        desiredColor = startupColor;
+    else
+    {
+        const uint32_t disconnectedFor = static_cast<uint32_t>(now - wifiChangedAt);
+        const uint32_t outagePhase = (disconnectedFor - WIFI_OUTAGE_MS) % WIFI_FLASH_CYCLE_MS;
+        const bool wifiFlash = !wifiConnected && disconnectedFor >= WIFI_OUTAGE_MS &&
+            outagePhase < 750;
+        if (wifiFlash)
+            desiredColor = ((outagePhase >= 150 && outagePhase < 300) ||
+                            (outagePhase >= 450 && outagePhase < 600))
+                ? pixel.Color(NORMAL_BRIGHTNESS, 0, 0) : 0;
+        else
+        {
+            switch (battery)
+            {
+            case BatteryStatus::Green: desiredColor = pixel.Color(0, NORMAL_BRIGHTNESS, 0); break;
+            case BatteryStatus::Yellow: desiredColor = pixel.Color(NORMAL_BRIGHTNESS, NORMAL_BRIGHTNESS, 0); break;
+            case BatteryStatus::Red: desiredColor = pixel.Color(NORMAL_BRIGHTNESS, 0, 0); break;
+            case BatteryStatus::Critical:
+                desiredColor = (now / BATTERY_FLASH_MS) % 2 == 0
+                    ? pixel.Color(NORMAL_BRIGHTNESS, 0, 0) : 0;
+                break;
+            }
+        }
+    }
     updateLedOutput();
 }
 
@@ -49,6 +99,9 @@ void ledSetEnabled(bool enabled)
 
 void ledInit()
 {
+    digitalWrite(LED_RED, HIGH);
+    digitalWrite(LED_GREEN, HIGH);
+    digitalWrite(LED_BLUE, HIGH);
     pinMode(LED_RED, OUTPUT);
     pinMode(LED_GREEN, OUTPUT);
     pinMode(LED_BLUE, OUTPUT);
@@ -56,6 +109,10 @@ void ledInit()
     pixelReady = pixel.getPixels() != nullptr;
     pixelColorSet = false;
     ledEnabled = true;
+    statusControlActive = false;
+    batteryMode = false;
+    wifiWasConnected = false;
+    wifiChangedAt = 0;
     if (!pixelReady)
         Serial.println("NeoPixel: pixel buffer allocation failed.");
     ledOff();

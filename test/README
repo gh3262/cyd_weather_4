@@ -35,11 +35,11 @@ if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-temperature-sensor-tests.exe" }
 
 Status LED native tests
 -----------------------
-Checks onboard and NeoPixel color mirroring, initialization, repeated colors,
-sleep and wake (including status changes while asleep), and NeoPixel allocation
-failure.
+Checks the disabled onboard LED, startup WiFi handoff, battery colors and
+critical flashing, prolonged WiFi outages, weather-alert priority and brightness,
+sleep and wake, timer rollover, and NeoPixel allocation failure.
 
-python -m ziglang c++ -std=c++11 -Wall -Wextra -Werror -Itest\status_led\stubs -Iinclude src\cyd_led.cpp test\status_led\test_main.cpp -o "$env:TEMP\cyd-status-led-tests.exe"
+python -m ziglang c++ -std=c++11 -Wall -Wextra -Werror -Itest\status_led\stubs -Iinclude -Isrc src\cyd_led.cpp test\status_led\test_main.cpp -o "$env:TEMP\cyd-status-led-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-status-led-tests.exe" }
 
 Random facts and Home native tests

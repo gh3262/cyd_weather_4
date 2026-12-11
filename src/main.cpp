@@ -435,6 +435,9 @@ void loop()
 
     pollCurrentScreen();
 
+    ledUpdateStatus(millis(), WiFi.status() == WL_CONNECTED,
+                    batteryMonitor.status(), headerAlertActive);
+
     if (getTouch(x, y))
     {
         lastTouchMs = millis();
