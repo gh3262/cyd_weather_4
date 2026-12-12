@@ -284,7 +284,7 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText WIND_HELP = {
     "Wind",
-    R"(Help for this page is being written.
+    R"(This screen shows a table of current and forecasted wind details, specifically the direction the wind is coming from, the average wind speed and maximum wind gusts for each of the listed time periods. The wind speeds are listed in miles per hour (mph).
 
 Buttons:
 ----------
@@ -297,7 +297,7 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText WIND_HISTORY_HELP = {
     "Wind History",
-    R"(Help for this page is being written.
+    R"(This chart plots hourly average wind speed (cyan) and maximum wind gusts (yellow) in miles per hour (mph) for the past 72 hours (three days). The range of wind speeds and gusts for the full 72 hours is printed in the upper left corner of the chart.
 
 Buttons:
 ----------
@@ -309,7 +309,9 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText WIND_DAILY_HELP = {
     "Daily Wind",
-    R"(Help for this page is being written.
+    R"(This chart plots the hourly average wind speed (cyan) and maximum wind gusts (yellow) in miles per hour (mph). The chart covers 28 days, 14 days prior to today and 14 days following today. The dashed vertical center line denotes the current hour.
+
+    The range of wind speeds and gusts for the full 28 days is printed in the upper left corner of the chart.
 
 Buttons:
 ----------
@@ -321,7 +323,15 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText WIND_DIRECTION_HELP = {
     "Wind Direction",
-    R"(Help for this page is being written.
+    R"(This screen shows a graphical representation of the wind direction over the past 12 hours. The white arrow points into the wind, toward the bearing the wind comes from, like a weather vane. It turns gray when the current speed is calm.
+
+The 12h avg (red rim marker) is the speed-weighted average direction. Strong winds count more than light ones.
+
+Steady is the resultant wind direction vector length divided by the total speed: 100% means one constant direction, and near 0% means no prevailing direction.
+
+Range (yellow arc outside the rim) is the smallest arc that covers every direction during the past 12 hours. 
+
+The light blue petals form a 16-point wind rose. Each petal's length is proportional to the number of buckets from that sector, relative to the busiest sector. Buckets with a mean speed below 1 mph count as calm and are excluded from all of the above. The status line shows the calm share. 
 
 Buttons:
 ----------

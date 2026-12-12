@@ -67,7 +67,7 @@ static bool widgetWasCleared()
 {
     for (const auto &rect : graphics.rects)
         if (rect.x == 251 && rect.y == 144 && rect.w == 91 && rect.h == 91)
-            return true;
+            return rect.color == CYD_DARK_PURPLE;
     return false;
 }
 
@@ -93,6 +93,12 @@ int main()
 {
     values["feed-avg"] = "72";
     drawHomeScreen();
+    bool matchingWindBackground = false;
+    for (const auto &circle : graphics.circles)
+        if (circle.x == 296 && circle.radius == 45 && circle.color == CYD_DARK_PURPLE)
+            matchingWindBackground = true;
+    assert(matchingWindBackground);
+    assert(widgetWasCleared());
     assert(graphics.texts[0].value == "72 F" && graphics.texts[0].color == CYD_YELLOW);
     assert(graphics.texts[1].value == "-- F" && graphics.texts[1].color == CYD_ORANGE);
     assert(graphics.texts[1].x > graphics.texts[0].x);

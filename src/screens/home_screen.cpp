@@ -202,7 +202,7 @@ static void refreshHomeBarometer()
         Serial.println("Home: invalid currentpressuretrend; barometer trend unavailable.");
 
     if (!drawBarometerWidget(HOME_WIND_X, HOME_BAROMETER_Y, pressure, trend,
-                             COLOR_PANEL_FILL))
+                             CYD_DARK_PURPLE))
         return;
     renderedBarometerPressure = std::move(pressureText);
     renderedBarometerTrend = std::move(trendText);
