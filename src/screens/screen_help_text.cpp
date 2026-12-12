@@ -89,15 +89,15 @@ Free Heap is available working memory. Min Heap is the lowest free heap since st
 
 Uptime is the duration since the device was last restarted - also shows the time it last restarted. Battery Voltage indicates the current battery/charge level. The battery will last about 12 hours unplugged. 
 
-Version shows the currently installed firmware version.
+Version shows the currently installed firmware version starting with the date of the build.
 
 Buttons:
 ----------
 REFRESH: Update the displayed system information.
 BACK: Return to the Home page.
 TOOLS: Open network tests, time sync and other tools.
-WIFI: Open the WiFi Status page.
-BEEPS/SILENT: Toggle button sounds.
+WIFI: Open the WiFi Status page. You can change the network settings from here.
+BEEPS/SILENT: Toggle button sounds. When touched it silences the button feedback, turns gray and indicates silent mode. Touch again to turn beeps back on.
 HOME: Return to the Home page.)",
 };
 
@@ -167,7 +167,9 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText DEGREE_DAYS_HELP = {
     "Degree Days",
-    R"(Help for this page is being written.
+    R"(This screen is a chart of the daily Degree Days for 28 days (past two weeks plus next two weeks). Heating degree days (HDD) are shown in red and cooling degree days (CDD) are shown in blue. The white line represents the baseline average daily degree days for the past 30 years for comparison.
+
+    Degree Days are calculated based on the difference between the daily mean temperature and a base temperature of 65 F (18 C). HDD accumulates when the mean temperature is below the base, and CDD accumulates when it is above the base.
 
 Buttons:
 ----------
@@ -177,7 +179,11 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText DEGREE_DAYS_SUMMARY_HELP = {
     "Degree Days Summary",
-    R"(Help for this page is being written.
+    R"(This table summarizes the degree days for today with comparison to the baseline average daily degree days for the past 30 years.
+
+    It also shows the accumulated degree days for the current month plus the past 30 days and allows comparison with historical averages.
+
+Degree Days are calculated based on the difference between the daily mean temperature and a base temperature of 65 F (18 C). HDD accumulates when the mean temperature is below the base, and CDD accumulates when it is above the base.
 
 Buttons:
 ----------
@@ -188,7 +194,7 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText PRECIPITATION_HELP = {
     "Precipitation",
-    R"(Help for this page is being written.
+    R"(This table lists forecasted precipitation probabilities for the listed time periods. The chance of precipitation, the type and the amount in inches is provided. 
 
 Buttons:
 ----------
@@ -200,7 +206,7 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText PRECIPITATION_DAILY_HELP = {
     "Daily Precipitation",
-    R"(Help for this page is being written.
+    R"(This chart shows precipitation for 28 days (past two weeks plus next two weeks). Each bar represents the probability of the specific types of precipitation for that day. If no precipitation is expected the entire bar is green (dark green for past days). Each type of precipitation is color-coded within the bar: Rain is cyan, Showers are magenta, Snow is white. The relative height of each color is the expected number of hours out of 24 that that type of precipitation is expected.
 
 Buttons:
 ----------
@@ -211,7 +217,7 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText PRECIPITATION_HOURLY_HELP = {
     "Hourly Precipitation",
-    R"(Help for this page is being written.
+    R"(This screen shows the forecasted precipitation probabilities for each hour for three days (current plus 2) by each hour of the day (24 hour clock). The relative height of each colored bar represents the probability of precipitation within the selected time period with a baseline minimum so that if any precipitation is expected for that hour it is visible. If no precipitation is expected there is a yellow line at the base of the  hour. Rain is cyan, showers are magenta and snow is white.
 
 Buttons:
 ----------
@@ -222,7 +228,7 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText BAROMETER_HELP = {
     "Barometer",
-    R"(Help for this page is being written.
+    R"(This screen shows the current and forcasted barometric pressure for future time periods. Pressure is listed in hPa (hectopascals) and the trend notes the expected direction of change at the time. 
 
 Buttons:
 ----------
@@ -235,7 +241,7 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText BAROMETER_HISTORY_HELP = {
     "Pressure History",
-    R"(Help for this page is being written.
+    R"(This chart plots the barometric pressure every hour over the past 72 hours (three days). The minimum and maximum pressure during the span is listed in the upper right hand corner of the chart.
 
 Buttons:
 ----------
@@ -247,7 +253,10 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText BAROMETER_TREND_HELP = {
     "Pressure Trend",
-    R"(Help for this page is being written.
+    R"(This chart plots the barometric pressure trend over the past 72 hours (three days). The chart groups three hour blocks and plots the average pressure within each block (white line). The top and bottom of each block indicates the minimum and maximum pressure within that block. Color coding of each block denotes the size of the change during the block - green for small changes, yellow for moderate changes, and orange for large changes. Larger changes indicate more significant pressure shifts portending unsettled or rapidly changing weather.
+
+    The chart has red and blue vertical lines denoting noon (blue) and midnight (red) for each day.    
+    The minimum and maximum pressure during the span is listed in the upper right hand corner of the chart.
 
 Buttons:
 ----------
@@ -259,7 +268,11 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText BAROMETER_FORECAST_HELP = {
     "Pressure Forecast",
-    R"(Help for this page is being written.
+    R"(This chart plots the barometric pressure past and future trend over the 96 hours (four days). The white dashed vertical center line denotes the current time. Red (midnight) and blue (noon) vertical lines denote the respective times for each day.
+
+    The chart groups three hour blocks and plots the average pressure within each block (white line). The top and bottom of each block indicates the minimum and maximum pressure within that block. Color coding of each block denotes the size of the change during the block - green for small changes, yellow for moderate changes, and orange for large changes. Larger changes indicate more significant pressure shifts portending unsettled or rapidly changing weather.
+
+    The minimum and maximum pressure during the span is listed in the upper right hand corner of the chart.
 
 Buttons:
 ----------
