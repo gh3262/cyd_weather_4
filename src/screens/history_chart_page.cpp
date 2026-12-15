@@ -393,7 +393,8 @@ static void refreshHistoryChartResults(const HistoryChartPage &page,
         chart.yLabelInterval = scale.labelInterval;
         chart.yLabelDecimalPlaces = dailyBars ? 2 : 0;
         chart.lineColor = page.series[0].color;
-        chart.showPressureClassifications = page.style == HistoryChartStyle::PressureHistory;
+        chart.showPressureClassifications =
+            page.style == HistoryChartStyle::PressureHistory || trendBars;
         chart.referenceLineY = referenceLineY;
         chart.zeroBarColor = CYD_YELLOW;
         if (clouds || cloudLevels)

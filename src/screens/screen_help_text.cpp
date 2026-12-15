@@ -255,7 +255,7 @@ static const ScreenHelpText BAROMETER_TREND_HELP = {
     "Pressure Trend",
     R"(This chart plots the barometric pressure trend over the past 72 hours (three days). The chart groups three hour blocks and plots the average pressure within each block (white line). The top and bottom of each block indicates the minimum and maximum pressure within that block. Color coding of each block denotes the size of the change during the block - green for small changes, yellow for moderate changes, and orange for large changes. Larger changes indicate more significant pressure shifts portending unsettled or rapidly changing weather.
 
-    The chart has red and blue vertical lines denoting noon (blue) and midnight (red) for each day.    
+    The chart has red and blue vertical lines denoting noon (blue) and midnight (red) for each day. Horizontal lines mark pressure classifications at 995, 1009, 1023 and 1035 hPa; visible regions are labeled when space permits.
     The minimum and maximum pressure during the span is listed in the upper right hand corner of the chart.
 
 Buttons:
@@ -270,7 +270,7 @@ static const ScreenHelpText BAROMETER_FORECAST_HELP = {
     "Pressure Forecast",
     R"(This chart plots the barometric pressure past and future trend over the 96 hours (four days). The white dashed vertical center line denotes the current time. Red (midnight) and blue (noon) vertical lines denote the respective times for each day.
 
-    The chart groups three hour blocks and plots the average pressure within each block (white line). The top and bottom of each block indicates the minimum and maximum pressure within that block. Color coding of each block denotes the size of the change during the block - green for small changes, yellow for moderate changes, and orange for large changes. Larger changes indicate more significant pressure shifts portending unsettled or rapidly changing weather.
+    The chart groups three hour blocks and plots the average pressure within each block (white line). The top and bottom of each block indicates the minimum and maximum pressure within that block. Color coding of each block denotes the size of the change during the block - green for small changes, yellow for moderate changes, and orange for large changes. Larger changes indicate more significant pressure shifts portending unsettled or rapidly changing weather. Horizontal lines mark pressure classifications at 995, 1009, 1023 and 1035 hPa; visible regions are labeled when space permits.
 
     The minimum and maximum pressure during the span is listed in the upper right hand corner of the chart.
 

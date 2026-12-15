@@ -301,6 +301,8 @@ bool drawPressureTrendChartWidget(const LineChartWidgetOptions &chart,
                                   const LineChartPoint *averages, size_t count, double width)
 {
     checkChartPanel(chart);
+    check(chart.showPressureClassifications,
+          "pressure trend and forecast enable classification overlay");
     ++trendDraws;
     if (pressureForecastTest)
     {

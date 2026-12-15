@@ -32,6 +32,7 @@ struct RecordedLine
 {
     int x0, y0, x1, y1;
     uint16_t color;
+    size_t sequence;
 };
 
 struct RecordedPixel
@@ -44,6 +45,7 @@ struct RecordedRect
 {
     int x, y, width, height;
     uint16_t color;
+    size_t sequence;
 };
 
 struct RecordedText
@@ -51,6 +53,7 @@ struct RecordedText
     int x, y;
     std::string value;
     uint16_t color;
+    size_t sequence;
 };
 
 struct RecordingGraphics
@@ -63,6 +66,7 @@ struct RecordingGraphics
     int cursorY = 0;
     int textSize = 2;
     uint16_t textColor = COLOR_TEXT;
+    size_t sequence = 0;
 
     void setFont() {}
     void setTextSize(int size) { textSize = size; }
@@ -70,16 +74,16 @@ struct RecordingGraphics
     void setCursor(int x, int y) { cursorX = x; cursorY = y; }
     void print(const char *value)
     {
-        texts.push_back({cursorX, cursorY, value, textColor});
+        texts.push_back({cursorX, cursorY, value, textColor, sequence++});
     }
 
     void fillRect(int x, int y, int width, int height, uint16_t color)
     {
-        rectangles.push_back({x, y, width, height, color});
+        rectangles.push_back({x, y, width, height, color, sequence++});
     }
     void drawLine(int x0, int y0, int x1, int y1, uint16_t color)
     {
-        lines.push_back({x0, y0, x1, y1, color});
+        lines.push_back({x0, y0, x1, y1, color, sequence++});
     }
     void drawPixel(int x, int y, uint16_t color)
     {
@@ -91,6 +95,7 @@ struct RecordingGraphics
         pixels.clear();
         rectangles.clear();
         texts.clear();
+        sequence = 0;
     }
 };
 

@@ -291,12 +291,57 @@ static void testPressureClassifications()
     graphics.reset();
 }
 
+static void testPressureTrendClassifications()
+{
+    LineChartWidgetOptions options = testOptions();
+    options.height = 205;
+    options.minimumY = 990;
+    options.maximumY = 1040;
+    options.showPressureClassifications = true;
+    const LineChartPoint lower[] = {{9, 995}};
+    const LineChartPoint upper[] = {{9, 1035}};
+    const LineChartPoint average[] = {{9, 1010}};
+    for (double divider : {std::numeric_limits<double>::quiet_NaN(), 4.0})
+    {
+        options.pastForecastX = divider;
+        graphics.reset();
+        check(drawPressureTrendChartWidget(options, lower, upper, average, 1, 8.0),
+              "pressure trend with classifications draws");
+        check(graphics.rectangles.size() == 2 && graphics.rectangles[1].color == CYD_ORANGE,
+              "pressure range bar remains intact");
+        size_t boundaries = 0;
+        for (const auto &line : graphics.lines)
+            if (line.color == CYD_GRAY)
+            {
+                ++boundaries;
+                check(line.sequence < graphics.rectangles[1].sequence,
+                      "classification boundaries draw beneath pressure bars");
+            }
+        check(boundaries == 4, "all four classification boundaries draw on pressure trends");
+        const auto label = std::find_if(graphics.texts.begin(), graphics.texts.end(),
+            [](const RecordedText &text) { return text.value == "Normal"; });
+        check(label != graphics.texts.end() &&
+              label->x >= graphics.rectangles[1].x &&
+              label->y >= graphics.rectangles[1].y &&
+              label->y + 8 <= graphics.rectangles[1].y + graphics.rectangles[1].height &&
+              label->sequence > graphics.rectangles[1].sequence,
+              "classification label remains visible over a pressure bar");
+        if (!std::isnan(divider))
+            check(graphics.texts.size() == 7 &&
+                  graphics.texts[5].value == "Past" && graphics.texts[6].value == "Forecast" &&
+                  graphics.lines.back().sequence > label->sequence,
+                  "forecast divider and headings remain above the overlay");
+    }
+    graphics.reset();
+}
+
 int main()
 {
     setTestTimezone("UTC0");
     testPressureDayBoundaries();
     testHourlyNoonLine();
     testPressureClassifications();
+    testPressureTrendClassifications();
     LineChartWidgetOptions options = testOptions();
     const LineChartPoint diagonal[] = {{0, 0}, {10, 10}};
     check(drawLineChartWidget(options, diagonal, 2), "draw diagonal");
