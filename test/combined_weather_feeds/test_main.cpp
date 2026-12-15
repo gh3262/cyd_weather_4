@@ -944,6 +944,9 @@ int main(int argc, char **argv)
     {
         check(adafruitIOManager.begin(), "fake manager starts");
         testMultiColumnPages();
+        enterBarometerHistoryScreen();
+        check(displayedStyle == HistoryChartStyle::PressureHistory,
+              "barometer history selects pressure classifications");
         std::printf("PASS: %zu multi-column page checks\n", checks);
         return 0;
     }
@@ -1845,6 +1848,8 @@ int main(int argc, char **argv)
     assertOnlyFeed("pages.p04-baro");
     handleBarometerTouch(4, 0);
     assertOnlyFeed("pages.baro-line");
+    check(displayedStyle == HistoryChartStyle::PressureHistory,
+          "barometer history selects pressure classifications");
     check(displayedWindow == 72 * 3600 && displayedBucket == 3600, "barometer 72-hour hourly frame");
     cache("pages.baro-line", "[{\"ts\":\"2026110513\",\"baro\":1013.09}]");
     refreshBarometerHistoryResults();

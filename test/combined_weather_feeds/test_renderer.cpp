@@ -48,6 +48,7 @@ static size_t hourlyHumidityDraws = 0;
 static size_t degreeDaysDraws = 0;
 static double hourlyHumidityCutoff = NAN;
 static bool checkDenseScale = false;
+static bool pressureClassificationsDrawn = false;
 
 static void setTestTimezone(const char *zone)
 {
@@ -124,6 +125,14 @@ bool drawLineChartSeriesWidget(const LineChartWidgetOptions &chart,
                                const LineChartSeries *series, size_t count)
 {
     checkChartPanel(chart);
+    if (chart.showPressureClassifications)
+    {
+        pressureClassificationsDrawn = true;
+        check(count == 1 && chart.minimumY == 1011 && chart.maximumY == 1015 &&
+              series[0].points[0].y == 1013,
+              "pressure history enables classifications without changing its data scale");
+        return true;
+    }
     if (checkDenseScale)
     {
         check(chart.maximumY - chart.minimumY == 124 &&
@@ -515,6 +524,21 @@ int main()
     ++status.revision;
     refreshHistoryChartData(temperaturePage, &temperatureHistory, status, false, 32);
     check(draws == 4, "hourly chart renders the freezing reference");
+    const HistoryChartPage pressurePage = {
+        "Pressure History", temperatureSeries, 1, 72 * 3600, 3600, "72 hours", " hPa",
+        1, 2, false, scale, HistoryChartStyle::PressureHistory,
+    };
+    const SnapshotHistoryField pressureFields[] = {
+        {"baro", HistoryAggregation::Average},
+    };
+    static SnapshotHistoryResult pressureHistory;
+    check(!parseWeatherSnapshotHistory(
+        "[{\"ts\":\"2026110500\",\"baro\":1013}]",
+        pressureFields, 1, false, &pressureHistory), "parse pressure history fixture");
+    drawHistoryChartFrame(pressurePage);
+    ++status.revision;
+    refreshHistoryChartData(pressurePage, &pressureHistory, status, false);
+    check(pressureClassificationsDrawn, "pressure renderer enables classification overlay");
     static const HistoryChartSeries dailySeries[] = {
         {"pages.om-temp", HistoryAggregation::Minimum, CYD_CYAN, "Low"},
         {"pages.om-temp", HistoryAggregation::Maximum, CYD_CYAN, "High"},

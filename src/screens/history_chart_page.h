@@ -25,6 +25,7 @@ struct HistoryChartSeries
 enum class HistoryChartStyle
 {
     Line,
+    PressureHistory,
     DailyBars,
     DailyFloatingBars,
     DailyForecastFloatingBars,

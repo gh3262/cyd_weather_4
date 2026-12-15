@@ -236,11 +236,67 @@ static void testHourlyNoonLine()
     graphics.reset();
 }
 
+static void testPressureClassifications()
+{
+    LineChartWidgetOptions options = testOptions();
+    options.minimumY = 990;
+    options.maximumY = 1040;
+    options.showPressureClassifications = true;
+    const LineChartPoint points[] = {{0, 990}, {10, 1040}};
+    graphics.reset();
+    check(drawLineChartWidget(options, points, 2), "pressure classifications draw");
+    const int boundaryY[] = {132, 104, 76, 52};
+    check(graphics.lines.size() == 5, "four boundaries and the pressure trace draw");
+    for (size_t i = 0; i < 4; ++i)
+        check(graphics.lines[i].x0 == 12 && graphics.lines[i].x1 == 112 &&
+              graphics.lines[i].y0 == boundaryY[i] && graphics.lines[i].y1 == boundaryY[i] &&
+              graphics.lines[i].color == CYD_GRAY,
+              "pressure boundary is mapped to the correct hPa value");
+    check(graphics.lines.back().color == CYD_CYAN, "pressure trace draws above boundaries");
+    const char *labels[] = {"Very Low", "Low", "Normal", "High", "Very High"};
+    const int bandTop[] = {132, 104, 76, 52, 42};
+    const int bandBottom[] = {142, 132, 104, 76, 52};
+    check(graphics.texts.size() == 5, "all five visible pressure bands are labeled");
+    for (size_t i = 0; i < 5; ++i)
+        check(graphics.texts[i].value == labels[i] &&
+              graphics.texts[i].color == CYD_LIGHT_GRAY &&
+              graphics.texts[i].y >= bandTop[i] && graphics.texts[i].y + 8 <= bandBottom[i],
+              "classification label remains inside its visible band");
+
+    options.minimumY = 1008;
+    options.maximumY = 1010;
+    graphics.reset();
+    check(drawLineChartWidget(options, nullptr, 0), "partial bands draw without data");
+    check(graphics.lines.size() == 1 && graphics.lines[0].y0 == 92 &&
+          graphics.texts.size() == 2 && graphics.texts[0].value == "Low" &&
+          graphics.texts[1].value == "Normal", "only visible boundary and bands draw");
+
+    options.minimumY = 1009;
+    graphics.reset();
+    check(drawLineChartWidget(options, nullptr, 0), "boundary at chart edge draws");
+    check(graphics.lines.size() == 1 && graphics.lines[0].y0 == 142 &&
+          graphics.texts.size() == 1 && graphics.texts[0].value == "Normal",
+          "edge boundary does not create a zero-height label");
+
+    options.minimumY = 1008.99;
+    graphics.reset();
+    check(drawLineChartWidget(options, nullptr, 0), "narrow partial band draws");
+    check(graphics.texts.size() == 1 && graphics.texts[0].value == "Normal",
+          "labels are omitted when a visible band is too short");
+
+    options.showPressureClassifications = false;
+    graphics.reset();
+    check(drawLineChartWidget(options, nullptr, 0) && graphics.lines.empty() &&
+          graphics.texts.empty(), "other line charts have no classifications");
+    graphics.reset();
+}
+
 int main()
 {
     setTestTimezone("UTC0");
     testPressureDayBoundaries();
     testHourlyNoonLine();
+    testPressureClassifications();
     LineChartWidgetOptions options = testOptions();
     const LineChartPoint diagonal[] = {{0, 0}, {10, 10}};
     check(drawLineChartWidget(options, diagonal, 2), "draw diagonal");

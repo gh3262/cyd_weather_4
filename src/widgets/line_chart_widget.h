@@ -50,6 +50,8 @@ struct LineChartWidgetOptions
     // Floating ranges span [X, X + width] instead of being centered on X.
     bool rangeBarsStartAtX;
     int lineWidth;
+    // Pressure classification boundaries and labels, using hPa.
+    bool showPressureClassifications = false;
 
     LineChartWidgetOptions();
 };

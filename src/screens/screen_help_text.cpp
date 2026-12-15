@@ -241,7 +241,7 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText BAROMETER_HISTORY_HELP = {
     "Pressure History",
-    R"(This chart plots the barometric pressure every hour over the past 72 hours (three days). The minimum and maximum pressure during the span is listed in the upper right hand corner of the chart.
+    R"(This chart plots the barometric pressure every hour over the past 72 hours (three days). The minimum and maximum pressure during the span is listed in the upper right hand corner of the chart. Horizontal lines mark pressure classifications at 995, 1009, 1023 and 1035 hPa; visible regions are labeled Very Low, Low, Normal, High or Very High when space permits.
 
 Buttons:
 ----------
@@ -373,7 +373,7 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText TEMPERATURE_HISTORY_HELP = {
     "Temperature History",
-    R"(Help for this page is being written.
+    R"(This chart plots the temperature in degrees F for the past 72 hours (3 days). The red dotted line designates freesing (32F). 
 
 Buttons:
 ----------
@@ -385,7 +385,7 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText TEMPERATURE_DAILY_HELP = {
     "Daily Temperatures",
-    R"(Help for this page is being written.
+    R"(This chart shows the daily low and high temperatures for  28 days - two weeks prior (cyan) and forecast for the next two weeks (green). The vertical white dotted line separates the past fromt the forecast and the yellow bar is today. Each bar represents a single day, the bottom being the daily low and the top being the daily high. The red dotted line designates freezing (32F). The high and low for the 28 day span is shown in the top left corner of the chart.
 
 Buttons:
 ----------
@@ -397,7 +397,11 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText TEMPERATURE_HOURLY_HELP = {
     "Hourly Temperatures",
-    R"(Help for this page is being written.
+    R"(This chart plots today's hourly temperatures in degrees F (line) against the range of one standard deviation of he average hourly temperatures for the past seven days (gray band). The red dotted line designates freezing (32F).
+
+    The blue vertical line denotes the current hour, with the past actual temperatures plotted in magenta and the hourly forcasted temperatures plotted in green. 
+
+    The gray band represents the expected range of temperatures based on the past seven days. Therefore when the line falls below the band, it indicates temperatures are unusually low, and when it rises above the band, it indicates temperatures are unusually high.
 
 Buttons:
 ----------
@@ -409,7 +413,9 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText ASTRONOMICAL_HELP = {
     "Astronomical",
-    R"(Help for this page is being written.
+    R"(This page displays astronomical information such as sunrise, sunset, and the hours:minutes of daylight. It also shows moonrise, and moonset times, as well as the current phase of the moon.
+
+    Additionally for the moon, it provides information on its illumination and age. To the right of this information are the dates of the future four upcomming moon phases.
 
 Buttons:
 ----------
@@ -419,7 +425,9 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText AQI_HELP = {
     "Air Quality",
-    R"(Help for this page is being written.
+    R"(This page displays the current air quality index (AQI) and related information, helping you understand the level of air pollution in your area. It provides details on various pollutants and their concentrations, Along the top are color-coded indicators representing the overall air quality level for Now, Today and Tomorrow. Green is good, yellow is moderate, orange is unhealthy for sensitive groups, red is unhealthy, purple is very unhealthy, and maroon is hazardous.
+
+    On the bottom of the page, detailed information about individual pollutants is provided, including their concentrations and potential health impacts. All concentrations are given in micrograms, and the health impacts are based on established guidelines.
 
 Buttons:
 ----------
@@ -501,7 +509,9 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText HUMIDITY_HELP = {
     "Humidity",
-    R"(Help for this page is being written.
+    R"(This table lists the current and forecasted relative humidity values for the listed future time periods. For the first 24 hours it also lists the dew point temperature in degreed F as well as the thermometer temperature. 
+    
+    Relative humidity measures how close the air is to being saturated with water vapor, expressed as a percentage, while dew point is the temperature at which the air becomes saturated and condensation begins. When the dew point equals the air temperature, the relative humidity is 100% and condensation occurs.
 
 Buttons:
 ----------
@@ -512,7 +522,8 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText HUMIDITY_HOURLY_HELP = {
     "Hourly Humidity",
-    R"(Help for this page is being written.
+    R"(This chart plots the hourly relative humidity for today (line). Actual readings are magenta and forcasted readings are green. The blue vertical lines represent the current hour.
+The chart also plots the expected humidity range based on one standard deviation from the mean of the past seven days (gray-shaded area).
 
 Buttons:
 ----------
@@ -523,8 +534,6 @@ HOME: Return to the Home page.)",
 static const ScreenHelpText RANDOM_FACTS_HELP = {
     "Random Facts",
     R"(The latest weather fact appears first in cyan, followed by history in white, a life hack in yellow and a useless fact in pink.
-
-Tap long text to read more. Only the latest fact from each feed is kept.
 
 Buttons:
 ----------

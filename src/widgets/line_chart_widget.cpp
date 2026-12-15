@@ -326,6 +326,41 @@ static void drawReferenceLines(const LineChartWidgetOptions &options,
         gfx->drawLine(x, y, min(x + 3, right), y, options.referenceLineColor);
 }
 
+static void drawPressureClassifications(const LineChartWidgetOptions &options,
+                                        int left, int top, int right, int bottom)
+{
+    static const double boundaries[] = {995.0, 1009.0, 1023.0, 1035.0};
+    static const char *const labels[] = {"Very Low", "Low", "Normal", "High", "Very High"};
+    const double range = options.maximumY - options.minimumY;
+    for (double boundary : boundaries)
+    {
+        if (boundary < options.minimumY || boundary > options.maximumY)
+            continue;
+        const int y = chartPixel((options.maximumY - boundary) / range, top, bottom);
+        gfx->drawLine(left, y, right, y, CYD_GRAY);
+    }
+
+    setDefaultFont();
+    gfx->setTextSize(1);
+    gfx->setTextColor(CYD_LIGHT_GRAY);
+    for (size_t i = 0; i < 5; ++i)
+    {
+        const double lower = i == 0 ? options.minimumY : max(options.minimumY, boundaries[i - 1]);
+        const double upper = i == 4 ? options.maximumY : min(options.maximumY, boundaries[i]);
+        if (lower >= upper)
+            continue;
+        const int bandTop = chartPixel((options.maximumY - upper) / range, top, bottom);
+        const int bandBottom = chartPixel((options.maximumY - lower) / range, top, bottom);
+        const int textWidth = static_cast<int>(std::strlen(labels[i])) * 6;
+        if (bandBottom - bandTop < 10 || right - left < textWidth + 4)
+            continue;
+        gfx->setCursor(right - textWidth - 2, bandTop + (bandBottom - bandTop - 8) / 2);
+        gfx->print(labels[i]);
+    }
+    gfx->setTextColor(COLOR_TEXT);
+    gfx->setTextSize(2);
+}
+
 static bool pressureDayBoundaries(const LineChartWidgetOptions &options,
                                   int left, int top, int right, int bottom, bool draw)
 {
@@ -586,6 +621,9 @@ static bool drawChartWidget(const LineChartWidgetOptions &options,
 
     if (pressureTrend)
         pressureDayBoundaries(options, left, top, right, bottom, true);
+
+    if (options.showPressureClassifications)
+        drawPressureClassifications(options, left, top, right, bottom);
 
     if (precipitationBars)
     {
