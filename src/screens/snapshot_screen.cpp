@@ -236,6 +236,7 @@ void drawSnapshotScreen()
     }
     forceSnapshotRender = true;
     updateSnapshotRows(true);
+    drawNav3("Details");
 }
 
 void enterSnapshotScreen()
@@ -246,6 +247,12 @@ void enterSnapshotScreen()
 
 void handleSnapshotTouch(int x, int y)
 {
+    if (navPressed3(x, y))
+    {
+        enterDetailsScreen();
+        return;
+    }
+
     const TextTablePage page = {
         "Snapshot",
         COLOR_PANEL_FILL,

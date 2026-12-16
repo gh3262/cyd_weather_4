@@ -4,9 +4,9 @@
 // End each description with Buttons:, ten dashes, then NAME: description lines.
 static const ScreenHelpText HOME_HELP = {
     "Home",
-    R"(Current weather, wind and pressure share this page with the clock and a rotating fact.
+    R"(Current temperature, wind and pressure are displayed on this page. Outdoor temperature in degrees F is the large yellow numbers. The orange number to the right is the temperature local to the display. Also on this page are the current weather along with the time and an interesting fact. All of the weather widgets on the Home page are interactive. Tap a weather widget for its related page.
 
-Tap a weather widget for its related page. The orange temperature is the indoor sensor when available.
+    The barometer widget shows the current atmospheric pressure and the shape indicates the current trend. The wind widget displays the current wind speed and direction. The thermometer widget displays the outdoor temperature with a red bar and the feels like temperatiure with a cyan bar.
 
 Buttons:
 ----------
@@ -103,19 +103,20 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText SNAPSHOT_HELP = {
     "Snapshot",
-    R"(These are basic weather readings for the current conditions, including temperature, wind, barometric pressure, cloud cover, precipitation, humidity, and other relevant data. You can dig down into greater detail on the respective pages for each parameter using the Details button on the Home page.
+    R"(These are basic weather readings for the current conditions, including temperature, wind, barometric pressure, cloud cover, precipitation, humidity, and other relevant data. You can dig down into greater detail on the respective pages for each parameter using the Details button.
 
 Buttons:
 ----------
 BACK: Return to the Home page.
 SUMMARY: Open the written weather summary.
+DETAILS: Open the Details page.
 HISTORY: Open Historic Temperatures for this date.
 HOME: Return to the Home page.)",
 };
 
 static const ScreenHelpText HISTORIC_TEMPS_HELP = {
     "Historic Temps",
-    R"(This page shows the historic temperatures during the past 70 years. It lists the average temperature, record high and record low for this date.
+    R"(This page shows the historic temperatures for this date over the past 70 years. It lists the average temperature, record high and record low for this date.
 
 Buttons:
 ----------
@@ -137,7 +138,7 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText DETAILS_HELP = {
     "Details",
-    R"(Help for this page is being written.
+    R"(This page provides access to specific weather details for various parameters such as temperature, wind, barometric pressure, clouds, precipitation, humidity, and astronomical information. Each section contains detailed tables and summaries for the respective parameter.
 
 Buttons:
 ----------
@@ -360,7 +361,13 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText TEMPERATURES_HELP = {
     "Temperatures",
-    R"(Help for this page is being written.
+    R"(This page shows the different temperature readings for the current conditions including outdoor temperature, feels-like and apparent, dew point, heat index and wind chill.
+    
+Apparent Temperature: The temperature your body perceives, accounting for factors such as air temperature, humidity, and wind.
+Feels-Like Temperature: An estimate of how warm or cold it feels outdoors compared to the actual air temperature, considering weather conditions.
+Heat Index: How hot it feels when humidity is combined with air temperature. Higher humidity makes it harder for your body to cool itself through sweating.
+Wind Chill: How cold it feels when wind is combined with low temperatures. Wind removes heat from exposed skin, making it feel colder than the actual temperature.
+
 
 Buttons:
 ----------
@@ -373,7 +380,7 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText TEMPERATURE_HISTORY_HELP = {
     "Temperature History",
-    R"(This chart plots the temperature in degrees F for the past 72 hours (3 days). The red dotted line designates freesing (32F). 
+    R"(This chart plots the temperature in degrees F for the past 72 hours (3 days). The red dotted horizontal line designates freezing (32F). 
 
 Buttons:
 ----------
@@ -399,7 +406,7 @@ static const ScreenHelpText TEMPERATURE_HOURLY_HELP = {
     "Hourly Temperatures",
     R"(This chart plots today's hourly temperatures in degrees F (line) against the range of one standard deviation of he average hourly temperatures for the past seven days (gray band). The red dotted line designates freezing (32F).
 
-    The blue vertical line denotes the current hour, with the past actual temperatures plotted in magenta and the hourly forcasted temperatures plotted in green. 
+    The blue vertical line denotes noon. The line color denotes actual versus forecasted temperatures, with the actual temperatures plotted in magenta and forcasted temperatures plotted in green. 
 
     The gray band represents the expected range of temperatures based on the past seven days. Therefore when the line falls below the band, it indicates temperatures are unusually low, and when it rises above the band, it indicates temperatures are unusually high.
 
@@ -437,7 +444,7 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText ALERTS_HELP = {
     "Alerts",
-    R"(Help for this page is being written. Tap long text to read more.
+    R"(Headline alert for any current National Weather Service (NWS) alerts in your area. This page provides a quick overview of the most urgent weather warnings and advisories.
 
 Buttons:
 ----------
@@ -449,7 +456,7 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText ALERT_DETAILS_HELP = {
     "Alert Details",
-    R"(Help for this page is being written. Tap long text to read more.
+    R"(Details for current alert(s) are displayed on this page as provided by the National Weather Service (NWS).
 
 Buttons:
 ----------
@@ -461,7 +468,7 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText FULL_ALERT_HELP = {
     "Full Alert",
-    R"(Help for this page is being written.
+    R"(Longer form details of the selected alert are displayed on this page, including the full text and any additional information provided by the National Weather Service (NWS).
 
 Buttons:
 ----------
@@ -473,7 +480,7 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText WIFI_STATUS_HELP = {
     "WiFi Status",
-    R"(Help for this page is being written.
+    R"(Detailed information about the current WiFi status is displayed on this page, including connectivity checks, IP address, signal strength, etc. Clicking the REFRESH button will run connectivity checks and update the results.
 
 Buttons:
 ----------
@@ -485,7 +492,9 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText TOOLS_HELP = {
     "Tools",
-    R"(Help for this page is being written.
+    R"(The page shows ping time to the router (gateway) and google.com, providing a quick check of local network and internet connectivity. If nothing is displayed or to retest touch the Ping button. RSSI is wifi signal strength and time indicates that the device's internal clock is synchronized with network time.
+
+    Buttons are provided below for quick access to various tools and functions.
 
 Buttons:
 ----------
@@ -499,7 +508,11 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText BATTERY_HELP = {
     "Battery",
-    R"(Help for this page is being written.
+    R"(This chart displays the current battery voltage and its history over time since the display was restarted. It helps monitor the battery's health and performance. When plugged in the line should be relatively level. 
+
+    Current voltage is shown in the upper left corner of the chart.
+
+    Charge percentage is displayed alongside the voltage to give a quick overview of the battery's state of charge.
 
 Buttons:
 ----------
@@ -522,7 +535,7 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText HUMIDITY_HOURLY_HELP = {
     "Hourly Humidity",
-    R"(This chart plots the hourly relative humidity for today (line). Actual readings are magenta and forcasted readings are green. The blue vertical lines represent the current hour.
+    R"(This chart plots the hourly relative humidity for today (line). Actual readings are magenta and forcasted readings are green. The blue vertical line denotes noon.
 The chart also plots the expected humidity range based on one standard deviation from the mean of the past seven days (gray-shaded area).
 
 Buttons:
