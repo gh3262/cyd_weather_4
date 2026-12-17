@@ -457,7 +457,7 @@ int main()
           temperatureResults[1].buckets[11].count == 0 &&
           temperatureResults[0].buckets[0].count == 0,
           "unpaired and missing dates stay missing rather than becoming zero");
-    const char *pageFeeds[] = {"pages.p01-temp"};
+    const char *pageFeeds[] = {"pages4.p01-temp"};
     const int pageFeed = manager.findFeed(pageFeeds[0]);
     check(pageFeed >= 0 && manager.setActiveFeeds(pageFeeds, 1),
           "single temperature-page feed is registered and can be activated");
@@ -475,7 +475,7 @@ int main()
                                     httpStatus, retryAfterMs) &&
           values.size() == 1 && values[0] == String(snapshot),
           "latest-value API preserves the entire JSON array string");
-    check(testUrls.back().find("/feeds/pages.p01-temp/data/last") != std::string::npos,
+    check(testUrls.back().find("/feeds/pages4.p01-temp/data/last") != std::string::npos,
           "temperature snapshot uses the single new feed endpoint");
     const char *hourlyFeeds[] = {"pages.temp-line"};
     const int hourlyFeed = manager.findFeed(hourlyFeeds[0]);

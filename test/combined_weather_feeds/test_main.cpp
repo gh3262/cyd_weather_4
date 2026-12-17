@@ -281,7 +281,7 @@ static const char *parsePayload(const std::string &key, const char *payload)
         return error ? error.c_str() : validateAqiPageValues(document);
     }
     if (key == "pages4.p07-humid") return parseHumidityPageValues(payload, humidity);
-    if (key == "pages.p01-temp") return parseTemperaturePageValues(payload, temperatures);
+    if (key == "pages4.p01-temp") return parseTemperaturePageValues(payload, temperatures);
     if (key == "pages.p02-precipitation") return parsePrecipitationPageValues(payload, precipitation);
     if (key == "pages4.p03-wind") return parseWindPageValues(payload, wind);
     if (key == "pages.p04-baro") return parseBarometerPageValues(payload, barometer);
@@ -830,18 +830,33 @@ static void testHourlyHumidityParser()
 
 static void testTemperatureRounding()
 {
-    cache("pages.p01-temp", "[71.4,70.6,75.0,48.95,75.2,70.9]");
+    cache("pages4.p01-temp",
+          "[71.4,70.6,75.0,48.95,75.2,70.9,70.1,68.2,65.5,61.3,58.7,"
+          "\"40\",\"60\",\"35\",\"50\","
+          "\"42\",\"62\",\"37\",\"52\","
+          "\"44\",\"64\",\"39\",\"54\"]");
     enterTemperaturesScreen();
-    assertOnlyFeed("pages.p01-temp");
+    assertOnlyFeed("pages4.p01-temp");
     check(tableValues == std::vector<std::string>{
               "71 F (22 C)", "71 F (21 C)", "75 F (24 C)",
-              "49 F (9 C)", "75 F (24 C)", "71 F (22 C)"},
-          "temperature page rounds all six Fahrenheit and Celsius values");
-    cache("pages.p01-temp", "[-10.6,-0.4,0,32.5,31.5,-40]");
+              "49 F (9 C)", "75 F (24 C)", "71 F (22 C)", "", ""},
+          "temperature page rounds current Fahrenheit and Celsius values");
+    check(tableSecondaryValues == std::vector<std::string>{
+              "1h: 70 F (21 C)", "2h: 68 F (20 C)", "6h: 66 F (19 C)",
+              "12h: 61 F (16 C)", "24h: 59 F (15 C)",
+              "D1 d40/60 n35/50 F", "D2 d42/62 n37/52 F",
+              "D5 d44/64 n39/54 F"} &&
+          tableSecondaryFirstRow == 0 && tableSecondaryColumnX == 300,
+          "temperature page displays hourly and daily forecasts in the right column");
+    cache("pages4.p01-temp",
+          "[-10.6,-0.4,0,32.5,31.5,-40,1,2,3,4,5,"
+          "\"10\",\"20\",\"30\",\"40\","
+          "\"11\",\"21\",\"31\",\"41\","
+          "\"12\",\"22\",\"32\",\"42\"]");
     refreshTemperaturesResults();
     check(tableValues == std::vector<std::string>{
               "-11 F (-24 C)", "0 F (-18 C)", "0 F (-18 C)",
-              "33 F (0 C)", "32 F (0 C)", "-40 F (-40 C)"},
+              "33 F (0 C)", "32 F (0 C)", "-40 F (-40 C)", "", ""},
           "temperature page rounds negative values, zero and half degrees");
 }
 

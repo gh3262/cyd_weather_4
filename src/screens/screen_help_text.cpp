@@ -361,11 +361,14 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText TEMPERATURES_HELP = {
     "Temperatures",
-    R"(This page shows the different temperature readings for the current conditions including outdoor temperature, feels-like and apparent, dew point, heat index and wind chill.
+    R"(This page shows the different temperature readings for the current conditions including outdoor temperature, feels-like and apparent, dew point, heat index and wind chill on the left side of the screen. The right side displays forecasted temperatures.
     
 Apparent Temperature: The temperature your body perceives, accounting for factors such as air temperature, humidity, and wind.
+
 Feels-Like Temperature: An estimate of how warm or cold it feels outdoors compared to the actual air temperature, considering weather conditions.
+
 Heat Index: How hot it feels when humidity is combined with air temperature. Higher humidity makes it harder for your body to cool itself through sweating.
+
 Wind Chill: How cold it feels when wind is combined with low temperatures. Wind removes heat from exposed skin, making it feel colder than the actual temperature.
 
 

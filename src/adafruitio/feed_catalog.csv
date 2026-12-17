@@ -99,7 +99,7 @@ omp-maxtemp,Daily High Temp,Temperature,float,F,FALSE,on_demand,
 omp-mintemp,Daily Low Temp,Temperature,float,F,FALSE,on_demand,
 omp-sunshinehrs,Daily hours sunshine,Light,float,Hrs,FALSE,on_demand,
 omp-daylighthours,Daily hours between sunrise and sunset,Light,float,Hrs,FALSE,on_demand,
-pages.p01-temp,Temperature Page Values,Temperature,long_text,F,TRUE,page_periodic,1
+pages4.p01-temp,Temperature Page Values,Temperature,long_text,F,TRUE,page_periodic,1
 pages.p02-precipitation,Precipitation Page Values,Precipitation,long_text,,TRUE,page_periodic,1
 pages.temp-line,Hourly Temperature History,Temperature,long_text,F,TRUE,page_periodic,1
 pages.om-temp,Daily Temperatures and Forecast,Temperature,long_text,F,TRUE,page_periodic,60

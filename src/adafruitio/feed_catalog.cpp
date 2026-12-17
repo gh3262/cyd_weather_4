@@ -101,7 +101,7 @@ const AdafruitIOFeedDefinition AIO_FEEDS[] = {
     {"omp-mintemp", "Daily Low Temp", "Temperature", AdafruitIOValueType::Float, "F", false, AdafruitIORefreshPolicy::OnDemand},
     {"omp-sunshinehrs", "Daily hours sunshine", "Light", AdafruitIOValueType::Float, "Hrs", false, AdafruitIORefreshPolicy::OnDemand},
     {"omp-daylighthours", "Daily hours between sunrise and sunset", "Light", AdafruitIOValueType::Float, "Hrs", false, AdafruitIORefreshPolicy::OnDemand},
-    {"pages.p01-temp", "Temperature Page Values", "Temperature", AdafruitIOValueType::LongText, "F", true, AdafruitIORefreshPolicy::PagePeriodic},
+    {"pages4.p01-temp", "Temperature Page Values", "Temperature", AdafruitIOValueType::LongText, "F", true, AdafruitIORefreshPolicy::PagePeriodic},
     {"pages.p02-precipitation", "Precipitation Page Values", "Precipitation", AdafruitIOValueType::LongText, "", true, AdafruitIORefreshPolicy::PagePeriodic},
     {"pages.temp-line", "Hourly Temperature History", "Temperature", AdafruitIOValueType::LongText, "F", true, AdafruitIORefreshPolicy::PagePeriodic},
     {"pages.om-temp", "Daily Temperatures and Forecast", "Temperature", AdafruitIOValueType::LongText, "F", true, AdafruitIORefreshPolicy::PagePeriodic, 60},

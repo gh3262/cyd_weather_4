@@ -259,7 +259,7 @@ advancement after local midnight, and standard time after the DST transition.
 Daily-temperature checks cover synchronized 14-day low/high publication,
 minimum/maximum aggregation of duplicate records, negative lows, and missing
 or unpaired dates.
-Page-feed checks verify that `pages.p01-temp` is the only active subscription,
+Page-feed checks verify that `pages4.p01-temp` is the only active subscription,
 polls once per minute, and preserves the full JSON array in the latest-value
 response. Home outlook checks cover retaining its cached value between page
 visits, inactive polling, failed refreshes, and replacement with fresh data.
