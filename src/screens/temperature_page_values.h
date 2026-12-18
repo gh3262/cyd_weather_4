@@ -9,10 +9,10 @@
 struct TemperaturePageValues
 {
     std::array<float, 11> numeric;
-    std::array<std::array<char, 32>, 12> daily;
+    std::array<std::array<char, 32>, 3> daily;
 };
 
-// Validate all 23 values before replacing any part of the snapshot.
+// Validate all 14 values before replacing any part of the snapshot.
 inline const char *parseTemperaturePageValues(const char *json,
                                               TemperaturePageValues &values)
 {
@@ -22,7 +22,7 @@ inline const char *parseTemperaturePageValues(const char *json,
         return error.c_str();
     if (!document.is<JsonArray>() ||
         document.size() != values.numeric.size() + values.daily.size())
-        return "expected an array of 23 temperature values";
+        return "expected an array of 14 temperature values";
 
     TemperaturePageValues parsed = {};
     for (size_t i = 0; i < parsed.numeric.size(); ++i)
@@ -39,7 +39,7 @@ inline const char *parseTemperaturePageValues(const char *json,
     {
         const JsonVariantConst value = document[parsed.numeric.size() + i];
         if (!value.is<const char *>())
-            return "expected 12 string daily temperatures";
+            return "expected three string daily temperature ranges";
         const char *text = value.as<const char *>();
         const size_t length = strlen(text);
         if (length >= parsed.daily[i].size())

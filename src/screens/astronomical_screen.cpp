@@ -54,6 +54,9 @@ static TextTablePage astronomicalPage(const TextTableRow *rows,
             upcoming,
             rows && upcoming ? ASTRONOMICAL_UPCOMING_COUNT : 0,
             TextTableColor::White,
+            nullptr,
+            0,
+            nullptr,
         },
     };
 }

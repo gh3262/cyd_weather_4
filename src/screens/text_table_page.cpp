@@ -23,6 +23,7 @@ struct RenderedTableRow
 {
     String label;
     String value;
+    String secondaryLabel;
     String secondaryValue;
     TextTableColor labelColor;
     TextTableColor valueColor;
@@ -37,6 +38,7 @@ static uint16_t renderedBackgroundColor = 0;
 static int renderedSecondaryX = 0;
 static size_t renderedSecondaryFirstRow = 0;
 static size_t renderedSecondaryCount = 0;
+static int renderedSecondaryValueColumnX = 0;
 
 uint16_t textTableColorValue(TextTableColor color)
 {
@@ -67,7 +69,10 @@ static bool isValidSecondaryColumn(const TextTablePage &page)
             column.x > page.valueColumnX &&
             column.x + TEXT_TABLE_COLUMN_OFFSET < TEXT_TABLE_PANEL_RIGHT &&
             column.firstRow < page.rowCount &&
-            column.count <= page.rowCount - column.firstRow);
+            column.count <= page.rowCount - column.firstRow &&
+            (!column.labels ||
+             (column.valueColumnX - TEXT_TABLE_GUTTER_WIDTH >= column.x &&
+              column.valueColumnX + TEXT_TABLE_COLUMN_OFFSET < TEXT_TABLE_PANEL_RIGHT)));
 }
 
 static const char *secondaryValueForRow(const TextTablePage &page, size_t row)
@@ -107,13 +112,17 @@ bool refreshTextTablePageRows(const TextTablePage &page)
     const TextTableColumn &secondary = page.secondaryColumn;
     const int secondaryX = secondary.count ? secondary.x : 0;
     const size_t secondaryFirstRow = secondary.count ? secondary.firstRow : 0;
+    const int secondaryValueColumnX = secondary.count && secondary.labels
+        ? secondary.valueColumnX + TEXT_TABLE_COLUMN_OFFSET
+        : secondaryX + TEXT_TABLE_COLUMN_OFFSET;
     const bool reset = !tableCacheValid ||
         renderedRowCount != page.rowCount ||
         renderedValueColumnX != page.valueColumnX ||
         renderedBackgroundColor != page.backgroundColor ||
         renderedSecondaryX != secondaryX ||
         renderedSecondaryFirstRow != secondaryFirstRow ||
-        renderedSecondaryCount != secondary.count;
+        renderedSecondaryCount != secondary.count ||
+        renderedSecondaryValueColumnX != secondaryValueColumnX;
     const int valueColumnX = page.valueColumnX + TEXT_TABLE_COLUMN_OFFSET;
     if (reset)
     {
@@ -131,6 +140,12 @@ bool refreshTextTablePageRows(const TextTablePage &page)
         const char *label = row.label ? row.label : "";
         const char *value = row.value ? row.value : "";
         const char *secondaryValue = secondaryValueForRow(page, i);
+        const char *secondaryLabel = secondaryValue && secondary.labels
+            ? secondary.labels[i - secondary.firstRow] : "";
+        if (!secondaryLabel)
+            secondaryLabel = "";
+        const TextTableColor secondaryColor = secondaryValue && secondary.rowColors
+            ? secondary.rowColors[i - secondary.firstRow] : secondary.color;
         RenderedTableRow &previous = renderedRows[i];
         const bool labelChanged = reset || previous.label != label ||
             previous.labelColor != row.labelColor;
@@ -138,7 +153,8 @@ bool refreshTextTablePageRows(const TextTablePage &page)
             previous.valueColor != row.valueColor;
         const bool secondaryChanged = secondaryValue &&
             (reset || previous.secondaryValue != secondaryValue ||
-             previous.secondaryColor != secondary.color);
+             previous.secondaryLabel != secondaryLabel ||
+             previous.secondaryColor != secondaryColor);
         if (!labelChanged && !valueChanged && !secondaryChanged)
             continue;
 
@@ -184,17 +200,28 @@ bool refreshTextTablePageRows(const TextTablePage &page)
         }
         if (secondaryChanged)
         {
-            gfx->setTextColor(textTableColorValue(secondary.color));
-            drawBoundedTableText(secondaryValue, secondary.x + TEXT_TABLE_COLUMN_OFFSET,
+            gfx->setTextColor(textTableColorValue(secondaryColor));
+            if (secondary.labels)
+            {
+                int16_t x1, y1;
+                uint16_t width, height;
+                gfx->getTextBounds(secondaryLabel, 0, 0, &x1, &y1, &width, &height);
+                const int labelRight = secondaryValueColumnX - TEXT_TABLE_GUTTER_WIDTH;
+                const int labelX = max(secondary.x + TEXT_TABLE_COLUMN_OFFSET,
+                                       labelRight - (x1 + width) + 1);
+                drawBoundedTableText(secondaryLabel, labelX, baseline, labelRight + 1);
+            }
+            drawBoundedTableText(secondaryValue, secondaryValueColumnX,
                                  baseline, TEXT_TABLE_PANEL_RIGHT);
         }
 
         previous.label = label;
         previous.value = value;
+        previous.secondaryLabel = secondaryLabel;
         previous.secondaryValue = secondaryValue ? secondaryValue : "";
         previous.labelColor = row.labelColor;
         previous.valueColor = row.valueColor;
-        previous.secondaryColor = secondary.color;
+        previous.secondaryColor = secondaryColor;
     }
     renderedRowCount = page.rowCount;
     renderedValueColumnX = page.valueColumnX;
@@ -202,6 +229,7 @@ bool refreshTextTablePageRows(const TextTablePage &page)
     renderedSecondaryX = secondaryX;
     renderedSecondaryFirstRow = secondaryFirstRow;
     renderedSecondaryCount = secondary.count;
+    renderedSecondaryValueColumnX = secondaryValueColumnX;
     tableCacheValid = true;
 
     gfx->setTextColor(COLOR_TEXT);

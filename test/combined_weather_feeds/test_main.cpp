@@ -116,9 +116,12 @@ static HistoryChartStyle displayedStyle = HistoryChartStyle::Line;
 static double displayedReferenceLineY = NAN;
 static std::vector<std::string> tableValues;
 static std::vector<std::string> tableSecondaryValues;
+static std::vector<std::string> tableSecondaryLabels;
+static std::vector<TextTableColor> tableSecondaryColors;
 static size_t tableSecondaryFirstRow = 0;
 static int tableValueColumnX = 0;
 static int tableSecondaryColumnX = 0;
+static int tableSecondaryValueColumnX = 0;
 static std::string navLabels[5];
 
 static void check(bool condition, const char *message)
@@ -190,11 +193,20 @@ bool drawTextTablePage(const TextTablePage &page)
     for (size_t i = 0; i < page.rowCount; ++i)
         tableValues.emplace_back(page.rows[i].value ? page.rows[i].value : "");
     tableSecondaryValues.clear();
+    tableSecondaryLabels.clear();
+    tableSecondaryColors.clear();
     for (size_t i = 0; i < page.secondaryColumn.count; ++i)
+    {
         tableSecondaryValues.emplace_back(page.secondaryColumn.values[i]);
+        if (page.secondaryColumn.labels)
+            tableSecondaryLabels.emplace_back(page.secondaryColumn.labels[i]);
+        tableSecondaryColors.push_back(page.secondaryColumn.rowColors
+            ? page.secondaryColumn.rowColors[i] : page.secondaryColumn.color);
+    }
     tableSecondaryFirstRow = page.secondaryColumn.firstRow;
     tableValueColumnX = page.valueColumnX;
     tableSecondaryColumnX = page.secondaryColumn.x;
+    tableSecondaryValueColumnX = page.secondaryColumn.valueColumnX;
     return true;
 }
 bool refreshTextTablePageRows(const TextTablePage &page) { return drawTextTablePage(page); }
@@ -831,33 +843,42 @@ static void testHourlyHumidityParser()
 static void testTemperatureRounding()
 {
     cache("pages4.p01-temp",
-          "[71.4,70.6,75.0,48.95,75.2,70.9,70.1,68.2,65.5,61.3,58.7,"
-          "\"40\",\"60\",\"35\",\"50\","
-          "\"42\",\"62\",\"37\",\"52\","
-          "\"44\",\"64\",\"39\",\"54\"]");
+          "[49.7,44.650000000000006,40.3,37.35,49.0,44.2,"
+          "50.7,49.6,41.6,34.9,46.8,"
+          "\"31.7 / 47.2 F\",\"29.8 / 51 F\",\"47.3 / 60.2 F\"]");
     enterTemperaturesScreen();
     assertOnlyFeed("pages4.p01-temp");
     check(tableValues == std::vector<std::string>{
-              "71 F (22 C)", "71 F (21 C)", "75 F (24 C)",
-              "49 F (9 C)", "75 F (24 C)", "71 F (22 C)", "", ""},
-          "temperature page rounds current Fahrenheit and Celsius values");
+              "CURRENTLY", "", "50 F (10 C)", "45 F (7 C)", "40 F (5 C)",
+              "37 F (3 C)", "49 F (9 C)", "44 F (7 C)", "", "", ""},
+          "temperature page labels and shifts current Fahrenheit and Celsius values");
     check(tableSecondaryValues == std::vector<std::string>{
-              "1h: 70 F (21 C)", "2h: 68 F (20 C)", "6h: 66 F (19 C)",
-              "12h: 61 F (16 C)", "24h: 59 F (15 C)",
-              "D1 d40/60 n35/50 F", "D2 d42/62 n37/52 F",
-              "D5 d44/64 n39/54 F"} &&
-          tableSecondaryFirstRow == 0 && tableSecondaryColumnX == 300,
-          "temperature page displays hourly and daily forecasts in the right column");
+              "FORECAST", "", "51 F (10 C)", "50 F (10 C)", "42 F (5 C)",
+              "35 F (2 C)", "47 F (8 C)", "DAILY MIN/MAX",
+              "31.7 / 47.2 F", "29.8 / 51 F", "47.3 / 60.2 F"} &&
+          tableSecondaryLabels == std::vector<std::string>{
+              "", "", "1h", "2h", "6h", "12h", "24h", "", "D1", "D2", "D5"} &&
+          tableSecondaryColors == std::vector<TextTableColor>{
+              TextTableColor::White, TextTableColor::White,
+              TextTableColor::Cyan, TextTableColor::Cyan, TextTableColor::Cyan,
+              TextTableColor::Cyan, TextTableColor::Cyan, TextTableColor::White,
+              TextTableColor::Cyan, TextTableColor::Cyan, TextTableColor::Cyan} &&
+          tableSecondaryFirstRow == 0 && tableSecondaryColumnX == 280 &&
+          tableSecondaryValueColumnX == 330,
+          "temperature page labels and shifts hourly and daily forecasts");
     cache("pages4.p01-temp",
           "[-10.6,-0.4,0,32.5,31.5,-40,1,2,3,4,5,"
-          "\"10\",\"20\",\"30\",\"40\","
-          "\"11\",\"21\",\"31\",\"41\","
-          "\"12\",\"22\",\"32\",\"42\"]");
+          "\"10 / 20 F\",\"11 / 21 F\",\"12 / 22 F\"]");
     refreshTemperaturesResults();
     check(tableValues == std::vector<std::string>{
-              "-11 F (-24 C)", "0 F (-18 C)", "0 F (-18 C)",
-              "33 F (0 C)", "32 F (0 C)", "-40 F (-40 C)", "", ""},
+              "CURRENTLY", "", "-11 F (-24 C)", "0 F (-18 C)", "0 F (-18 C)",
+              "33 F (0 C)", "32 F (0 C)", "-40 F (-40 C)", "", "", ""},
           "temperature page rounds negative values, zero and half degrees");
+    check(tableSecondaryValues[0] == "FORECAST" && tableSecondaryValues[1].empty() &&
+          tableSecondaryValues[7] == "DAILY MIN/MAX" &&
+          tableSecondaryValues[8] == "10 / 20 F" &&
+          tableSecondaryValues[10] == "12 / 22 F",
+          "headers stay in place as daily forecasts update");
 }
 
 static void testWindNavigation()

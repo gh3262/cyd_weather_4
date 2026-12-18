@@ -25,7 +25,9 @@ struct TextTableButton
     void (*action)();
 };
 
-// Optional right-hand value column covering rows [firstRow, firstRow + count).
+// Optional right-hand column covering rows [firstRow, firstRow + count).
+// If labels are supplied, they are right-aligned before valueColumnX.
+// If rowColors is supplied, it overrides color for each corresponding row.
 struct TextTableColumn
 {
     int x;
@@ -33,6 +35,9 @@ struct TextTableColumn
     const char *const *values;
     size_t count;
     TextTableColor color;
+    const char *const *labels;
+    int valueColumnX;
+    const TextTableColor *rowColors;
 };
 
 struct TextTablePage

@@ -9,7 +9,10 @@ static const char *const TEMPERATURE_PAGE_FEED_KEYS[] = {"pages4.p01-temp"};
 static const size_t TEMPERATURE_CURRENT_ROW_COUNT = 6;
 static const size_t TEMPERATURE_FORECAST_COUNT = 8;
 static const size_t TEMPERATURE_ROW_COUNT =
-    TEMPERATURE_CURRENT_ROW_COUNT + 2;
+    TEMPERATURE_FORECAST_COUNT + 1;
+static const size_t TEMPERATURE_HEADER_ROWS = 2;
+static const size_t TEMPERATURE_TABLE_ROW_COUNT =
+    TEMPERATURE_HEADER_ROWS + TEMPERATURE_ROW_COUNT;
 
 static const char *const TEMPERATURE_LABELS[TEMPERATURE_ROW_COUNT] = {
     "Temperature",
@@ -18,6 +21,7 @@ static const char *const TEMPERATURE_LABELS[TEMPERATURE_ROW_COUNT] = {
     "Dew Point",
     "Heat Index",
     "Wind Chill",
+    "",
     "",
     "",
 };
@@ -31,17 +35,24 @@ static const TextTableColor TEMPERATURE_LABEL_COLORS[TEMPERATURE_ROW_COUNT] = {
     TextTableColor::Pink,
     TextTableColor::White,
     TextTableColor::White,
+    TextTableColor::White,
 };
 
-static const char *const TEMPERATURE_FORECAST_LABELS[TEMPERATURE_FORECAST_COUNT] = {
-    "1h", "2h", "6h", "12h", "24h", "D1", "D2", "D5",
+static const char *const TEMPERATURE_TABLE_FORECAST_LABELS[TEMPERATURE_TABLE_ROW_COUNT] = {
+    "", "", "1h", "2h", "6h", "12h", "24h", "", "D1", "D2", "D5",
+};
+static const TextTableColor TEMPERATURE_FORECAST_COLORS[TEMPERATURE_TABLE_ROW_COUNT] = {
+    TextTableColor::White, TextTableColor::White,
+    TextTableColor::Cyan, TextTableColor::Cyan, TextTableColor::Cyan,
+    TextTableColor::Cyan, TextTableColor::Cyan, TextTableColor::White,
+    TextTableColor::Cyan, TextTableColor::Cyan, TextTableColor::Cyan,
 };
 
 static String temperatureValues[TEMPERATURE_ROW_COUNT];
 static String renderedTemperatureValues[TEMPERATURE_ROW_COUNT];
 static String temperatureForecastValues[TEMPERATURE_FORECAST_COUNT];
 static String renderedTemperatureForecastValues[TEMPERATURE_FORECAST_COUNT];
-static const char *temperatureForecastText[TEMPERATURE_FORECAST_COUNT];
+static const char *temperatureForecastText[TEMPERATURE_TABLE_ROW_COUNT];
 static bool forceTemperatureRender = true;
 static String lastTemperaturePagePayload;
 
@@ -52,13 +63,15 @@ static TextTablePage temperaturesPage(const TextTableRow *rows)
         COLOR_PANEL_FILL,
         130,
         rows,
-        rows ? TEMPERATURE_ROW_COUNT : 0,
+        rows ? TEMPERATURE_TABLE_ROW_COUNT : 0,
         enterDetailsScreen,
         {"Daily", enterTemperatureDailyScreen},
         {"History", enterTemperatureHistoryScreen},
-        {300, 0,
+        {280, 0,
          rows ? temperatureForecastText : nullptr,
-         rows ? TEMPERATURE_FORECAST_COUNT : 0, TextTableColor::White},
+         rows ? TEMPERATURE_TABLE_ROW_COUNT : 0, TextTableColor::White,
+         rows ? TEMPERATURE_TABLE_FORECAST_LABELS : nullptr, 330,
+         rows ? TEMPERATURE_FORECAST_COLORS : nullptr},
     };
 }
 
@@ -90,45 +103,34 @@ static void updateTemperatureRows(bool redrawPage)
     for (size_t i = 0; i < 5; ++i)
     {
         temperatureForecastValues[i] = hasPageValues
-            ? String(TEMPERATURE_FORECAST_LABELS[i]) + ": " +
-                  formatTemperatureValue(pageValues.numeric[6 + i], 0)
-            : String(TEMPERATURE_FORECAST_LABELS[i]) + ": --";
+            ? formatTemperatureValue(pageValues.numeric[6 + i], 0)
+            : String("--");
         changed = changed ||
             temperatureForecastValues[i] != renderedTemperatureForecastValues[i];
     }
     for (size_t day = 0; day < 3; ++day)
     {
-        String forecast = TEMPERATURE_FORECAST_LABELS[5 + day];
-        forecast += " ";
-        if (hasPageValues)
-        {
-            const size_t firstValue = day * 4;
-            forecast += "d";
-            forecast += pageValues.daily[firstValue].data();
-            forecast += "/";
-            forecast += pageValues.daily[firstValue + 1].data();
-            forecast += " n";
-            forecast += pageValues.daily[firstValue + 2].data();
-            forecast += "/";
-            forecast += pageValues.daily[firstValue + 3].data();
-            forecast += " F";
-        }
-        else
-            forecast += "-- F";
-        temperatureForecastValues[5 + day] = forecast;
+        temperatureForecastValues[5 + day] = hasPageValues
+            ? String(pageValues.daily[day].data()) : String("-- F");
         changed = changed ||
             temperatureForecastValues[5 + day] !=
                 renderedTemperatureForecastValues[5 + day];
     }
+    temperatureForecastText[0] = "FORECAST";
+    temperatureForecastText[1] = "";
+    temperatureForecastText[TEMPERATURE_HEADER_ROWS + 5] = "DAILY MIN/MAX";
     for (size_t i = 0; i < TEMPERATURE_FORECAST_COUNT; ++i)
-        temperatureForecastText[i] = temperatureForecastValues[i].c_str();
+        temperatureForecastText[TEMPERATURE_HEADER_ROWS + i + (i >= 5 ? 1 : 0)] =
+            temperatureForecastValues[i].c_str();
     if (!changed)
         return;
 
-    TextTableRow rows[TEMPERATURE_ROW_COUNT];
+    TextTableRow rows[TEMPERATURE_TABLE_ROW_COUNT];
+    rows[0] = {"", "CURRENTLY", TextTableColor::White, TextTableColor::White};
+    rows[1] = {"", "", TextTableColor::White, TextTableColor::White};
     for (size_t i = 0; i < TEMPERATURE_ROW_COUNT; ++i)
     {
-        rows[i] = {
+        rows[TEMPERATURE_HEADER_ROWS + i] = {
             TEMPERATURE_LABELS[i],
             temperatureValues[i].c_str(),
             TEMPERATURE_LABEL_COLORS[i],

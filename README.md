@@ -1127,7 +1127,12 @@ previous chart as stale. **Dir** opens Wind Direction, **Speed** opens the
 
 Temperatures uses the text-table layout for Temperature, Feels Like,
 Apparent, Dew Point, Heat Index, and Wind Chill, in that order, from
-`pages4.p01-temp`. Feels Like and Apparent
+`pages4.p01-temp`, under the CURRENTLY header. The right-hand column is headed
+FORECAST, with a blank line separating both headings from their values.
+Forecast labels are right-aligned, with values in a separate aligned column.
+The hourly and daily forecast labels and values are cyan; the white DAILY MIN/MAX
+heading separates the daily ranges from the hourly forecasts.
+Feels Like and Apparent
 labels are yellow, Heat Index and Wind Chill are pink, and the other labels
 are cyan. Values start at x 140 and display whole degrees, such as
 `61 F (16 C)`. Missing values show `-- F`. Back returns to Details. Both pages poll the feed cache
@@ -1136,9 +1141,9 @@ and redraw only when their displayed data changes.
 The former Temps 2 test page is now the main Temperatures page; the duplicate
 Details button and route have been removed. It subscribes only to `pages4.p01-temp`.
 This feed is refreshed once per minute while active and contains one JSON array
-of exactly 23 values: six current numeric readings, five numeric hourly forecasts
-(1, 2, 6, 12, and 24 hours), then 12 daily min/max strings for days 1, 2, and 5
-(daytime min/max followed by overnight min/max for each day). The six current
+of exactly 14 values: six current numeric readings, five numeric hourly forecasts
+(1, 2, 6, 12, and 24 hours), then three daily min/max strings for days 1, 2, and 5.
+For example, the day 1 string can be `"31.7 / 47.2 F"`. The six current
 readings remain in the left table; hourly and daily forecasts appear in the
 right-hand column. Missing data shows `-- F`; malformed snapshots are logged
 and show placeholders rather than mixing partial values.
