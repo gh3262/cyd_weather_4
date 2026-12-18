@@ -58,6 +58,7 @@ static TextTablePage astronomicalPage(const TextTableRow *rows,
             0,
             nullptr,
         },
+        nullptr,
     };
 }
 

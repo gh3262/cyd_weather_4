@@ -242,7 +242,11 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText BAROMETER_HISTORY_HELP = {
     "Pressure History",
-    R"(This chart plots the barometric pressure every hour over the past 72 hours (three days). The minimum and maximum pressure during the span is listed in the upper right hand corner of the chart. Horizontal lines mark pressure classifications at 995, 1009, 1023 and 1035 hPa; visible regions are labeled Very Low, Low, Normal, High or Very High when space permits.
+    R"(This chart plots the barometric pressure every hour over the past 72 hours (three days). The minimum and maximum pressure during the span is listed in the upper right hand corner of the chart. 
+    
+    Horizontal lines mark pressure classifications at 995, 1009, 1023 and 1035 hPa; visible regions are labeled Very Low, Low, Normal, High or Very High when space permits. 
+    
+    Vertical red (midnight) and blue (noon) lines denote the respective times for each day.
 
 Buttons:
 ----------
@@ -298,7 +302,7 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText WIND_HISTORY_HELP = {
     "Wind History",
-    R"(This chart plots hourly average wind speed (cyan) and maximum wind gusts (yellow) in miles per hour (mph) for the past 72 hours (three days). The range of wind speeds and gusts for the full 72 hours is printed in the upper left corner of the chart.
+    R"(This chart plots hourly average wind speed (cyan) and maximum wind gusts (yellow) in miles per hour (mph) for the past 72 hours (three days). The range of wind speeds and gusts for the full 72 hours is printed in the upper left corner of the chart. Vertical red (midnight) and blue (noon) lines denote the respective times for each day.
 
 Buttons:
 ----------
@@ -383,7 +387,7 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText TEMPERATURE_HISTORY_HELP = {
     "Temperature History",
-    R"(This chart plots the temperature in degrees F for the past 72 hours (3 days). The red dotted horizontal line designates freezing (32F). 
+    R"(This chart plots the temperature in degrees F for the past 72 hours (3 days). The red dotted horizontal line designates freezing (32F). Vertical red (midnight) and blue (Noon).
 
 Buttons:
 ----------

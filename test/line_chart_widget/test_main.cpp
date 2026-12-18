@@ -175,6 +175,95 @@ static void testPressureDayBoundaries()
     graphics.reset();
 }
 
+static void testTemperatureHistoryDayBoundaries()
+{
+    LineChartWidgetOptions options = testOptions();
+    const double midnight = static_cast<double>(localTimestamp(11, 7, 0));
+    options.minimumX = midnight;
+    options.maximumX = midnight + 72 * 3600;
+    options.showLocalDayBoundaries = true;
+    options.referenceLineY = 3;
+    const LineChartPoint points[] = {
+        {midnight + 3600, 5}, {midnight + 12 * 3600, NAN},
+        {midnight + 24 * 3600, 7}, {midnight + 25 * 3600, 8}
+    };
+    graphics.reset();
+    check(drawLineChartWidget(options, points, 4),
+          "temperature history draws local boundaries with missing readings");
+    const int expectedX[] = {29, 45, 62, 79, 95};
+    size_t index = 0;
+    bool freezingReference = false, temperatureLine = false;
+    for (const auto &line : graphics.lines)
+    {
+        if (line.x0 == line.x1 && line.y0 == 42 && line.y1 == 142 &&
+            (line.color == CYD_BLUE || line.color == CYD_RED))
+        {
+            check(index < 5 && line.x0 == expectedX[index] &&
+                  line.color == (index % 2 == 0 ? CYD_BLUE : CYD_RED),
+                  "temperature history positions blue noons and red midnights");
+            ++index;
+        }
+        if (line.color == CYD_RED && line.y0 == line.y1)
+            freezingReference = true;
+        if (line.color == CYD_CYAN && line.y0 != line.y1)
+            temperatureLine = true;
+    }
+    check(index == 5 && freezingReference && temperatureLine,
+          "all boundaries coexist with the temperature and freezing lines");
+
+    const LineChartPoint gusts[] = {
+        {midnight + 3600, 7}, {midnight + 12 * 3600, NAN},
+        {midnight + 24 * 3600, 8}, {midnight + 25 * 3600, 9}
+    };
+    const LineChartSeries wind[] = {
+        {points, 4, CYD_CYAN}, {gusts, 4, CYD_YELLOW}
+    };
+    options.referenceLineY = NAN;
+    graphics.reset();
+    check(drawLineChartSeriesWidget(options, wind, 2),
+          "wind speed and gust chart draws with local day boundaries");
+    const auto windBoundaries = pressureBoundaries();
+    bool speedLine = false, gustLine = false;
+    for (const auto &line : graphics.lines)
+    {
+        speedLine = speedLine || (line.color == CYD_CYAN && line.y0 != line.y1);
+        gustLine = gustLine || (line.color == CYD_YELLOW && line.y0 != line.y1);
+    }
+    check(windBoundaries.size() == 5 && windBoundaries[0].color == CYD_BLUE &&
+          windBoundaries[1].color == CYD_RED &&
+          windBoundaries[4].x0 == expectedX[4] && speedLine && gustLine,
+          "wind boundaries coexist with both colored lines across missing readings");
+
+    options.showLocalDayBoundaries = false;
+    graphics.reset();
+    check(drawLineChartWidget(options, points, 4) && pressureBoundaries().empty(),
+          "other line charts do not gain day boundaries");
+
+#if defined(_WIN32)
+    setTestTimezone("CST6CDT");
+#else
+    setTestTimezone("CST6CDT,M3.2.0,M11.1.0");
+#endif
+    options.minimumX = static_cast<double>(localTimestamp(11, 1, 0));
+    options.maximumX = static_cast<double>(localTimestamp(11, 2, 0));
+    options.showLocalDayBoundaries = true;
+    graphics.reset();
+    check(drawLineChartWidget(options, nullptr, 0),
+          "temperature boundaries support daylight-saving transitions");
+    const auto boundaries = pressureBoundaries();
+    check(boundaries.size() == 1 && boundaries[0].color == CYD_BLUE &&
+          boundaries[0].x0 == 64,
+          "temperature noon uses local time on the fall-back day");
+    options.maximumX = std::numeric_limits<double>::max();
+    graphics.reset();
+    const size_t previousErrors = Serial.errors;
+    check(!drawLineChartWidget(options, nullptr, 0) &&
+          Serial.errors == previousErrors + 1 && graphics.rectangles.empty() &&
+          graphics.lines.empty(), "invalid boundary timestamps leave the chart intact");
+    setTestTimezone("UTC0");
+    graphics.reset();
+}
+
 static void testHourlyNoonLine()
 {
     LineChartWidgetOptions options = testOptions();
@@ -263,6 +352,25 @@ static void testPressureClassifications()
               graphics.texts[i].y >= bandTop[i] && graphics.texts[i].y + 8 <= bandBottom[i],
               "classification label remains inside its visible band");
 
+    const double midnight = static_cast<double>(localTimestamp(11, 7, 0));
+    options.minimumX = midnight;
+    options.maximumX = midnight + 72 * 3600;
+    options.showLocalDayBoundaries = true;
+    const LineChartPoint history[] = {{midnight + 3600, 990}, {midnight + 7200, 1040}};
+    graphics.reset();
+    check(drawLineChartWidget(options, history, 2),
+          "pressure history draws day boundaries with classifications");
+    const auto boundaries = pressureBoundaries();
+    const int expectedX[] = {29, 45, 62, 79, 95};
+    check(boundaries.size() == 5 && graphics.lines.size() == 10 &&
+          graphics.texts.size() == 5 && graphics.lines.back().color == CYD_CYAN,
+          "pressure markers coexist with classification lines, labels and trace");
+    for (size_t i = 0; i < boundaries.size(); ++i)
+        check(i < 5 && boundaries[i].x0 == expectedX[i] &&
+              boundaries[i].color == (i % 2 == 0 ? CYD_BLUE : CYD_RED),
+              "pressure history positions blue noons and red midnights");
+    options.showLocalDayBoundaries = false;
+
     options.minimumY = 1008;
     options.maximumY = 1010;
     graphics.reset();
@@ -339,6 +447,7 @@ int main()
 {
     setTestTimezone("UTC0");
     testPressureDayBoundaries();
+    testTemperatureHistoryDayBoundaries();
     testHourlyNoonLine();
     testPressureClassifications();
     testPressureTrendClassifications();

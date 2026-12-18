@@ -212,6 +212,7 @@ static bool updateSnapshotRows(bool redrawPage)
         {"Summary", enterSummaryScreen},
         {"History", enterHistoricTempsScreen},
         {0, 0, nullptr, 0, TextTableColor::White, nullptr, 0, nullptr},
+        nullptr,
     };
 
     const bool rendered = redrawPage
@@ -263,6 +264,7 @@ void handleSnapshotTouch(int x, int y)
         {"Summary", enterSummaryScreen},
         {"History", enterHistoricTempsScreen},
         {0, 0, nullptr, 0, TextTableColor::White, nullptr, 0, nullptr},
+        nullptr,
     };
     handleTextTablePageTouch(page, x, y);
 }

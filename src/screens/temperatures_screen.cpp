@@ -47,6 +47,10 @@ static const TextTableColor TEMPERATURE_FORECAST_COLORS[TEMPERATURE_TABLE_ROW_CO
     TextTableColor::Cyan, TextTableColor::Cyan, TextTableColor::White,
     TextTableColor::Cyan, TextTableColor::Cyan, TextTableColor::Cyan,
 };
+static const TextTableRowOffsets TEMPERATURE_ROW_OFFSETS[TEMPERATURE_TABLE_ROW_COUNT] = {
+    {-30, -30}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0},
+    {0, 0}, {0, -30}, {0, 0}, {0, 0}, {0, 0},
+};
 
 static String temperatureValues[TEMPERATURE_ROW_COUNT];
 static String renderedTemperatureValues[TEMPERATURE_ROW_COUNT];
@@ -72,6 +76,7 @@ static TextTablePage temperaturesPage(const TextTableRow *rows)
          rows ? TEMPERATURE_TABLE_ROW_COUNT : 0, TextTableColor::White,
          rows ? TEMPERATURE_TABLE_FORECAST_LABELS : nullptr, 330,
          rows ? TEMPERATURE_FORECAST_COLORS : nullptr},
+        rows ? TEMPERATURE_ROW_OFFSETS : nullptr,
     };
 }
 

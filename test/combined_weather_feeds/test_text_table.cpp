@@ -34,6 +34,7 @@ int main()
         "Astronomical", COLOR_PANEL_FILL, 135, rows, 11, enterHomeScreen,
         {nullptr, nullptr}, {nullptr, nullptr},
         {255, 7, secondary, 4, TextTableColor::White, nullptr, 0, nullptr},
+        nullptr,
     };
     assert(drawTextTablePage(page));
     assert(graphics.roundedRects.size() == 1 && graphics.roundedOutlines.size() == 1);
@@ -95,11 +96,16 @@ int main()
         TextTableColor::Cyan, TextTableColor::Cyan, TextTableColor::White,
         TextTableColor::Cyan, TextTableColor::Cyan, TextTableColor::Cyan
     };
+    TextTableRowOffsets offsets[] = {
+        {-30, -30}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0},
+        {0, 0}, {0, -30}, {0, 0}, {0, 0}, {0, 0}
+    };
     TextTablePage temperatures = {
         "Temperatures", COLOR_PANEL_FILL, 130, temperatureRows, 11, enterHomeScreen,
         {nullptr, nullptr}, {nullptr, nullptr},
         {280, 0, forecastValues, 11, TextTableColor::White, forecastLabels, 330,
          forecastColors},
+        offsets,
     };
     graphics.textRecords.clear();
     assert(drawTextTablePage(temperatures));
@@ -109,9 +115,9 @@ int main()
     for (const auto &text : graphics.textRecords)
     {
         if (text.text == "CURRENTLY")
-            currentHeader = text.x == 140 && text.y == 60 && text.color == CYD_WHITE;
+            currentHeader = text.x == 110 && text.y == 60 && text.color == CYD_WHITE;
         if (text.text == "FORECAST")
-            forecastHeader = text.x == 340 && text.y == 60 && text.color == CYD_WHITE;
+            forecastHeader = text.x == 310 && text.y == 60 && text.color == CYD_WHITE;
         if (text.text == "50 F (10 C)" && text.x == 140)
             currentValue = text.y == 98;
         if (text.text == "1h")
@@ -121,7 +127,7 @@ int main()
         if (text.text == "51 F (10 C)")
             firstValue = text.x == 340 && text.y == 98 && text.color == CYD_CYAN;
         if (text.text == "DAILY MIN/MAX")
-            dailyHeader = text.x == 340 && text.y == 193 && text.color == CYD_WHITE;
+            dailyHeader = text.x == 310 && text.y == 193 && text.color == CYD_WHITE;
         if (text.text == "D1") dailyLabel = text.y == 212 && text.color == CYD_CYAN;
         if (text.text == "31.7 / 47.2 F")
             dailyValue = text.x == 340 && text.y == 212 && text.color == CYD_CYAN;
@@ -148,6 +154,19 @@ int main()
     assert(redrawnLabel && redrawnValue);
     graphics.rects.clear();
     graphics.textRecords.clear();
+    offsets[0] = {0, 0};
+    assert(refreshTextTablePageRows(temperatures));
+    assert(graphics.rects.size() == 2);
+    currentHeader = false;
+    forecastHeader = false;
+    for (const auto &text : graphics.textRecords)
+    {
+        if (text.text == "CURRENTLY") currentHeader = text.x == 140 && text.y == 60;
+        if (text.text == "FORECAST") forecastHeader = text.x == 340 && text.y == 60;
+    }
+    assert(currentHeader && forecastHeader);
+    graphics.rects.clear();
+    graphics.textRecords.clear();
     forecastColors[2] = TextTableColor::White;
     assert(refreshTextTablePageRows(temperatures));
     assert(graphics.rects.size() == 1 && graphics.rects[0].x == 290);
@@ -172,5 +191,11 @@ int main()
         if (text.text == "52 F (11 C)") redrawnValue = true;
     }
     assert(redrawnLabel && redrawnValue);
+    graphics.rects.clear();
+    graphics.textRecords.clear();
+    offsets[7].secondaryValue = -1000;
+    assert(!refreshTextTablePageRows(temperatures));
+    assert(graphics.rects.empty() && graphics.textRecords.empty());
+    offsets[7].secondaryValue = -30;
     std::puts("PASS: text table panel and refresh");
 }

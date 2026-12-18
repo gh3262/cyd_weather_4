@@ -217,7 +217,8 @@ Horizontal reference checks cover 32 F mapping, red dashes, bar and line
 layering, clipping, outside-range omission, and invalid reference values.
 Pressure day-boundary checks cover full-height blue noons and red midnights,
 moving Trend windows, fixed Forecast positions, missing buckets, daylight-saving
-transitions, and separation from other chart styles.
+transitions, and separation from other chart styles. Temperature History enables
+the same boundaries for its line chart while preserving the freezing reference.
 Hourly noon-reference checks cover blue full-height placement over the band,
 Y-scale gutters, missing readings, and off-plot/invalid reference values.
 

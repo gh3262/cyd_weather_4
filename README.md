@@ -226,7 +226,8 @@ The title bar keeps the shared system header color.
 `refreshTextTablePageRows()` leaves unchanged rows alone and clears only a
 changed value's row area in the value column, preserving its label. Label or
 label-color changes redraw that entire row. Layout/background changes clear
-and redraw the content area, including spacer rows.
+and redraw the content area, including spacer rows. Optional per-row offsets
+can shift value text without moving the other rows.
 
 The Barometer, Precipitation, Wind, and Humidity tables use the same panel
 colors, with tighter row spacing so all forecast rows fit. Long cell values
@@ -976,6 +977,7 @@ average hPa. It shows the newest 72 elapsed hours using the supplied values
 without averaging or gap filling. The Y range is the observed
 minimum minus 2 hPa through the observed maximum plus 2 hPa; label spacing
 (1, 2, 5, 10, 20, or 50 hPa) is the finest that gives at most eight labels.
+Blue vertical lines mark local noon; red vertical lines mark local midnight.
 Back returns to Barometer; Home returns Home.
 
 Barometer also has **Trend** in navigation position 2. It opens **Barometer
@@ -1104,6 +1106,7 @@ Wind's navigation position 4 is **Speed**. It opens
 `[{"ts":"2026110513","speed":4.0,"gust":7.0}, ...]`. Local calendar hours
 identify hourly average speed (cyan) and maximum gust (yellow), both in mph.
 Both series use the newest 72 elapsed hours, hourly buckets, and shared axes.
+Blue vertical lines mark local noon; red vertical lines mark local midnight.
 The producer fills missing hours before publishing; the display does not.
 Leading `null` values remain unplotted without discarding the other series.
 The Y axis
@@ -1159,6 +1162,7 @@ contains a JSON array of hourly averages, for example
 hours ending just after the newest supplied hour, with one point per available
 hour. Older entries are discarded. Points use the
 same scale, min/max summary, and local endpoint labels as the previous chart.
+Vertical blue lines mark local noon and red lines mark local midnight.
 The feed refreshes once per minute while active. Invalid snapshots are logged;
 any last valid graph is retained and marked **Stale**. WiFi loss, a cache over two
 minutes old, or a newest hour over two hours old also marks the graph stale.

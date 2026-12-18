@@ -367,8 +367,8 @@ static void drawPressureClassificationLabels(const LineChartWidgetOptions &optio
     gfx->setTextSize(2);
 }
 
-static bool pressureDayBoundaries(const LineChartWidgetOptions &options,
-                                  int left, int top, int right, int bottom, bool draw)
+static bool localDayBoundaries(const LineChartWidgetOptions &options,
+                               int left, int top, int right, int bottom, bool draw)
 {
     if (static_cast<long double>(options.minimumX) < std::numeric_limits<time_t>::min() ||
         static_cast<long double>(options.maximumX) >= std::numeric_limits<time_t>::max())
@@ -572,9 +572,10 @@ static bool drawChartWidget(const LineChartWidgetOptions &options,
     }
 
     const bool pressureTrend = floatingBars && seriesCount == 3 && !rangeLine;
-    if (pressureTrend && !pressureDayBoundaries(options, left, top, right, bottom, false))
+    const bool dayBoundaries = pressureTrend || options.showLocalDayBoundaries;
+    if (dayBoundaries && !localDayBoundaries(options, left, top, right, bottom, false))
     {
-        Serial.println("Pressure trend chart widget: invalid local day boundaries.");
+        Serial.println("Line chart widget: invalid local day boundaries.");
         return false;
     }
 
@@ -625,8 +626,8 @@ static bool drawChartWidget(const LineChartWidgetOptions &options,
         gfx->setTextSize(2);
     }
 
-    if (pressureTrend)
-        pressureDayBoundaries(options, left, top, right, bottom, true);
+    if (dayBoundaries)
+        localDayBoundaries(options, left, top, right, bottom, true);
 
     if (options.showPressureClassifications)
     {

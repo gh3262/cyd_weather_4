@@ -40,6 +40,12 @@ struct TextTableColumn
     const TextTableColor *rowColors;
 };
 
+struct TextTableRowOffsets
+{
+    int value;
+    int secondaryValue;
+};
+
 struct TextTablePage
 {
     const char *title;
@@ -51,6 +57,8 @@ struct TextTablePage
     TextTableButton button2;
     TextTableButton button4;
     TextTableColumn secondaryColumn;
+    // Optional offsets from the normal value positions, indexed by table row.
+    const TextTableRowOffsets *rowOffsets;
 };
 
 uint16_t textTableColorValue(TextTableColor color);

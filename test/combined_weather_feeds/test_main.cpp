@@ -118,6 +118,7 @@ static std::vector<std::string> tableValues;
 static std::vector<std::string> tableSecondaryValues;
 static std::vector<std::string> tableSecondaryLabels;
 static std::vector<TextTableColor> tableSecondaryColors;
+static std::vector<TextTableRowOffsets> tableRowOffsets;
 static size_t tableSecondaryFirstRow = 0;
 static int tableValueColumnX = 0;
 static int tableSecondaryColumnX = 0;
@@ -190,8 +191,13 @@ void drawCurrentScreen()
 bool drawTextTablePage(const TextTablePage &page)
 {
     tableValues.clear();
+    tableRowOffsets.clear();
     for (size_t i = 0; i < page.rowCount; ++i)
+    {
         tableValues.emplace_back(page.rows[i].value ? page.rows[i].value : "");
+        if (page.rowOffsets)
+            tableRowOffsets.push_back(page.rowOffsets[i]);
+    }
     tableSecondaryValues.clear();
     tableSecondaryLabels.clear();
     tableSecondaryColors.clear();
@@ -864,7 +870,12 @@ static void testTemperatureRounding()
               TextTableColor::Cyan, TextTableColor::Cyan, TextTableColor::White,
               TextTableColor::Cyan, TextTableColor::Cyan, TextTableColor::Cyan} &&
           tableSecondaryFirstRow == 0 && tableSecondaryColumnX == 280 &&
-          tableSecondaryValueColumnX == 330,
+          tableSecondaryValueColumnX == 330 &&
+          tableRowOffsets.size() == 11 &&
+          tableRowOffsets[0].value == -30 && tableRowOffsets[0].secondaryValue == -30 &&
+          tableRowOffsets[7].value == 0 && tableRowOffsets[7].secondaryValue == -30 &&
+          tableRowOffsets[2].value == 0 && tableRowOffsets[2].secondaryValue == 0 &&
+          tableRowOffsets[8].value == 0 && tableRowOffsets[8].secondaryValue == 0,
           "temperature page labels and shifts hourly and daily forecasts");
     cache("pages4.p01-temp",
           "[-10.6,-0.4,0,32.5,31.5,-40,1,2,3,4,5,"
@@ -896,8 +907,9 @@ static void testWindNavigation()
 
     enterWindDailyScreen();
     handleWindDailyTouch(4, 0);
-    check(state.currentScreen == SCREEN_WIND_HISTORY,
-          "daily Speed opens the 72-hour wind chart");
+    check(state.currentScreen == SCREEN_WIND_HISTORY &&
+          displayedStyle == HistoryChartStyle::LineWithDayBoundaries,
+          "daily Speed opens the 72-hour wind chart with day boundaries");
     handleWindHistoryTouch(4, 0);
     check(state.currentScreen == SCREEN_WIND_DAILY,
           "wind history still opens Daily");
@@ -973,6 +985,10 @@ int main(int argc, char **argv)
     {
         check(adafruitIOManager.begin(), "fake manager starts");
         testTemperatureRounding();
+        enterTemperatureHistoryScreen();
+        check(displayedStyle == HistoryChartStyle::LineWithDayBoundaries &&
+              displayedReferenceLineY == 32,
+              "temperature history enables day boundaries and the freezing reference");
         std::printf("PASS: %zu temperature page checks\n", checks);
         return 0;
     }

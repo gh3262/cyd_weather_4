@@ -128,9 +128,10 @@ bool drawLineChartSeriesWidget(const LineChartWidgetOptions &chart,
     if (chart.showPressureClassifications)
     {
         pressureClassificationsDrawn = true;
-        check(count == 1 && chart.minimumY == 1011 && chart.maximumY == 1015 &&
+        check(count == 1 && chart.showLocalDayBoundaries &&
+              chart.minimumY == 1011 && chart.maximumY == 1015 &&
               series[0].points[0].y == 1013,
-              "pressure history enables classifications without changing its data scale");
+              "pressure history enables classifications and day boundaries without changing its data scale");
         return true;
     }
     if (checkDenseScale)
@@ -144,6 +145,7 @@ bool drawLineChartSeriesWidget(const LineChartWidgetOptions &chart,
     {
         ++draws;
         check(count == 1 && chart.referenceLineColor == CYD_RED &&
+              chart.showLocalDayBoundaries &&
               chart.minimumY == 22 && chart.maximumY == 75 &&
               series[0].points[0].y == 60 && series[0].points[1].y == 65,
               "hourly temperature expands scale to include red freezing reference");
@@ -152,6 +154,8 @@ bool drawLineChartSeriesWidget(const LineChartWidgetOptions &chart,
     if (!std::isnan(chart.pastForecastX))
     {
         ++windDailyDraws;
+        check(!chart.showLocalDayBoundaries,
+              "daily wind does not enable hourly day boundaries");
         int64_t today = 0;
         check(completedHistoryEndUtc(static_cast<int64_t>(time(nullptr)), today) &&
               chart.pastForecastX == static_cast<double>(today),
@@ -171,8 +175,10 @@ bool drawLineChartSeriesWidget(const LineChartWidgetOptions &chart,
         return true;
     }
     ++draws;
-    check(count == 2 && series[0].pointCount == 2 && series[1].pointCount == 2,
-          "both snapshot lines retain exactly the supplied points");
+    check(count == 2 && series[0].pointCount == 2 && series[1].pointCount == 2 &&
+          chart.showLocalDayBoundaries &&
+          series[0].color == CYD_CYAN && series[1].color == CYD_YELLOW,
+          "wind history enables boundaries and retains both colored snapshot lines");
     check(series[0].points[0].y == 4 && series[0].points[1].y == 5 &&
           std::isnan(series[1].points[0].y) && series[1].points[1].y == 8,
           "renderer preserves values and leading null without aggregation");
@@ -444,7 +450,7 @@ int main()
     };
     const HistoryChartPage page = {
         "Last 72 Hours", series, 2, 72 * 3600, 3600, "72 hours", " mph",
-        0, 2, true, scale, HistoryChartStyle::Line,
+        0, 2, true, scale, HistoryChartStyle::LineWithDayBoundaries,
     };
     const SnapshotHistoryField fields[] = {
         {"speed", HistoryAggregation::Average}, {"gust", HistoryAggregation::Maximum},
@@ -512,7 +518,7 @@ int main()
     };
     const HistoryChartPage temperaturePage = {
         "Last 72 Hours", temperatureSeries, 1, 72 * 3600, 3600, "72 hours", " F",
-        1, 10, false, scale, HistoryChartStyle::Line,
+        1, 10, false, scale, HistoryChartStyle::LineWithDayBoundaries,
     };
     const SnapshotHistoryField temperatureFields[] = {
         {"ftemp", HistoryAggregation::Average},

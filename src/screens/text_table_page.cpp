@@ -28,6 +28,8 @@ struct RenderedTableRow
     TextTableColor labelColor;
     TextTableColor valueColor;
     TextTableColor secondaryColor;
+    int valueX;
+    int secondaryValueX;
 };
 
 static RenderedTableRow renderedRows[TEXT_TABLE_MAX_ROWS];
@@ -84,6 +86,32 @@ static const char *secondaryValueForRow(const TextTablePage &page, size_t row)
     return value ? value : "";
 }
 
+static bool hasValidRowOffsets(const TextTablePage &page)
+{
+    if (!page.rowOffsets)
+        return true;
+    for (size_t i = 0; i < page.rowCount; ++i)
+    {
+        const bool hasSecondary = secondaryValueForRow(page, i) != nullptr;
+        const int right = hasSecondary
+            ? page.secondaryColumn.x + TEXT_TABLE_COLUMN_OFFSET : TEXT_TABLE_PANEL_RIGHT;
+        const int valueX = page.valueColumnX + TEXT_TABLE_COLUMN_OFFSET +
+            page.rowOffsets[i].value;
+        if (valueX < TEXT_TABLE_PANEL_LEFT || valueX >= right)
+            return false;
+        if (hasSecondary)
+        {
+            const TextTableColumn &column = page.secondaryColumn;
+            const int secondaryX = (column.labels ? column.valueColumnX : column.x) +
+                TEXT_TABLE_COLUMN_OFFSET + page.rowOffsets[i].secondaryValue;
+            if (secondaryX < column.x + TEXT_TABLE_COLUMN_OFFSET ||
+                secondaryX >= TEXT_TABLE_PANEL_RIGHT)
+                return false;
+        }
+    }
+    return true;
+}
+
 static bool isValidPage(const TextTablePage &page)
 {
     return page.title &&
@@ -93,6 +121,7 @@ static bool isValidPage(const TextTablePage &page)
            page.valueColumnX + TEXT_TABLE_COLUMN_OFFSET < TEXT_TABLE_PANEL_RIGHT &&
            (page.rowCount == 0 || page.rows) &&
            isValidSecondaryColumn(page) &&
+           hasValidRowOffsets(page) &&
            isValidButton(page.button2) &&
            isValidButton(page.button4);
 }
@@ -103,7 +132,8 @@ bool refreshTextTablePageRows(const TextTablePage &page)
         page.valueColumnX + TEXT_TABLE_COLUMN_OFFSET >= TEXT_TABLE_PANEL_RIGHT ||
         page.rowCount > TEXT_TABLE_MAX_ROWS ||
         (page.rowCount > 0 && !page.rows) ||
-        !isValidSecondaryColumn(page))
+        !isValidSecondaryColumn(page) ||
+        !hasValidRowOffsets(page))
     {
         Serial.println("Text table: invalid row definition.");
         return false;
@@ -146,15 +176,20 @@ bool refreshTextTablePageRows(const TextTablePage &page)
             secondaryLabel = "";
         const TextTableColor secondaryColor = secondaryValue && secondary.rowColors
             ? secondary.rowColors[i - secondary.firstRow] : secondary.color;
+        const int rowValueX = valueColumnX + (page.rowOffsets ? page.rowOffsets[i].value : 0);
+        const int rowSecondaryValueX = secondaryValueColumnX +
+            (page.rowOffsets ? page.rowOffsets[i].secondaryValue : 0);
         RenderedTableRow &previous = renderedRows[i];
         const bool labelChanged = reset || previous.label != label ||
             previous.labelColor != row.labelColor;
+        const bool valuePositionChanged = reset || previous.valueX != rowValueX;
         const bool valueChanged = reset || previous.value != value ||
-            previous.valueColor != row.valueColor;
+            previous.valueColor != row.valueColor || valuePositionChanged;
         const bool secondaryChanged = secondaryValue &&
             (reset || previous.secondaryValue != secondaryValue ||
              previous.secondaryLabel != secondaryLabel ||
-             previous.secondaryColor != secondaryColor);
+             previous.secondaryColor != secondaryColor ||
+             previous.secondaryValueX != rowSecondaryValueX);
         if (!labelChanged && !valueChanged && !secondaryChanged)
             continue;
 
@@ -166,7 +201,8 @@ bool refreshTextTablePageRows(const TextTablePage &page)
 
         if (!reset && (labelChanged || valueChanged))
         {
-            const int clearX = labelChanged ? TEXT_TABLE_PANEL_LEFT : valueColumnX;
+            const int clearX = labelChanged || valuePositionChanged
+                ? TEXT_TABLE_PANEL_LEFT : rowValueX;
             gfx->fillRect(
                 clearX, baseline - TEXT_TABLE_ROW_ASCENT,
                 primaryRight - clearX, TEXT_TABLE_ROW_SPACING,
@@ -181,7 +217,7 @@ bool refreshTextTablePageRows(const TextTablePage &page)
                 page.backgroundColor);
         }
 
-        if (labelChanged)
+        if (labelChanged || valuePositionChanged)
         {
             int16_t x1, y1;
             uint16_t width, height;
@@ -196,7 +232,7 @@ bool refreshTextTablePageRows(const TextTablePage &page)
         if (labelChanged || valueChanged)
         {
             gfx->setTextColor(textTableColorValue(row.valueColor));
-            drawBoundedTableText(value, valueColumnX, baseline, primaryRight);
+            drawBoundedTableText(value, rowValueX, baseline, primaryRight);
         }
         if (secondaryChanged)
         {
@@ -211,7 +247,7 @@ bool refreshTextTablePageRows(const TextTablePage &page)
                                        labelRight - (x1 + width) + 1);
                 drawBoundedTableText(secondaryLabel, labelX, baseline, labelRight + 1);
             }
-            drawBoundedTableText(secondaryValue, secondaryValueColumnX,
+            drawBoundedTableText(secondaryValue, rowSecondaryValueX,
                                  baseline, TEXT_TABLE_PANEL_RIGHT);
         }
 
@@ -222,6 +258,8 @@ bool refreshTextTablePageRows(const TextTablePage &page)
         previous.labelColor = row.labelColor;
         previous.valueColor = row.valueColor;
         previous.secondaryColor = secondaryColor;
+        previous.valueX = rowValueX;
+        previous.secondaryValueX = rowSecondaryValueX;
     }
     renderedRowCount = page.rowCount;
     renderedValueColumnX = page.valueColumnX;

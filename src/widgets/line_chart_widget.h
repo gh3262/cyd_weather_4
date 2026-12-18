@@ -52,6 +52,8 @@ struct LineChartWidgetOptions
     int lineWidth;
     // Pressure classification boundaries and labels, using hPa.
     bool showPressureClassifications = false;
+    // Local noon (blue) and midnight (red) boundaries on timestamp axes.
+    bool showLocalDayBoundaries = false;
 
     LineChartWidgetOptions();
 };
