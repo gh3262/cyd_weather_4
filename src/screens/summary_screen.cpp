@@ -4,7 +4,7 @@
 #include "screens/text_block_page.h"
 #include "screen_repaint.h"
 
-static const char *const SUMMARY_FEED_KEYS[] = {"om-current"};
+static const char *const SUMMARY_FEED_KEYS[] = {"om-current", "pages.yesterday"};
 
 static String summaryText;
 static size_t summaryFirstLine = 0;
@@ -40,11 +40,19 @@ static TextBlockPage summaryPage()
     return page;
 }
 
-static String readSummaryFeed()
+static String readFeed(const char *feedKey)
 {
     String value;
-    if (!adafruitIOManager.getFeedValue("om-current", value))
+    if (!adafruitIOManager.getFeedValue(feedKey, value))
         return "Loading...";
+    return value;
+}
+
+static String readSummaryFeed()
+{
+    String value = readFeed("om-current");
+    value += "\n\n";
+    value += readFeed("pages.yesterday");
     return value;
 }
 
@@ -85,7 +93,7 @@ void drawSummaryScreen()
             SUMMARY_FEED_KEYS,
             sizeof(SUMMARY_FEED_KEYS) / sizeof(SUMMARY_FEED_KEYS[0])))
     {
-        Serial.println("Summary: could not activate its Adafruit IO feed.");
+        Serial.println("Summary: could not activate its Adafruit IO feeds.");
     }
     summaryText = readSummaryFeed();
     summaryFirstLine = 0;

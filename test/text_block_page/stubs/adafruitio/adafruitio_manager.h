@@ -6,7 +6,7 @@
 class AdafruitIOManager
 {
 public:
-    bool setActiveFeeds(const char *const *, size_t) { return true; }
+    bool setActiveFeeds(const char *const *, size_t);
     bool getFeedValue(const char *, String &value);
 };
 

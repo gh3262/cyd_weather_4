@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <vector>
 
 static_assert(TEXT_BLOCK_VISIBLE_LINES == 12, "The 4-inch screen fits 12 text lines");
 static_assert(TEXT_BLOCK_FIRST_BASELINE +
@@ -27,6 +28,11 @@ static TextBlockPage renderedPage = {};
 static const char *navLabel;
 static const char *nav3Label;
 static String feedText = "text";
+static String currentSummaryText = "Current conditions";
+static String yesterdaySummaryText = "Yesterday comparison";
+static bool currentSummaryAvailable = true;
+static bool yesterdaySummaryAvailable = true;
+static std::vector<std::string> activeFeeds;
 static String forecasts[14];
 static bool forecastAvailable[14] = {};
 static std::string renderedText;
@@ -34,6 +40,20 @@ static std::string renderedTitle;
 
 bool AdafruitIOManager::getFeedValue(const char *key, String &value)
 {
+    if (std::strcmp(key, "om-current") == 0)
+    {
+        if (!currentSummaryAvailable)
+            return false;
+        value = currentSummaryText;
+        return true;
+    }
+    if (std::strcmp(key, "pages.yesterday") == 0)
+    {
+        if (!yesterdaySummaryAvailable)
+            return false;
+        value = yesterdaySummaryText;
+        return true;
+    }
     if (std::strncmp(key, "nws.", 4) == 0)
     {
         const int index = std::atoi(key + 4);
@@ -43,6 +63,14 @@ bool AdafruitIOManager::getFeedValue(const char *key, String &value)
         return true;
     }
     value = feedText;
+    return true;
+}
+
+bool AdafruitIOManager::setActiveFeeds(const char *const *keys, size_t count)
+{
+    activeFeeds.clear();
+    for (size_t i = 0; i < count; ++i)
+        activeFeeds.push_back(keys[i]);
     return true;
 }
 
@@ -116,6 +144,11 @@ int main()
     drawSummaryScreen();
     check(renderedPage.useContentPanel && renderedPage.backgroundColor == COLOR_BACKGROUND,
           "summary opts into the shared panel");
+    check(activeFeeds.size() == 2 && activeFeeds[0] == "om-current" &&
+          activeFeeds[1] == "pages.yesterday",
+          "summary activates both text feeds");
+    check(renderedText == "Current conditions\n\nYesterday comparison",
+          "summary places the yesterday comparison below the current narrative");
     checkPage(0, nullptr);
     check(!handleTextBlockPageTouch(renderedPage, 0, 0), "12 lines do not scroll");
 
@@ -145,9 +178,21 @@ int main()
     checkPage(0, "More");
 
     testLineCount = 12;
-    feedText = "updated";
+    currentSummaryText = "Updated conditions";
+    yesterdaySummaryText = "Updated comparison";
     refreshSummaryResults();
     checkPage(0, nullptr);
+    check(renderedText == "Updated conditions\n\nUpdated comparison",
+          "summary refresh updates both feed paragraphs");
+    yesterdaySummaryAvailable = false;
+    refreshSummaryResults();
+    check(renderedText == "Updated conditions\n\nLoading...",
+          "summary shows a loading placeholder for an unavailable second feed");
+    yesterdaySummaryAvailable = true;
+    currentSummaryText = "updated";
+    refreshSummaryResults();
+    check(renderedText == "updated\n\nUpdated comparison",
+          "summary recovers when the second feed arrives");
     for (int i = 0; i < 14; ++i)
     {
         forecasts[i] = i % 2 == 0 ? "Today: Sunny" : "Tonight: Clear";

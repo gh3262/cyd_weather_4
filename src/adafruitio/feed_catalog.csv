@@ -130,3 +130,4 @@ pages.lifehacks,Life Hacks,Facts,long_text,,TRUE,periodic,4
 pages.todayfact,Today in History,Facts,long_text,,TRUE,periodic,4
 pages.uselessfacts,Random Facts,Facts,long_text,,TRUE,periodic,4
 pages.weather-facts,Weather Facts,Facts,long_text,,TRUE,periodic,4
+pages.yesterday,Yesterday Temperature Comparison,Temperature,long_text,,TRUE,page_periodic,1

@@ -654,9 +654,10 @@ links. Back returns to the detail page when entered directly, preserving
 the existing Back routes when entered from a chart.
 
 Buttons keep a consistent position across screens. Summary shows the
-`om-current` feed; its More button (*) appears only when the text needs
-more than 12 lines. More advances through the text and changes to Up on the
-last page, which returns to the top. Summary's Forecast button opens the same 14 forecast
+`om-current` feed followed by the `pages.yesterday` temperature comparison;
+its More button (*) appears only when the combined text needs more than 12
+lines. More advances through the text and changes to Up on the last page,
+which returns to the top. Summary's Forecast button opens the same 14 forecast
 pages as Home's Forecast button. Forecast groups a daytime entry in yellow
 with the following nighttime entry in white, separated by two blank lines.
 A nighttime entry without a preceding day appears on its own. Night is detected

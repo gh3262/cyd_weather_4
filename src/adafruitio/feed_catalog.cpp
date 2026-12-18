@@ -132,6 +132,7 @@ const AdafruitIOFeedDefinition AIO_FEEDS[] = {
     {"pages.todayfact", "Today in History", "Facts", AdafruitIOValueType::LongText, "", true, AdafruitIORefreshPolicy::Periodic, 4},
     {"pages.uselessfacts", "Random Facts", "Facts", AdafruitIOValueType::LongText, "", true, AdafruitIORefreshPolicy::Periodic, 4},
     {"pages.weather-facts", "Weather Facts", "Facts", AdafruitIOValueType::LongText, "", true, AdafruitIORefreshPolicy::Periodic, 4},
+    {"pages.yesterday", "Yesterday Temperature Comparison", "Temperature", AdafruitIOValueType::LongText, "", true, AdafruitIORefreshPolicy::PagePeriodic},
 };
 
 const size_t AIO_FEED_COUNT = sizeof(AIO_FEEDS) / sizeof(AIO_FEEDS[0]);

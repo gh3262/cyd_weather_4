@@ -128,6 +128,8 @@ static const ScreenHelpText SUMMARY_HELP = {
     "Summary",
     R"(This screen provides a written summary of the current weather conditions and outlook. It highlights key weather events and trends in a concise format.
 
+    It also compares today's temperatures to yesterday.
+
 Buttons:
 ----------
 BACK: Return to the Snapshot page.
