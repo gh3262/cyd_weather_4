@@ -82,6 +82,22 @@ static void check(bool condition, const char *message)
     }
 }
 
+static bool hasTextAt(const char *text, int x, int y, uint16_t color)
+{
+    return std::find_if(graphics.textRecords.begin(), graphics.textRecords.end(),
+                        [=](const TestGraphics::Text &record) {
+                            return record.text == text && record.x == x &&
+                                   record.y == y && record.color == color;
+                        }) != graphics.textRecords.end();
+}
+
+static void checkDayBoundaryLegend()
+{
+    check(hasTextAt("Noon", 388, 40, CYD_BLUE) &&
+          hasTextAt("Midnight", 420, 40, CYD_RED),
+          "upper-right legend identifies blue noon and red midnight");
+}
+
 void clearScreen(uint16_t) { graphics.printed.clear(); }
 void titleBar(const char *) {}
 void setDefaultFont() {}
@@ -473,19 +489,20 @@ int main()
     check(graphics.roundedRects.back().color == COLOR_PANEL_FILL &&
           graphics.roundedOutlines.back().color == COLOR_PANEL_OUTLINE,
           "error state redraws the themed panel");
+    graphics.textRecords.clear();
     refreshHistoryChartData(page, histories, status, false);
     check(draws == 1, "same revision can redraw after memory becomes available");
+    checkDayBoundaryLegend();
     refreshHistoryChartData(page, histories, status, false);
     check(draws == 1, "unchanged chart is not redrawn");
+    graphics.textRecords.clear();
     refreshHistoryChartData(page, histories, status, true);
     check(draws == 2 &&
           std::find(graphics.printed.begin(), graphics.printed.end(), "Stale") != graphics.printed.end(),
           "stale retained data still redraws after renderer refactor");
-    check(std::find_if(graphics.textRecords.begin(), graphics.textRecords.end(),
-                       [](const TestGraphics::Text &text) {
-                           return text.text == "Stale" && text.x == 438 && text.y == 40;
-                       }) != graphics.textRecords.end(),
-          "stale indicator stays inside the panel");
+    checkDayBoundaryLegend();
+    check(hasTextAt("Stale", 352, 40, COLOR_WARNING),
+          "stale indicator does not overlap the day-boundary legend");
     NumericHistoryResult rawHistories[2];
     for (size_t s = 0; s < 2; ++s)
     {
@@ -530,8 +547,10 @@ int main()
         "parse warm hourly temperature fixture");
     drawHistoryChartFrame(temperaturePage);
     ++status.revision;
+    graphics.textRecords.clear();
     refreshHistoryChartData(temperaturePage, &temperatureHistory, status, false, 32);
     check(draws == 4, "hourly chart renders the freezing reference");
+    checkDayBoundaryLegend();
     const HistoryChartPage pressurePage = {
         "Pressure History", temperatureSeries, 1, 72 * 3600, 3600, "72 hours", " hPa",
         1, 2, false, scale, HistoryChartStyle::PressureHistory,
@@ -545,8 +564,10 @@ int main()
         pressureFields, 1, false, &pressureHistory), "parse pressure history fixture");
     drawHistoryChartFrame(pressurePage);
     ++status.revision;
+    graphics.textRecords.clear();
     refreshHistoryChartData(pressurePage, &pressureHistory, status, false);
     check(pressureClassificationsDrawn, "pressure renderer enables classification overlay");
+    checkDayBoundaryLegend();
     static const HistoryChartSeries dailySeries[] = {
         {"pages.om-temp", HistoryAggregation::Minimum, CYD_CYAN, "Low"},
         {"pages.om-temp", HistoryAggregation::Maximum, CYD_CYAN, "High"},
@@ -685,10 +706,12 @@ int main()
     refreshHistoryChartData(trendPage, trends, status, false);
     check(trendDraws == 0 && graphics.printed.back() == "Not enough memory for chart",
           "trend point allocation failure is visible");
+    graphics.textRecords.clear();
     refreshHistoryChartData(trendPage, trends, status, false);
     check(trendDraws == 1 &&
           std::find(graphics.printed.begin(), graphics.printed.end(), "25 bars") !=
               graphics.printed.end(), "trend retries and shows bucket count, not series point count");
+    checkDayBoundaryLegend();
     refreshHistoryChartData(trendPage, trends, status, false);
     check(trendDraws == 1, "unchanged trend revision does not redraw");
     refreshHistoryChartData(trendPage, trends, status, true);
@@ -715,8 +738,12 @@ int main()
     pressureForecastTest = true;
     drawHistoryChartFrame(pressureForecastPage);
     ++status.revision;
+    graphics.textRecords.clear();
     refreshHistoryChartData(pressureForecastPage, trends, status, false);
     check(trendDraws == 3, "pressure forecast renders its current bucket divider");
+    check(!hasTextAt("Noon", 388, 40, CYD_BLUE) &&
+          !hasTextAt("Midnight", 420, 40, CYD_RED),
+          "the six-day forecast does not gain a 72-hour legend");
     refreshHistoryChartData(pressureForecastPage, trends, status, false);
     check(trendDraws == 3, "unchanged pressure bucket does not redraw");
     const double previousPressureDivider = pressureForecastDivider;

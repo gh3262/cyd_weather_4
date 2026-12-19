@@ -986,6 +986,7 @@ without averaging or gap filling. The Y range is the observed
 minimum minus 2 hPa through the observed maximum plus 2 hPa; label spacing
 (1, 2, 5, 10, 20, or 50 hPa) is the finest that gives at most eight labels.
 Blue vertical lines mark local noon; red vertical lines mark local midnight.
+The upper-right legend identifies both colors on the 72-hour charts.
 Back returns to Barometer; Home returns Home.
 
 Barometer also has **Trend** in navigation position 2. It opens **Barometer

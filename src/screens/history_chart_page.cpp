@@ -49,6 +49,23 @@ static void drawHistoryTimes(const History &history, bool dailyBars)
         gfx->print(label);
 }
 
+static bool hasDayBoundaryLegend(const HistoryChartPage &page)
+{
+    return page.style == HistoryChartStyle::LineWithDayBoundaries ||
+           page.style == HistoryChartStyle::PressureHistory ||
+           page.style == HistoryChartStyle::PressureTrendBars;
+}
+
+static void drawDayBoundaryLegend()
+{
+    gfx->setCursor(SCREEN_WIDTH - 92, HEADER_HEIGHT + 10);
+    gfx->setTextColor(CYD_BLUE);
+    gfx->print("Noon");
+    gfx->setCursor(SCREEN_WIDTH - 60, HEADER_HEIGHT + 10);
+    gfx->setTextColor(CYD_RED);
+    gfx->print("Midnight");
+}
+
 template <typename History>
 static void drawHistorySummary(const HistoryChartPage &page,
                                const History *histories,
@@ -497,10 +514,13 @@ static void refreshHistoryChartResults(const HistoryChartPage &page,
         setDefaultFont();
         gfx->setTextSize(1);
         drawHistorySummary(page, histories, minimum, maximum);
+        const bool boundaryLegend = hasDayBoundaryLegend(page);
+        if (boundaryLegend)
+            drawDayBoundaryLegend();
         if (stale)
         {
             gfx->setTextColor(COLOR_WARNING);
-            gfx->setCursor(SCREEN_WIDTH - 42, HEADER_HEIGHT + 10);
+            gfx->setCursor(SCREEN_WIDTH - (boundaryLegend ? 128 : 42), HEADER_HEIGHT + 10);
             gfx->print("Stale");
         }
         gfx->setTextColor(COLOR_TEXT);

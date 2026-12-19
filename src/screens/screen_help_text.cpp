@@ -260,7 +260,7 @@ static const ScreenHelpText BAROMETER_HISTORY_HELP = {
     
     Horizontal lines mark pressure classifications at 995, 1009, 1023 and 1035 hPa; visible regions are labeled Very Low, Low, Normal, High or Very High when space permits. 
     
-    Vertical red (midnight) and blue (noon) lines denote the respective times for each day.
+    Vertical red (midnight) and blue (noon) lines denote the respective times for each day over the past 72 hours.
 
 Buttons:
 ----------
