@@ -16,9 +16,13 @@ static const int CHART_TOP = HEADER_HEIGHT + 30;
 static const int BAR_HEIGHT = 38;
 static const int DAY_SPACING = BAR_HEIGHT + 4;
 static const int LEGEND_TOP = HEADER_HEIGHT + (NAV_Y - HEADER_HEIGHT) * 2 / 3;
-static const int LEGEND_LINE_HEIGHT = 8;
-static const size_t LEGEND_VISIBLE_LINES = (NAV_Y - LEGEND_TOP) / LEGEND_LINE_HEIGHT;
-static const size_t LEGEND_LINE_CHARS = (SCREEN_WIDTH - 8) / 6;
+static const int LEGEND_LINE_HEIGHT = 12;
+static const int LEGEND_ROWS = (NAV_Y - LEGEND_TOP) / LEGEND_LINE_HEIGHT;
+static const int LEGEND_LEFT = 10;
+static const int LEGEND_RIGHT = SCREEN_WIDTH / 2 + 10;
+static const size_t LEGEND_LINES_PER_COLUMN = LEGEND_ROWS;
+static const size_t LEGEND_PAGE_LINES = LEGEND_LINES_PER_COLUMN * 2;
+static const size_t LEGEND_LINE_CHARS = (SCREEN_WIDTH / 2 - 2 * LEGEND_LEFT) / 6;
 
 struct ConditionsDay
 {
@@ -183,11 +187,14 @@ static size_t drawLegend()
                 continue;
             line[length] = '\0';
             if (lineNumber >= legendFirstLine &&
-                lineNumber - legendFirstLine < LEGEND_VISIBLE_LINES)
+                lineNumber - legendFirstLine < LEGEND_PAGE_LINES)
             {
+                const size_t pageLine = lineNumber - legendFirstLine;
+                const bool rightColumn = pageLine >= LEGEND_LINES_PER_COLUMN;
+                const size_t row = pageLine % LEGEND_LINES_PER_COLUMN;
                 gfx->setTextColor(entry.color);
-                gfx->setCursor(4, LEGEND_TOP +
-                    static_cast<int>(lineNumber - legendFirstLine) * LEGEND_LINE_HEIGHT);
+                gfx->setCursor(rightColumn ? LEGEND_RIGHT : LEGEND_LEFT,
+                               LEGEND_TOP + static_cast<int>(row) * LEGEND_LINE_HEIGHT);
                 gfx->print(line);
             }
             ++lineNumber;
@@ -237,8 +244,8 @@ static void drawConditions(bool stale)
     gfx->setTextWrap(true);
     gfx->setTextColor(COLOR_TEXT);
     gfx->setTextSize(2);
-    if (legendLineCount > LEGEND_VISIBLE_LINES)
-        drawNav2(legendFirstLine + LEGEND_VISIBLE_LINES >= legendLineCount ? "Up" : "More");
+    if (legendLineCount > LEGEND_PAGE_LINES)
+        drawNav2(legendFirstLine + LEGEND_PAGE_LINES >= legendLineCount ? "Up" : "More");
     else
         gfx->fillRect(NAV_X2, NAV_Y, NAV_WIDTH, NAV_HEIGHT, COLOR_BACKGROUND);
 }
@@ -311,12 +318,12 @@ void handleConditionsChartTouch(int x, int y)
 {
     if (navPressed1(x, y))
         enterEightHourOutlookScreen();
-    else if (legendLineCount > LEGEND_VISIBLE_LINES && navPressed2(x, y))
+    else if (legendLineCount > LEGEND_PAGE_LINES && navPressed2(x, y))
     {
-        if (legendFirstLine + LEGEND_VISIBLE_LINES >= legendLineCount)
+        if (legendFirstLine + LEGEND_PAGE_LINES >= legendLineCount)
             legendFirstLine = 0;
         else
-            legendFirstLine += LEGEND_VISIBLE_LINES;
+            legendFirstLine += LEGEND_PAGE_LINES;
         drawConditions(renderedStale);
     }
 }
