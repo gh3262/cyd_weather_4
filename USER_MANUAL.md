@@ -1,10 +1,46 @@
-# CYD Weather Display User Manual
+# Weather Display User Manual
+
+This weather display provides up-to-date weather conditions and forecasts for the local eastern Shelby County TN and surrounding areas. Data is sourced from several weather service providers including Open Meteo, Apple Weatherkit, the National Weather Service Memphis office, etc. As such there may be small differences in some readings from screen to screen. WiFi is required to fetch the various data feeds. See the Initial Setup section for details to set up the wifi conection.
+
+The weather display contains a rechargable LiPo battery. The batters will power the unit for about eight hours on a full charge. Battery charge indication is displayed in the upper right hand corner of the display by a colored dot as well as an LED indicator on the case. Plug the display in to a standard 5v USB charger to charge with the power switch turned on. Avoid letting the battery run completely out - charge or turn off when the charge indication is flashing red.
+
+## Initial Setup - WiFi
+
+When the display starts, it automatically looks for saved or configured WiFi
+networks and attempts to connect. The display will continue starting normally,
+but weather, clock, and other internet information cannot be updated until a
+network connection is established.
+
+If the initial WiFi connection fails, the **WiFi Status** page opens
+automatically. This page shows the connection status and provides a **SCAN**
+button. Tap **SCAN** to search for nearby 2.4 GHz networks. Use **PREV** and
+**NEXT** if the networks fill more than one page, then tap the network you want
+to use.
+
+Open networks connect immediately. For a protected network, enter the WiFi
+password using the touchscreen keyboard, then tap **CONNECT**. Use the keyboard
+case and character buttons to enter letters or symbols, **SHOW/HIDE** to reveal
+or mask the password, **CLEAR** to remove it, and **BACKSPACE** to delete the
+last character. Tap **DONE** after a successful connection to return to WiFi
+Status.
+
+After a successful first connection, the network is saved in the display.
+Subsequent starts prefer the most recently successful touchscreen network and
+automatically reconnect. If setup cannot complete, tap **SCAN** to try again;
+the most recent successful connection will not be replaced by a failed attempt.
+You can tap **BACK** or **HOME** to leave WiFi Setup without changing the
+current network. A WiFi connection is required before weather feeds and data
+can be initialized and fetched.
 
 ## Using the Display
 
 Tap buttons and weather widgets directly on the touchscreen. The display uses
 the bottom navigation area for common controls and page-specific controls.
 Button names are written in uppercase in this manual.
+
+The glass screen is a resistive type of touch screen meaning it needs slight pressure to accept touch commands. Lightly use a stylus or fingernail to activate the buttons rather than excessive force with the soft part of the finger for best results. 
+
+Beeps provide feedback on touches and other functions. These can be silenced in the SYSTEMS page by touching the BEEPS button. Touching it again will turn the beeps back on.
 
 ### Opening and Closing Help
 
