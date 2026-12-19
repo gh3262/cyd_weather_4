@@ -55,6 +55,8 @@ Most screens that provide a pop-up Help text to explain the page contents and th
 
 The Touch Calibration page does not provide an in-screen Help entry.
 
+# Page Descriptions/Navigation
+
 ## Home
 
 The Home page displays the current outdoor temperature, local display
