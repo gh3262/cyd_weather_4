@@ -44,8 +44,7 @@ Beeps provide feedback on touches and other functions. These can be silenced in 
 
 ### Opening and Closing Help
 
-On a screen that provides Help, tap the left third of the title bar. A Help panel
-opens over the page.
+Most screens that provide a pop-up Help text to explain the page contents and the purpose of each button. Tap the left third of the top title barto open a Help panel over the page.
 
 - Tap **MORE** to display the next Help page.
 - Tap **PREVIOUS** to return to the previous Help page.
