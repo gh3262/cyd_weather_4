@@ -179,8 +179,10 @@ Weather outlook native tests
 ----------------------------
 Checks the JSON feed, per-entry colors, two-column layout, overflow handling,
 invalid input, refresh caching, and navigation using a recording display.
+Also checks the 72 hourly condition bars, summary colors and paging, chart
+navigation, stale data and recovery, and Help repaint retention.
 
-g++ -std=c++11 -Wall -Wextra -Werror -Itest\weather_outlook\stubs -Itest\numeric_history\stubs -Iinclude -Isrc "-I.pio\libdeps\esp32dev\ArduinoJson\src" src\adafruitio\feed_catalog.cpp src\screens\weather_outlook_data.cpp src\screens\eight_hour_outlook_screen.cpp test\weather_outlook\test_main.cpp -o "$env:TEMP\cyd-weather-outlook-tests.exe"
+python -m ziglang c++ -std=c++11 -Wall -Wextra -Werror -Itest\weather_outlook\stubs -Itest\numeric_history\stubs -Iinclude -Isrc "-I.pio\libdeps\esp32dev\ArduinoJson\src" src\adafruitio\feed_catalog.cpp src\screens\weather_outlook_data.cpp src\screens\eight_hour_outlook_screen.cpp src\screens\conditions_chart_screen.cpp test\weather_outlook\test_main.cpp -o "$env:TEMP\cyd-weather-outlook-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-weather-outlook-tests.exe" }
 
 Details grid native tests

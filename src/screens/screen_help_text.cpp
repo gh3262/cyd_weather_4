@@ -165,6 +165,18 @@ static const ScreenHelpText OUTLOOK_HELP = {
 Buttons:
 ----------
 BACK: Return to the Details page.
+CHART: Open the three-day hourly conditions chart.
+HOME: Return to the Home page.)",
+};
+
+static const ScreenHelpText CONDITIONS_CHART_HELP = {
+    "Hourly Conditions",
+    R"(This chart shows three days of hourly weather conditions. Each full-height bar uses the color supplied for that hour. The matching condition descriptions appear below the chart.
+
+Buttons:
+----------
+BACK: Return to Weather Outlook.
+MORE/UP: Browse the condition descriptions when they do not all fit.
 HOME: Return to the Home page.)",
 };
 
@@ -574,6 +586,7 @@ const ScreenHelpText *screenHelpText(Screen screen)
     case SCREEN_FORECAST: return &FORECAST_HELP;
     case SCREEN_DETAILS: return &DETAILS_HELP;
     case SCREEN_8_HOUR_OUTLOOK: return &OUTLOOK_HELP;
+    case SCREEN_CONDITIONS_CHART: return &CONDITIONS_CHART_HELP;
     case SCREEN_DEGREE_DAYS: return &DEGREE_DAYS_HELP;
     case SCREEN_DEGREE_DAYS_SUMMARY: return &DEGREE_DAYS_SUMMARY_HELP;
     case SCREEN_PRECIPITATION: return &PRECIPITATION_HELP;

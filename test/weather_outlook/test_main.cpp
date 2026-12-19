@@ -1,5 +1,6 @@
 #include "app.h"
 #include "adafruitio/adafruitio_manager.h"
+#include "screens/screen_repaint.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -29,6 +30,8 @@ static const char *const sample =
     "{\"wthr\":\"8 pm Clear sky\",\"clr\":\"CYD_YELLOW\"}]";
 
 TestSerial Serial;
+TestWiFi WiFi;
+uint32_t testMillis = 1000;
 AdafruitIOManager adafruitIOManager;
 AppState state = {SCREEN_DETAILS};
 static TestGraphics graphics;
@@ -36,7 +39,9 @@ TestGraphics *gfx = &graphics;
 static std::string activeFeed;
 static std::string payload;
 static bool available = false;
-static std::string nav1, nav5;
+static std::string nav1, nav2, nav5;
+static uint32_t revision = 0;
+static uint32_t updatedAt = 1000;
 static size_t checks = 0;
 
 static void check(bool condition, const char *message)
@@ -63,16 +68,169 @@ bool AdafruitIOManager::getFeedValue(const char *key, String &value) const
     value = payload.c_str();
     return true;
 }
+bool AdafruitIOManager::getFeedValueRevision(const char *key, uint32_t &value) const
+{
+    check(activeFeed == key, "read the active feed revision");
+    value = revision;
+    return available;
+}
+bool AdafruitIOManager::getFeedUpdatedAt(const char *key, uint32_t &value) const
+{
+    check(activeFeed == key, "read the active feed timestamp");
+    value = updatedAt;
+    return available;
+}
+void AdafruitIOManager::cancelNumericHistory() {}
 void clearScreen(uint16_t) { graphics.textRecords.clear(); }
 void titleBar(const char *) {}
 void setDefaultFont() { gfx->setFont(0); }
 void drawNav1(const char *label) { nav1 = label; }
+void drawNav2(const char *label) { nav2 = label; }
 void drawNav5(const char *label) { nav5 = label; }
 bool navPressed1(int x, int) { return x == 1; }
+bool navPressed2(int x, int) { return x == 2; }
 bool navPressed5(int x, int) { return x == 5; }
 void enterDetailsScreen() { state.currentScreen = SCREEN_DETAILS; }
 void enterHomeScreen() { state.currentScreen = SCREEN_HOME; }
-void drawCurrentScreen() { drawEightHourOutlookScreen(); }
+void drawCurrentScreen()
+{
+    if (state.currentScreen == SCREEN_CONDITIONS_CHART)
+        drawConditionsChartScreen();
+    else
+        drawEightHourOutlookScreen();
+}
+
+static std::string conditionsSample(int summaryCount = 4)
+{
+    std::string result = "[";
+    for (int day = 0; day < 3; ++day)
+        for (int hour = 0; hour < 24; ++hour)
+        {
+            char entry[180];
+            std::snprintf(entry, sizeof(entry),
+                          "%s{\"date\":\"202612%02d-%02d\","
+                          "\"weather_category\":\"Clear\","
+                          "\"weather_description\":\"Clear sky\","
+                          "\"weather_color\":\"%s\"}",
+                          day || hour ? "," : "", 18 + day, hour,
+                          hour == 4 ? "CYD_LIGHTGRAY" :
+                          hour == 14 ? "CYD_GRAY" : "CYD_YELLOW");
+            result += entry;
+        }
+    result += ",{\"summary\":[";
+    for (int i = 0; i < summaryCount; ++i)
+    {
+        if (i) result += ",";
+        if (i == 1)
+            result += "{\"weather_description\":\"Partly cloudy\",\"weather_color\":\"CYD_LIGHTGRAY\"}";
+        else if (i == 2)
+            result += "{\"weather_description\":\"Overcast / cloudy\",\"weather_color\":\"CYD_GRAY\"}";
+        else
+            result += "{\"weather_description\":\"Clear sky\",\"weather_color\":\"CYD_YELLOW\"}";
+    }
+    return result + "]}]";
+}
+
+static void publishConditions(const std::string &value)
+{
+    payload = value;
+    available = true;
+    ++revision;
+    updatedAt = testMillis;
+    graphics.textRecords.clear();
+    graphics.rects.clear();
+    refreshConditionsChartResults();
+}
+
+static bool hasText(const char *value, uint16_t color)
+{
+    for (const auto &text : graphics.textRecords)
+        if (text.text == value && text.color == color)
+            return true;
+    return false;
+}
+
+static void testConditionsChart()
+{
+    bool catalogEntry = false;
+    for (size_t i = 0; i < AIO_FEED_COUNT; ++i)
+        if (std::string(AIO_FEEDS[i].key) == "pages4.dailyweatherdesc")
+            catalogEntry = AIO_FEEDS[i].type == AdafruitIOValueType::LongText &&
+                AIO_FEEDS[i].mayExceed45Chars &&
+                AIO_FEEDS[i].refreshPolicy == AdafruitIORefreshPolicy::PagePeriodic &&
+                AIO_FEEDS[i].refreshIntervalMinutes == 60;
+    check(catalogEntry, "register hourly conditions page feed");
+
+    available = false;
+    state.currentScreen = SCREEN_8_HOUR_OUTLOOK;
+    handleEightHourOutlookTouch(2, 0);
+    check(state.currentScreen == SCREEN_CONDITIONS_CHART &&
+          activeFeed == "pages4.dailyweatherdesc" &&
+          hasText("Loading forecast...", COLOR_TEXT),
+          "Chart opens the new page and activates its feed");
+    const std::string sampleConditions = conditionsSample();
+    publishConditions(sampleConditions);
+    check(hasText("12-18", COLOR_TEXT) && hasText("12-19", COLOR_TEXT) &&
+          hasText("12-20", COLOR_TEXT), "render the three date labels");
+    check(hasText("Partly cloudy", CYD_LIGHT_GRAY) && hasText("Clear sky", CYD_YELLOW) &&
+          hasText("Overcast / cloudy", CYD_GRAY),
+          "show supplied descriptions in their supplied colors");
+    size_t bars = 0;
+    for (const auto &rect : graphics.rects)
+        if (rect.width == 16 && rect.height == 38)
+        {
+            check(rect.y == 60 || rect.y == 102 || rect.y == 144,
+                  "bars fit within the top two thirds");
+            check(rect.color == (rect.x == 136 ? CYD_LIGHT_GRAY :
+                                 rect.x == 296 ? CYD_GRAY : CYD_YELLOW),
+                  "each full-height bar uses its hourly feed color");
+            ++bars;
+        }
+    check(bars == 72, "render exactly 72 full-height hourly bars");
+    graphics.textRecords.clear();
+    refreshConditionsChartResults();
+    check(graphics.textRecords.empty(), "unchanged chart is not redrawn");
+
+    publishConditions(conditionsSample(12));
+    check(nav2 == "More", "show More when the legend exceeds the bottom third");
+    handleConditionsChartTouch(2, 0);
+    check(nav2 == "Up", "legend More reaches the last page");
+    {
+        ScreenRepaintScope repaint;
+        drawConditionsChartScreen();
+    }
+    check(nav2 == "Up", "Help repaint preserves the legend page");
+    handleConditionsChartTouch(2, 0);
+    check(nav2 == "More", "legend Up returns to the first page");
+
+    publishConditions("[]");
+    check(hasText("Stale", COLOR_WARNING) && hasText("Clear sky", CYD_YELLOW),
+          "invalid update retains the last valid chart and reports stale data");
+    std::string bad = sampleConditions;
+    bad.replace(bad.find("CYD_LIGHTGRAY"), 13, "CYD_UNKNOWN");
+    publishConditions(bad);
+    check(hasText("Stale", COLOR_WARNING), "reject unknown colors");
+    bad = sampleConditions;
+    bad.replace(bad.find("20261218-01"), 11, "20261218-00");
+    publishConditions(bad);
+    check(hasText("Stale", COLOR_WARNING), "reject duplicate hours");
+    bad = sampleConditions;
+    bad.replace(bad.find("20261218-01"), 11, "20260229-01");
+    publishConditions(bad);
+    check(hasText("Stale", COLOR_WARNING), "reject invalid calendar dates");
+    bad = sampleConditions.substr(0, sampleConditions.find(",{\"summary\"")) + "]";
+    publishConditions(bad);
+    check(hasText("Stale", COLOR_WARNING), "reject a missing summary");
+    publishConditions(sampleConditions);
+    check(hasText("Hourly conditions", COLOR_TEXT), "valid data recovers after failure");
+    testMillis += 7200001U;
+    graphics.textRecords.clear();
+    refreshConditionsChartResults();
+    check(hasText("Stale", COLOR_WARNING), "old data becomes stale");
+    handleConditionsChartTouch(1, 0);
+    check(state.currentScreen == SCREEN_8_HOUR_OUTLOOK &&
+          activeFeed == "pages4.om-weatherdesc", "Back returns to Weather Outlook");
+}
 
 static void refresh(const char *value)
 {
@@ -109,7 +267,8 @@ int main()
     check(activeFeed == "pages4.om-weatherdesc" &&
           state.currentScreen == SCREEN_8_HOUR_OUTLOOK,
           "activate new outlook feed");
-    check(nav1 == "Back" && nav5 == "Home", "preserve navigation");
+    check(nav1 == "Back" && nav2 == "Chart" && nav5 == "Home",
+          "provide Chart while preserving navigation");
     check(graphics.textRecords.size() == 1 &&
           graphics.textRecords[0].text == "Loading...", "show loading");
     check(graphics.roundedRects.size() == 1 && graphics.roundedOutlines.size() == 1 &&
@@ -188,5 +347,6 @@ int main()
     check(state.currentScreen == SCREEN_DETAILS, "Back returns to Details");
     handleEightHourOutlookTouch(5, 0);
     check(state.currentScreen == SCREEN_HOME, "Home returns to Home");
+    testConditionsChart();
     std::printf("PASS: %zu weather outlook checks\n", checks);
 }

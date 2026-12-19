@@ -616,7 +616,8 @@ The header clock and status indicators can still update.
 | Home | Now | Forecast | — | Details | System |
 | Random Facts | Back | — | — | — | Home |
 | Details | Back | — | — | — | Home |
-| Weather Outlook | Back | — | — | — | Home |
+| Weather Outlook | Back | Chart | — | — | Home |
+| Hourly Conditions | Back | More/Up* | — | — | Home |
 | Degree Days | Back | — | — | — | Home |
 | Degree Days Summary | Back | Chart | — | — | Home |
 | Precipitation | Back | Daily | — | Hourly | Home |
@@ -757,6 +758,12 @@ instead of a default reading.
 open. Each object's `wthr` text is drawn in its `clr` color, including day
 separators. The first 12 entries appear on the left and the next 12 on the
 right; long lines are shortened and `+ more` indicates additional entries.
+Its **Chart** button opens Hourly Conditions, showing three 24-hour rows of
+full-height bars colored from `pages4.dailyweatherdesc`. The descriptions in
+the feed's summary appear in their supplied colors below the chart; More/Up
+pages through them when needed. The chart feed refreshes hourly while open.
+Invalid updates retain the last valid chart and mark it stale, as does data
+older than two hours. Back returns to Weather Outlook.
 
 **Degree Days** opens Degree Days Summary. The Summary table is shifted
 15 pixels right, with a blank row before Month to Date and Past 30 Days to

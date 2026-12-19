@@ -120,6 +120,7 @@ void drawEightHourOutlookScreen()
     forceRender = true;
     refreshEightHourOutlookResults();
     drawNav1("Back");
+    drawNav2("Chart");
     drawNav5("Home");
 }
 
@@ -133,6 +134,8 @@ void handleEightHourOutlookTouch(int x, int y)
 {
     if (navPressed1(x, y))
         enterDetailsScreen();
+    else if (navPressed2(x, y))
+        enterConditionsChartScreen();
     else if (navPressed5(x, y))
         enterHomeScreen();
 }

@@ -164,6 +164,7 @@ static const ScreenDef screens[] = {
     /* SCREEN_FORECAST    */ { drawForecastScreen,   handleForecastTouch,   nullptr,                  refreshForecastResults, true  },
     /* SCREEN_DETAILS     */ { drawDetailsScreen,    handleDetailsTouch,    nullptr,                  refreshDetailsResults,  true  },
     /* SCREEN_8_HOUR_OUTLOOK */ { drawEightHourOutlookScreen, handleEightHourOutlookTouch, nullptr, refreshEightHourOutlookResults, true },
+    /* SCREEN_CONDITIONS_CHART */ { drawConditionsChartScreen, handleConditionsChartTouch, nullptr, refreshConditionsChartResults, true },
     /* SCREEN_DEGREE_DAYS */ { drawDegreeDaysScreen, handleDegreeDaysTouch, nullptr, refreshDegreeDaysResults, true },
     /* SCREEN_DEGREE_DAYS_SUMMARY */ { drawDegreeDaysSummaryScreen, handleDegreeDaysSummaryTouch, nullptr, refreshDegreeDaysSummaryResults, true },
     /* SCREEN_PRECIPITATION */ { drawPrecipitationScreen, handlePrecipitationTouch, nullptr,           refreshPrecipitationResults, true },
@@ -226,7 +227,8 @@ static bool isHistoryChartScreen(Screen screen)
 static bool pollsEveryInterval(Screen screen)
 {
     return isHistoryChartScreen(screen) || screen == SCREEN_WIND_DIRECTION ||
-        screen == SCREEN_PRECIPITATION_HISTORY;
+        screen == SCREEN_PRECIPITATION_HISTORY ||
+        screen == SCREEN_CONDITIONS_CHART;
 }
 
 void drawCurrentScreen()
