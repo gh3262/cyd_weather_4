@@ -662,13 +662,17 @@ symbols, space, backspace, clear, and password reveal controls.
 
 ### Tools
 
-Tools shows ping time to the router and `google.com`, allowing a quick check of
-local and internet connectivity. It also shows the local temperature sensor's
+The Tools page provides tools to calibrate the device and check status. 
+
+The top of the screen shows ping time to the router and `google.com`, allowing a quick check of
+local and internet connectivity. Click the Ping button to scan. RSSI shows current signal strength to the router.
+
+Time shows that the devices's clock has been synched with the internet time. Pressing the NTP button will resynch in case the devices's internal clock has drifted. 
+
+This page also shows the local (on the back of the box) temperature sensor's
 actual reading, adjustment factor, and adjusted display value. The saved
 adjustment applies to Home and the local temperature chart, including its
-retained history.
-
-Tap **CALI TEMP**, then use **+** and **-** to preview 0.1 F changes. Tap
+retained history. You calibrate the local sensor by adjusting the Adjustment Factor if it is not reading accurately. Tap **CALI TEMP**, then use **+** and **-** to preview 0.1 F changes. Tap
 **SET** to save the adjustment across restarts and hide the controls. Leaving
 without saving discards the preview. If saving fails, the controls remain
 visible so you can retry.

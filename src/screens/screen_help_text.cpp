@@ -523,9 +523,15 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText TOOLS_HELP = {
     "Tools",
-    R"(The page shows ping time to the gateway and internet, WiFi signal strength, time sync status, and the local sensor's actual and adjusted temperatures.
+    R"(The Tools page provides tools to calibrate the device and check status.
 
-Tap Cali Temp to preview an adjustment in 0.1 F steps with + and -. Displayed is actual plus the adjustment. Tap Set to save the adjustment across restarts. Leaving without Set discards the preview. If saving fails, the controls stay open so you can retry.
+The top of the screen shows ping time to the router and google.com, allowing a quick check of local and internet connectivity. Tap Ping to scan. RSSI shows current signal strength to the router.
+
+Time shows that the device's clock has been synced with internet time. Press NTP to resync if the internal clock has drifted.
+
+The local temperature sensor on the back of the box shows its actual reading, adjustment factor, and adjusted display value. The saved adjustment applies to Home and the local temperature chart, including its retained history.
+
+If the sensor is not reading accurately, tap Cali Temp, then use + and - to preview 0.1 F changes. Tap Set to save the adjustment across restarts and hide the controls. Leaving without saving discards the preview. If saving fails, the controls remain visible so you can retry.
 
 Buttons:
 ----------
@@ -533,10 +539,9 @@ PING: Test connections to the gateway and internet.
 BACK: Return to the System page.
 NTP: Synchronize the clock with network time.
 BATTERY: Open battery voltage and history.
-CALI TEMP: Adjust the local sensor's temperature.
-+: Increase the adjustment by 0.1 F.
--: Decrease the adjustment by 0.1 F.
-SET: Save the adjustment and close the controls.
+CALI TEMP: Open the temperature adjustment controls.
++ / -: Increase or decrease the adjustment by 0.1 F.
+SET: Save the adjustment and close its controls.
 CALI TS: Start touchscreen calibration.
 HOME: Return to the Home page.)",
 };
