@@ -2,12 +2,14 @@
 #include <DallasTemperature.h>
 #include <OneWire.h>
 #include "temperature_sensor.h"
+#include "local_temperature_history.h"
 #include "cyd_pins.h"
 
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <cmath>
 
 static uint32_t now;
 static int requests;
@@ -83,6 +85,9 @@ int main()
           "convert and log Fahrenheit");
     check(temperatureSensorFahrenheit(fahrenheit) && fahrenheit == 77.0f,
           "publish the converted reading");
+    check(localTemperatureHistory.size() == 1 &&
+          localTemperatureHistory.points()[0].y == 77.0,
+          "record the first successful conversion");
     now += 59249;
     temperatureSensorUpdate();
     check(requests == 1 && reads == 1, "do not sample early");
@@ -95,6 +100,9 @@ int main()
     check(reads == 2 && std::strcmp(lastLog, "DS18B20: sensor unavailable or read failed.") == 0,
           "report sensor read failure without printing a temperature");
     check(!temperatureSensorFahrenheit(fahrenheit), "invalidate a failed reading");
+    check(localTemperatureHistory.size() == 2 &&
+          std::isnan(localTemperatureHistory.points()[1].y),
+          "record a gap for a failed conversion");
     temperature = -40.0f;
     now += 59250;
     temperatureSensorUpdate();
@@ -105,6 +113,10 @@ int main()
           "retry and log negative temperatures after recovery");
     check(temperatureSensorFahrenheit(fahrenheit) && fahrenheit == -40.0f,
           "publish the recovered reading");
+    check(localTemperatureHistory.size() == 3 &&
+          localTemperatureHistory.points()[2].y == -40.0 &&
+          localTemperatureHistory.points()[2].x > localTemperatureHistory.points()[1].x,
+          "retain recovery and elapsed time across millis rollover");
     sensorPresent = false;
     now += 59250;
     temperatureSensorUpdate();
@@ -126,5 +138,26 @@ int main()
     check(requests == 5 && reads == 4 &&
           std::strcmp(lastLog, "DS18B20 temperature: -40.00 F\n") == 0,
           "retry after a failed conversion request");
+    check(localTemperatureHistory.size() == 6 &&
+          std::isnan(localTemperatureHistory.points()[3].y) &&
+          std::isnan(localTemperatureHistory.points()[4].y) &&
+          localTemperatureHistory.points()[5].y == -40.0,
+          "retain missing sensors, request failures and repeated readings");
+
+    LocalTemperatureHistory longHistory;
+    uint32_t clock = UINT32_MAX - 30000;
+    longHistory.begin(clock);
+    for (int i = 0; i < 1600; ++i)
+    {
+        clock += 60000;
+        longHistory.advance(clock);
+        check(longHistory.record(70.0), "grow history beyond 24 hours");
+    }
+    check(longHistory.size() == 1600 &&
+          longHistory.points()[1599].x - longHistory.points()[0].x == 1599.0,
+          "retain every sample and correct elapsed times across rollover");
+    longHistory.begin(0);
+    check(longHistory.size() == 0 && !longHistory.stopped(),
+          "new startup clears history");
     std::puts("Temperature sensor tests passed");
 }

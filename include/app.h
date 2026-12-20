@@ -53,6 +53,7 @@ enum Screen
     SCREEN_HUMIDITY,
     SCREEN_HUMIDITY_HOURLY,
     SCREEN_RANDOM_FACTS,
+    SCREEN_LOCAL_TEMPERATURE,
     SCREEN_COUNT   // keep last
 };
 
@@ -96,6 +97,12 @@ void refreshHomeTime();
 void refreshHomeTemperature();
 void refreshHomeScreen();
 void refreshHomeFact();
+
+// local_temperature_screen.cpp
+void drawLocalTemperatureScreen();
+void enterLocalTemperatureScreen();
+void handleLocalTemperatureTouch(int x, int y);
+void refreshLocalTemperatureResults();
 
 // random_facts_screen.cpp
 void drawRandomFactsScreen();

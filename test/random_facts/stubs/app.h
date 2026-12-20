@@ -97,6 +97,7 @@ void enterDetailsScreen();
 void enterSystemScreen();
 void enterWindScreen();
 void enterTemperaturesScreen();
+void enterLocalTemperatureScreen();
 void enterBarometerScreen();
 void enterEightHourOutlookScreen();
 inline void clearScreen(uint16_t)

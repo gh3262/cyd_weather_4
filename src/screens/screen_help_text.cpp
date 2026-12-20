@@ -4,7 +4,7 @@
 // End each description with Buttons:, ten dashes, then NAME: description lines.
 static const ScreenHelpText HOME_HELP = {
     "Home",
-    R"(Current temperature, wind and pressure are displayed on this page. Outdoor temperature in degrees F is the large yellow numbers. The orange number to the right is the temperature local to the display. Also on this page are the current weather along with the time and an interesting fact. All of the weather widgets on the Home page are interactive. Tap a weather widget for its related page.
+    R"(Current temperature, wind and pressure are displayed on this page. Outdoor temperature in degrees F is the large yellow numbers. Tap the orange local temperature to see its history since startup. Also on this page are the current weather along with the time and an interesting fact. All of the weather widgets on the Home page are interactive. Tap a weather widget for its related page.
 
     The barometer widget shows the current atmospheric pressure and the shape indicates the current trend. The wind widget displays the current wind speed and direction. The thermometer widget displays the outdoor temperature with a red bar and the feels like temperatiure with a cyan bar.
 
@@ -15,6 +15,18 @@ FORECAST: Go to the forecast page.
 DETAILS: Go to the details page.
 SYSTEM: Go to the system page.
 ACTIVE ALERTS: Open weather alerts when the red alert button is shown.)",
+};
+
+static const ScreenHelpText LOCAL_TEMPERATURE_HELP = {
+    "Local Temperature",
+    R"(The orange line shows the local sensor temperature in degrees F since startup. Readings are taken about once a minute; failed readings leave gaps. History is kept in memory and cleared on restart.
+
+If memory runs out, recording stops and the page displays a warning.
+
+Buttons:
+----------
+BACK: Return to the Home page.
+HOME: Return to the Home page.)",
 };
 
 static const ScreenHelpText FORECAST_HELP = {
@@ -620,6 +632,7 @@ const ScreenHelpText *screenHelpText(Screen screen)
     case SCREEN_HUMIDITY: return &HUMIDITY_HELP;
     case SCREEN_HUMIDITY_HOURLY: return &HUMIDITY_HOURLY_HELP;
     case SCREEN_RANDOM_FACTS: return &RANDOM_FACTS_HELP;
+    case SCREEN_LOCAL_TEMPERATURE: return &LOCAL_TEMPERATURE_HELP;
     default: return nullptr;
     }
 }

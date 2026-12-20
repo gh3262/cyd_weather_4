@@ -4,6 +4,7 @@
 #include "widgets/thermometer_widget.h"
 #include "widgets/wind_widget.h"
 #include <cassert>
+#include <cstring>
 #include <map>
 
 TestSerial Serial;
@@ -19,6 +20,7 @@ static std::map<std::string, String> values;
 static uint32_t revision = 0, rng = 1;
 static size_t randomCalls = 0;
 static bool alertOpened = false;
+static bool localTemperatureOpened = false;
 static std::vector<std::string> activeFeeds;
 uint32_t esp_random() { ++randomCalls; rng = rng * 1664525U + 1013904223U; return rng; }
 bool AdafruitIOManager::getFeedValue(const char *key, String &value) const
@@ -42,6 +44,7 @@ void enterAlertsScreen() { alertOpened = true; }
 void enterRandomFactsScreen() {}
 void enterWindScreen() {}
 void enterTemperaturesScreen() {}
+void enterLocalTemperatureScreen() { localTemperatureOpened = true; }
 void enterBarometerScreen() {}
 void enterEightHourOutlookScreen() {}
 void enterSnapshotScreen() {}
@@ -63,7 +66,7 @@ static std::vector<TestGraphics::Text> factLines()
     return lines;
 }
 
-int main()
+int main(int argc, char **argv)
 {
     String text = "unchanged";
     assert(!chooseRandomFact(text) && text == "unchanged");
@@ -84,6 +87,48 @@ int main()
 
     values.clear();
     drawHomeScreen();
+    bool foundLocalTemperature = false;
+    for (const auto &entry : gfx->texts)
+        if (entry.color == CYD_ORANGE && entry.value == "-- F")
+        {
+            foundLocalTemperature = true;
+            int16_t x1, y1;
+            uint16_t width, height;
+            gfx->setFont(entry.font);
+            gfx->setTextSize(entry.size);
+            gfx->getTextBounds(entry.value.c_str(), entry.x, entry.y, &x1, &y1, &width, &height);
+            handleHomeTouch(x1 + width / 2, y1 + height / 2);
+            assert(localTemperatureOpened);
+            localTemperatureOpened = false;
+            handleHomeTouch(x1 - 1, y1 + height / 2);
+            assert(!localTemperatureOpened);
+            break;
+        }
+    assert(foundLocalTemperature);
+    if (argc == 2 && std::strcmp(argv[1], "--local-temperature-touch-only") == 0)
+    {
+        testSensorAvailable = true;
+        testSensorFahrenheit = -40;
+        values["feed-avg"] = "-100";
+        drawHomeScreen();
+        bool foundUpdatedTemperature = false;
+        for (const auto &entry : gfx->texts)
+            if (entry.color == CYD_ORANGE && entry.value == "-40 F")
+            {
+                foundUpdatedTemperature = true;
+                int16_t x1, y1;
+                uint16_t width, height;
+                gfx->setFont(entry.font);
+                gfx->setTextSize(entry.size);
+                gfx->getTextBounds(entry.value.c_str(), entry.x, entry.y,
+                                   &x1, &y1, &width, &height);
+                handleHomeTouch(x1 + width / 2, y1 + height / 2);
+                assert(localTemperatureOpened);
+                break;
+            }
+        assert(foundUpdatedTemperature);
+        return 0;
+    }
     assert(factLines().empty());
     values["pages.lifehacks"] =
         "Drinking chocolate milk has been proven to help relieve muscle soreness after a workout.";
@@ -258,7 +303,7 @@ int main()
     for (int i = 0; i < 4; ++i)
     {
         clearScreen(0);
-        assert(drawWindWidget(231, 35, 12, i * 90.0f));
+        assert(drawWindWidget(231, 35, 12, i * 90.0f, CYD_BROWN));
         assert(gfx->outlines.size() == 1 && gfx->outlines[0].radius == 42);
         assert(gfx->circles.size() == 1 && gfx->circles[0].radius == 45);
         assert(gfx->circles[0].x == 276 && gfx->circles[0].y == 80 &&
@@ -285,10 +330,10 @@ int main()
                    rect.y >= 35 && rect.y + rect.h <= 126);
     }
     clearScreen(0);
-    assert(drawWindWidget(231, 35, -1, NAN));
+    assert(drawWindWidget(231, 35, -1, NAN, CYD_BROWN));
     assert(gfx->triangles.empty() && gfx->texts[0].value == "--");
     clearScreen(0);
-    assert(!drawWindWidget(231, 35, -2, 0));
+    assert(!drawWindWidget(231, 35, -2, 0, CYD_BROWN));
     assert(gfx->rects.empty());
 
     values["currentwindspeed"] = "12.6";

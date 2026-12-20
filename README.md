@@ -77,6 +77,9 @@ clock building blocks alongside weather screens.
   read at startup and every 60 seconds. Fahrenheit readings and read failures
   appear on the 115200-baud serial console. Home shows the sensor reading in
   orange next to the yellow outdoor temperature, or `-- F` when unavailable.
+  Tap the orange reading for a live chart of local readings since startup.
+  Failed readings leave gaps; history is RAM-only and recording stops with a
+  warning if memory is exhausted.
   Connect VDD and the data pull-up
   to 3.3 V and share ground with the ESP32.
 - **Clock:** NTP synchronization at startup and on demand, local time zone

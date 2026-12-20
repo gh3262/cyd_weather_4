@@ -64,6 +64,7 @@ static const int HOME_ALERT_BUTTON_Y =
 
 static String lastRenderedTemperature;
 static String lastRenderedSensorTemperature;
+static int sensorTouchX, sensorTouchY, sensorTouchWidth, sensorTouchHeight;
 static String lastRenderedWeather;
 static long renderedAlertCount = -1;
 static bool invalidPressureLogged = false;
@@ -479,9 +480,13 @@ void refreshHomeTemperature()
     if (!useSmallFont)
         gfx->setFont(FONT_SANS_LARGE);
     gfx->setTextColor(CYD_ORANGE);
+    sensorTouchX = HOME_CONTENT_LEFT + width + gap;
+    sensorTouchY = HOME_TEMPERATURE_TOP + (height - sensorHeight) / 2;
+    sensorTouchWidth = sensorWidth;
+    sensorTouchHeight = sensorHeight;
     gfx->setCursor(
-        HOME_CONTENT_LEFT + width + gap - sensorX1,
-        HOME_TEMPERATURE_TOP + (height - sensorHeight) / 2 - sensorY1);
+        sensorTouchX - sensorX1,
+        sensorTouchY - sensorY1);
     gfx->print(sensorTemperature);
 
     gfx->setTextColor(COLOR_TEXT);
@@ -653,6 +658,13 @@ void enterHomeScreen()
 
 void handleHomeTouch(int x, int y)
 {
+    if (buttonPressed(x, y, sensorTouchX, sensorTouchY,
+                      sensorTouchWidth, sensorTouchHeight))
+    {
+        enterLocalTemperatureScreen();
+        return;
+    }
+
     if (!homeFact.isEmpty() &&
         buttonPressed(x, y, HOME_FACT_LEFT, HOME_FACT_TOP,
                       ((HOME_FACT_RIGHT - HOME_FACT_LEFT) / 6) * 6,

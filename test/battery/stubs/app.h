@@ -10,7 +10,7 @@
 using std::max;
 using std::min;
 
-enum Screen { SCREEN_TOOLS, SCREEN_BATTERY };
+enum Screen { SCREEN_TOOLS, SCREEN_BATTERY, SCREEN_LOCAL_TEMPERATURE };
 struct AppState { Screen currentScreen; };
 extern AppState state;
 
@@ -63,5 +63,6 @@ bool navPressed1(int, int);
 uint32_t batteryVoltageMillivolts();
 void drawCurrentScreen();
 void enterToolsScreen();
+void enterHomeScreen();
 
 #endif

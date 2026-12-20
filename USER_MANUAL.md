@@ -70,6 +70,7 @@ Tap any Home weather widget to open its related page:
 - The wind widget shows wind speed and direction.
 - The thermometer shows outdoor temperature with a red bar and feels-like
   temperature with a cyan bar.
+- Tap the orange local temperature to open its history chart.
 
 **Buttons**
 
@@ -78,6 +79,13 @@ Tap any Home weather widget to open its related page:
 - **DETAILS:** Open the Details page.
 - **SYSTEM:** Open the System page.
 - **ACTIVE ALERTS:** Open weather alerts when the red alert button is shown.
+
+### Local Temperature
+
+The orange line plots local sensor readings in degrees F from startup, updating
+about once a minute. Failed readings leave gaps. History is kept in RAM and
+cleared on restart; if memory runs out, recording stops and a warning appears.
+**BACK** and **HOME** return to Home.
 
 ## Current Weather
 

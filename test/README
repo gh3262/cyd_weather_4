@@ -33,6 +33,11 @@ recovery.
 python -m ziglang c++ -std=c++11 -Wall -Wextra -Werror -Itest\temperature_sensor\stubs -Iinclude -Isrc src\temperature_sensor.cpp test\temperature_sensor\test_main.cpp -o "$env:TEMP\cyd-temperature-sensor-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-temperature-sensor-tests.exe" }
 
+Local temperature chart screen:
+
+python -m ziglang c++ -std=c++11 -Wall -Wextra -Werror -Itest\battery\stubs -Itest\numeric_history\stubs -Iinclude -Isrc src\screens\local_temperature_screen.cpp test\temperature_sensor\test_screen.cpp -o "$env:TEMP\cyd-local-temperature-screen-tests.exe"
+if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-local-temperature-screen-tests.exe" }
+
 Status LED native tests
 -----------------------
 Checks the disabled onboard LED, startup WiFi handoff, battery colors and
@@ -62,6 +67,8 @@ shifts, and the wider 340-pixel fact area.
 
 g++ -std=c++11 -Wall -Wextra -Werror -Itest\random_facts\stubs -Itest\numeric_history\stubs -Iinclude -Isrc "-I.pio\libdeps\esp32dev\ArduinoJson\src" src\adafruitio\random_facts.cpp src\screens\home_screen.cpp src\screens\weather_outlook_data.cpp src\screens\wind_direction_stats.cpp src\widgets\thermometer_widget.cpp src\widgets\wind_widget.cpp src\widgets\barometer_widget.cpp test\random_facts\test_main.cpp -o "$env:TEMP\cyd-random-facts-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-random-facts-tests.exe" }
+
+Pass --local-temperature-touch-only to run just the Home local-temperature hit test.
 
 Random Facts page native tests
 ------------------------------

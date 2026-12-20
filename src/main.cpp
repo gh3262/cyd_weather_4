@@ -198,6 +198,7 @@ static const ScreenDef screens[] = {
     /* SCREEN_HUMIDITY    */ { drawHumidityScreen, handleHumidityTouch, nullptr, refreshHumidityResults, true },
     /* SCREEN_HUMIDITY_HOURLY */ { drawHumidityHourlyScreen, handleHumidityHourlyTouch, nullptr, refreshHumidityHourlyResults, true },
     /* SCREEN_RANDOM_FACTS */ { drawRandomFactsScreen, handleRandomFactsTouch, nullptr, refreshRandomFactsResults, true },
+    /* SCREEN_LOCAL_TEMPERATURE */ { drawLocalTemperatureScreen, handleLocalTemperatureTouch, nullptr, refreshLocalTemperatureResults, true },
 };
 
 static_assert(sizeof(screens) / sizeof(screens[0]) == SCREEN_COUNT,
@@ -228,7 +229,7 @@ static bool pollsEveryInterval(Screen screen)
 {
     return isHistoryChartScreen(screen) || screen == SCREEN_WIND_DIRECTION ||
         screen == SCREEN_PRECIPITATION_HISTORY ||
-        screen == SCREEN_CONDITIONS_CHART;
+        screen == SCREEN_CONDITIONS_CHART || screen == SCREEN_LOCAL_TEMPERATURE;
 }
 
 void drawCurrentScreen()
