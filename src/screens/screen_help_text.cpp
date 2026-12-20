@@ -4,7 +4,7 @@
 // End each description with Buttons:, ten dashes, then NAME: description lines.
 static const ScreenHelpText HOME_HELP = {
     "Home",
-    R"(Current temperature, wind and pressure are displayed on this page. Outdoor temperature in degrees F is the large yellow numbers. Tap the orange local temperature to see its history since startup. Also on this page are the current weather along with the time and an interesting fact. All of the weather widgets on the Home page are interactive. Tap a weather widget for its related page.
+    R"(Current temperature, wind and pressure are displayed on this page. Outdoor temperature in degrees F is the large yellow numbers. Tap the orange local temperature to see up to 24 hours of history. Also on this page are the current weather along with the time and an interesting fact. All of the weather widgets on the Home page are interactive. Tap a weather widget for its related page.
 
     The barometer widget shows the current atmospheric pressure and the shape indicates the current trend. The wind widget displays the current wind speed and direction. The thermometer widget displays the outdoor temperature with a red bar and the feels like temperatiure with a cyan bar.
 
@@ -19,9 +19,7 @@ ACTIVE ALERTS: Open weather alerts when the red alert button is shown.)",
 
 static const ScreenHelpText LOCAL_TEMPERATURE_HELP = {
     "Local Temperature",
-    R"(The orange line shows the local sensor temperature in degrees F since startup. Readings are taken about once a minute; failed readings leave gaps. History is kept in memory and cleared on restart.
-
-If memory runs out, recording stops and the page displays a warning.
+    R"(The orange line shows up to 24 hours of local sensor temperatures in degrees F. The current reading appears in orange at the upper right, or -- F when unavailable. Readings are taken about once a minute; failed readings leave gaps. Older readings are discarded, and history is cleared on restart.
 
 Buttons:
 ----------
@@ -525,9 +523,9 @@ HOME: Return to the Home page.)",
 
 static const ScreenHelpText TOOLS_HELP = {
     "Tools",
-    R"(The page shows ping time to the router (gateway) and google.com, providing a quick check of local network and internet connectivity. If nothing is displayed or to retest touch the Ping button. RSSI is wifi signal strength and time indicates that the device's internal clock is synchronized with network time.
+    R"(The page shows ping time to the gateway and internet, WiFi signal strength, time sync status, and the local sensor's actual and adjusted temperatures.
 
-    Buttons are provided below for quick access to various tools and functions.
+Tap Cali Temp to preview an adjustment in 0.1 F steps with + and -. Displayed is actual plus the adjustment. Tap Set to save the adjustment across restarts. Leaving without Set discards the preview. If saving fails, the controls stay open so you can retry.
 
 Buttons:
 ----------
@@ -535,6 +533,10 @@ PING: Test connections to the gateway and internet.
 BACK: Return to the System page.
 NTP: Synchronize the clock with network time.
 BATTERY: Open battery voltage and history.
+CALI TEMP: Adjust the local sensor's temperature.
++: Increase the adjustment by 0.1 F.
+-: Decrease the adjustment by 0.1 F.
+SET: Save the adjustment and close the controls.
 CALI TS: Start touchscreen calibration.
 HOME: Return to the Home page.)",
 };

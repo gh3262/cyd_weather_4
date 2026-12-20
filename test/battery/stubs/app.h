@@ -17,20 +17,30 @@ extern AppState state;
 struct TestGraphics
 {
     struct Rect { int x, y, width, height; uint16_t color; };
-    struct Text { int x, y; std::string value; };
+    struct Text { int x, y; std::string value; uint16_t color; };
     int x = 0;
     int y = 0;
     int pixels = 0;
     int lines = 0;
     int outsideChart = 0;
+    uint16_t textColor = 0;
+    int textCharacterWidth = 8;
     std::string voltage;
     std::vector<Rect> panelFills, panelOutlines, rects;
     std::vector<Text> texts;
     void setFont() {}
     void setTextSize(int) {}
-    void setTextColor(uint16_t) {}
+    void setTextColor(uint16_t color) { textColor = color; }
     void setCursor(int cursorX, int cursorY) { x = cursorX; y = cursorY; }
-    void print(const char *text) { texts.push_back({x, y, text}); if (y == 54) voltage += text; }
+    void getTextBounds(const char *text, int px, int py, int16_t *x1, int16_t *y1,
+                       uint16_t *width, uint16_t *height)
+    {
+        *x1 = px;
+        *y1 = py - 10;
+        *width = static_cast<uint16_t>(std::string(text).size() * textCharacterWidth);
+        *height = 10;
+    }
+    void print(const char *text) { texts.push_back({x, y, text, textColor}); if (y == 54) voltage += text; }
     void fillRoundRect(int px, int py, int w, int h, int, uint16_t color)
     { panelFills.push_back({px, py, w, h, color}); }
     void drawRoundRect(int px, int py, int w, int h, int, uint16_t color)

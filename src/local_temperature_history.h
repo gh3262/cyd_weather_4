@@ -3,24 +3,20 @@
 
 #include "widgets/line_chart_widget.h"
 #include <stdint.h>
-#include <stdlib.h>
+#include <string.h>
+#include <math.h>
 
 class LocalTemperatureHistory
 {
 public:
-    LocalTemperatureHistory() = default;
-    LocalTemperatureHistory(const LocalTemperatureHistory &) = delete;
-    LocalTemperatureHistory &operator=(const LocalTemperatureHistory &) = delete;
-    ~LocalTemperatureHistory() { free(points_); }
+    static const size_t WINDOW_MINUTES = 24 * 60;
+    static const size_t CAPACITY = WINDOW_MINUTES + 1;
 
     void begin(uint32_t now)
     {
-        free(points_);
-        points_ = nullptr;
-        count_ = capacity_ = 0;
+        count_ = 0;
         elapsedMs_ = now;
         lastMs_ = now;
-        stopped_ = false;
         ++revision_;
     }
 
@@ -28,50 +24,48 @@ public:
     {
         elapsedMs_ += static_cast<uint32_t>(now - lastMs_);
         lastMs_ = now;
+        const double cutoff = elapsedMinutes() - WINDOW_MINUTES;
+        size_t expired = 0;
+        while (expired < count_ && points_[expired].x < cutoff)
+            ++expired;
+        if (expired)
+        {
+            count_ -= expired;
+            memmove(points_, points_ + expired, count_ * sizeof(points_[0]));
+            ++revision_;
+        }
     }
 
-    bool record(double fahrenheit)
+    void record(double fahrenheit)
     {
-        if (stopped_)
-            return false;
-        if (count_ == capacity_)
+        if (count_ == CAPACITY)
         {
-            const size_t increment = 128;
-            if (capacity_ > SIZE_MAX / sizeof(LineChartPoint) - increment)
-            {
-                stopped_ = true;
-                ++revision_;
-                return false;
-            }
-            const size_t capacity = capacity_ + increment;
-            void *memory = realloc(points_, capacity * sizeof(LineChartPoint));
-            if (!memory)
-            {
-                stopped_ = true;
-                ++revision_;
-                return false;
-            }
-            points_ = static_cast<LineChartPoint *>(memory);
-            capacity_ = capacity;
+            --count_;
+            memmove(points_, points_ + 1, count_ * sizeof(points_[0]));
         }
-        points_[count_++] = {elapsedMs_ / 60000.0, fahrenheit};
+        points_[count_++] = {elapsedMinutes(), fahrenheit};
         ++revision_;
-        return true;
+    }
+
+    void adjust(double delta)
+    {
+        for (size_t i = 0; i < count_; ++i)
+            if (isfinite(points_[i].y))
+                points_[i].y += delta;
+        ++revision_;
     }
 
     const LineChartPoint *points() const { return points_; }
     size_t size() const { return count_; }
+    double elapsedMinutes() const { return elapsedMs_ / 60000.0; }
     uint32_t revision() const { return revision_; }
-    bool stopped() const { return stopped_; }
 
 private:
-    LineChartPoint *points_ = nullptr;
+    LineChartPoint points_[CAPACITY] = {};
     size_t count_ = 0;
-    size_t capacity_ = 0;
     uint64_t elapsedMs_ = 0;
     uint32_t lastMs_ = 0;
     uint32_t revision_ = 0;
-    bool stopped_ = false;
 };
 
 extern LocalTemperatureHistory localTemperatureHistory;

@@ -21,6 +21,11 @@ static bool sensorPresent = true;
 static bool requestSucceeds = true;
 static char lastLog[128];
 TestSerial Serial;
+bool testPreferencesOpen = true;
+bool testPreferencesWrite = true;
+bool testPreferencesHasValue = false;
+bool testPreferencesRead = true;
+int32_t testPreferencesValue = 0;
 
 static void check(bool condition, const char *message)
 {
@@ -144,6 +149,61 @@ int main()
           localTemperatureHistory.points()[5].y == -40.0,
           "retain missing sensors, request failures and repeated readings");
 
+    const uint32_t revisionBeforeAdjustment = localTemperatureHistory.revision();
+    check(temperatureSensorSaveAdjustment(15) && testPreferencesValue == 15 &&
+          temperatureSensorAdjustmentTenths() == 15,
+          "save positive adjustment in tenths");
+    check(localTemperatureHistory.revision() != revisionBeforeAdjustment,
+          "calibration change signals chart history refresh");
+    check(temperatureSensorRawFahrenheit(fahrenheit) && fahrenheit == -40.0f &&
+          temperatureSensorFahrenheit(fahrenheit) && fahrenheit == -38.5f,
+          "raw reading stays unchanged while displayed reading is adjusted");
+    check(localTemperatureHistory.points()[0].y == 78.5 &&
+          std::isnan(localTemperatureHistory.points()[1].y) &&
+          localTemperatureHistory.points()[5].y == -38.5,
+          "saved adjustment updates earlier history without filling gaps");
+    testPreferencesWrite = false;
+    const uint32_t revisionBeforeFailure = localTemperatureHistory.revision();
+    check(!temperatureSensorSaveAdjustment(-20) &&
+          temperatureSensorAdjustmentTenths() == 15 &&
+          localTemperatureHistory.points()[0].y == 78.5 &&
+          localTemperatureHistory.revision() == revisionBeforeFailure,
+          "failed save leaves active calibration and history unchanged");
+    testPreferencesWrite = true;
+    testPreferencesOpen = false;
+    check(!temperatureSensorSaveAdjustment(-20) &&
+          temperatureSensorAdjustmentTenths() == 15 &&
+          localTemperatureHistory.points()[0].y == 78.5,
+          "storage open failure leaves active calibration and history unchanged");
+    testPreferencesOpen = true;
+    check(temperatureSensorSaveAdjustment(-20) &&
+          temperatureSensorFahrenheit(fahrenheit) && fahrenheit == -42.0f &&
+          localTemperatureHistory.points()[0].y == 75.0,
+          "negative adjustment is applied to current and historical readings");
+    check(temperatureSensorSaveAdjustment(0), "reset active adjustment for restart test");
+    testPreferencesValue = -20;
+    temperatureSensorInit();
+    check(temperatureSensorAdjustmentTenths() == -20,
+          "saved adjustment is restored on restart");
+    now += 750;
+    temperatureSensorUpdate();
+    check(temperatureSensorFahrenheit(fahrenheit) && fahrenheit == -42.0f &&
+          localTemperatureHistory.size() == 1 &&
+          localTemperatureHistory.points()[0].y == -42.0,
+          "new samples use the restored adjustment");
+    sensorPresent = false;
+    now += 59250;
+    temperatureSensorUpdate();
+    check(temperatureSensorAdjustmentTenths() == -20,
+          "sensor failure does not alter saved calibration");
+    sensorPresent = true;
+    testPreferencesRead = false;
+    temperatureSensorInit();
+    check(temperatureSensorAdjustmentTenths() == 0 &&
+          std::strcmp(lastLog, "DS18B20: invalid stored adjustment; using zero.") == 0,
+          "invalid saved data is logged and resets adjustment to zero");
+    testPreferencesRead = true;
+
     LocalTemperatureHistory longHistory;
     uint32_t clock = UINT32_MAX - 30000;
     longHistory.begin(clock);
@@ -151,13 +211,30 @@ int main()
     {
         clock += 60000;
         longHistory.advance(clock);
-        check(longHistory.record(70.0), "grow history beyond 24 hours");
+        longHistory.record(i == 158 ? NAN : static_cast<double>(i));
     }
-    check(longHistory.size() == 1600 &&
-          longHistory.points()[1599].x - longHistory.points()[0].x == 1599.0,
-          "retain every sample and correct elapsed times across rollover");
+    check(longHistory.size() == LocalTemperatureHistory::CAPACITY &&
+          longHistory.points()[0].y == 159 &&
+          longHistory.points()[LocalTemperatureHistory::CAPACITY - 1].y == 1599 &&
+          longHistory.points()[LocalTemperatureHistory::CAPACITY - 1].x -
+              longHistory.points()[0].x == 1440.0,
+          "keep the last 24 hours including the exact boundary across rollover");
+    clock += 1;
+    longHistory.advance(clock);
+    check(longHistory.size() == LocalTemperatureHistory::CAPACITY - 1 &&
+          longHistory.points()[0].y == 160,
+          "expire the boundary reading immediately after 24 hours");
+    clock += 86400000UL;
+    longHistory.advance(clock);
+    check(longHistory.size() == 0, "a long pause expires all old readings");
     longHistory.begin(0);
-    check(longHistory.size() == 0 && !longHistory.stopped(),
-          "new startup clears history");
+    check(longHistory.size() == 0, "new startup clears history");
+    for (size_t i = 0; i <= LocalTemperatureHistory::CAPACITY; ++i)
+        longHistory.record(static_cast<double>(i));
+    check(longHistory.size() == LocalTemperatureHistory::CAPACITY &&
+          longHistory.points()[0].y == 1 &&
+          longHistory.points()[LocalTemperatureHistory::CAPACITY - 1].y ==
+              LocalTemperatureHistory::CAPACITY,
+          "capacity remains bounded even for unusually frequent readings");
     std::puts("Temperature sensor tests passed");
 }

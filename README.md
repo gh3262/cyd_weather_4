@@ -77,9 +77,10 @@ clock building blocks alongside weather screens.
   read at startup and every 60 seconds. Fahrenheit readings and read failures
   appear on the 115200-baud serial console. Home shows the sensor reading in
   orange next to the yellow outdoor temperature, or `-- F` when unavailable.
-  Tap the orange reading for a live chart of local readings since startup.
-  Failed readings leave gaps; history is RAM-only and recording stops with a
-  warning if memory is exhausted.
+  Tap the orange reading for a live chart of up to 24 hours of local readings.
+  Failed readings leave gaps; history uses a fixed-size RAM buffer and is
+  cleared on restart. Tools > Cali Temp sets a persistent Fahrenheit offset;
+  saving also applies it to the retained history.
   Connect VDD and the data pull-up
   to 3.3 V and share ground with the ESP32.
 - **Clock:** NTP synchronization at startup and on demand, local time zone
@@ -651,7 +652,7 @@ The header clock and status indicators can still update.
 | Full Alert | Back | Up | — | Down | Home |
 | WiFi Status | Back | Refresh | Scan | — | Home |
 | System | Back | Tools | WiFi | Beeps/Silent | Home |
-| Tools | Back | NTP | — | Cali TS | Home |
+| Tools | Back | Battery | Cali Temp | Cali TS | Home |
 
 The new middle-slot links open the same pages as the existing chart-page
 links. Back returns to the detail page when entered directly, preserving
@@ -681,9 +682,11 @@ all screens except Home, where it opens System. The System screen has a
 Refresh button in its upper-right area.
 System's **Beeps** button toggles button-press beeps; while muted it is gray
 and reads **Silent**. Beeps are on at startup and the setting is not saved.
-Muting affects only button beeps, not other sounds. Tools has a Ping
-button at the upper right, opens battery history with **Battery**, and opens
-touchscreen calibration with **Cali TS**. Battery's Back button returns to Tools.
+Muting affects only button beeps, not other sounds. Tools has **Ping** and
+**NTP** buttons at the upper right, opens battery history with **Battery**, and
+opens touchscreen calibration with **Cali TS**. **Cali Temp** previews changes
+of 0.1 F with + and -, and **Set** saves the offset across restarts. Leaving
+without Set discards the preview. Battery's Back button returns to Tools.
 
 Snapshot's **History** button opens **Historic Temps**, a text page using the
 shared rounded panel and forecast font. It reads `pages4.p08-hist`, two double-quoted

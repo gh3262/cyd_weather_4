@@ -317,6 +317,7 @@ void drawToolsScreen();
 void enterToolsScreen();
 void handleToolsTouch(int x, int y);
 void refreshToolsResults();
+void refreshToolsTemperature();
 
 // battery_screen.cpp
 void drawBatteryScreen();

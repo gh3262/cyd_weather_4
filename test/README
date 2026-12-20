@@ -27,8 +27,8 @@ if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-cloud-levels-tests.exe" }
 
 DS18B20 temperature sensor native tests
 ---------------------------------------
-Checks conversion timing, Fahrenheit output, timer rollover, read errors, and
-recovery.
+Checks conversion timing, Fahrenheit output, timer rollover, read errors,
+recovery, saved calibration and failure handling, and bounded 24-hour history.
 
 python -m ziglang c++ -std=c++11 -Wall -Wextra -Werror -Itest\temperature_sensor\stubs -Iinclude -Isrc src\temperature_sensor.cpp test\temperature_sensor\test_main.cpp -o "$env:TEMP\cyd-temperature-sensor-tests.exe"
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\cyd-temperature-sensor-tests.exe" }

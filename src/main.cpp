@@ -299,6 +299,8 @@ static void pollCurrentScreen()
         refreshHomeTemperature();
         refreshHomeFact();
     }
+    else if (state.currentScreen == SCREEN_TOOLS)
+        refreshToolsTemperature();
 
     static uint32_t lastRevision = 0;
     const uint32_t revision = adafruitIOManager.getCacheRevision();

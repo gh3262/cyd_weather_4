@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <DallasTemperature.h>
 #include <OneWire.h>
+#include <Preferences.h>
 #include <math.h>
 #include "cyd_pins.h"
 #include "temperature_sensor.h"
@@ -16,13 +17,55 @@ static uint32_t conversionStartedMs;
 static bool converting;
 static bool temperatureAvailable;
 static float temperatureFahrenheit;
+static int32_t adjustmentTenths;
 LocalTemperatureHistory localTemperatureHistory;
 
-static void recordTemperature(double fahrenheit)
+static void loadAdjustment()
 {
-    if (!localTemperatureHistory.stopped() &&
-        !localTemperatureHistory.record(fahrenheit))
-        Serial.println("DS18B20: history stopped; insufficient memory.");
+    adjustmentTenths = 0;
+    Preferences preferences;
+    if (!preferences.begin("cyd-temp", false))
+    {
+        Serial.println("DS18B20: could not open calibration storage.");
+        return;
+    }
+    const size_t length = preferences.getBytesLength("adjustment");
+    if (length != 0 &&
+        (length != sizeof(adjustmentTenths) ||
+         preferences.getBytes("adjustment", &adjustmentTenths, sizeof(adjustmentTenths)) !=
+             sizeof(adjustmentTenths)))
+    {
+        adjustmentTenths = 0;
+        Serial.println("DS18B20: invalid stored adjustment; using zero.");
+    }
+    preferences.end();
+}
+
+int32_t temperatureSensorAdjustmentTenths()
+{
+    return adjustmentTenths;
+}
+
+bool temperatureSensorSaveAdjustment(int32_t tenths)
+{
+    Preferences preferences;
+    if (!preferences.begin("cyd-temp", false))
+    {
+        Serial.println("DS18B20: could not open calibration storage.");
+        return false;
+    }
+    const size_t written = preferences.putBytes("adjustment", &tenths, sizeof(tenths));
+    preferences.end();
+    if (written != sizeof(tenths))
+    {
+        Serial.println("DS18B20: failed to save adjustment.");
+        return false;
+    }
+    const double delta = (static_cast<double>(tenths) - adjustmentTenths) / 10.0;
+    adjustmentTenths = tenths;
+    if (delta != 0.0)
+        localTemperatureHistory.adjust(delta);
+    return true;
 }
 
 static void startConversion()
@@ -34,13 +77,14 @@ static void startConversion()
     {
         temperatureAvailable = false;
         Serial.println("DS18B20: sensor unavailable or read failed.");
-        recordTemperature(NAN);
+        localTemperatureHistory.record(NAN);
     }
 }
 
 void temperatureSensorInit()
 {
     temperatureAvailable = false;
+    loadAdjustment();
     localTemperatureHistory.begin(millis());
     sensor.begin();
     sensor.setWaitForConversion(false);
@@ -58,14 +102,14 @@ void temperatureSensorUpdate()
         {
             temperatureAvailable = false;
             Serial.println("DS18B20: sensor unavailable or read failed.");
-            recordTemperature(NAN);
+            localTemperatureHistory.record(NAN);
         }
         else
         {
             temperatureFahrenheit = celsius * 1.8f + 32.0f;
             temperatureAvailable = true;
             Serial.printf("DS18B20 temperature: %.2f F\n", temperatureFahrenheit);
-            recordTemperature(temperatureFahrenheit);
+            localTemperatureHistory.record(temperatureFahrenheit + adjustmentTenths / 10.0);
         }
         converting = false;
     }
@@ -74,10 +118,18 @@ void temperatureSensorUpdate()
         startConversion();
 }
 
-bool temperatureSensorFahrenheit(float &fahrenheit)
+bool temperatureSensorRawFahrenheit(float &fahrenheit)
 {
     if (!temperatureAvailable)
         return false;
     fahrenheit = temperatureFahrenheit;
+    return true;
+}
+
+bool temperatureSensorFahrenheit(float &fahrenheit)
+{
+    if (!temperatureSensorRawFahrenheit(fahrenheit))
+        return false;
+    fahrenheit += adjustmentTenths / 10.0f;
     return true;
 }

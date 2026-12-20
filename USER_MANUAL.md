@@ -82,9 +82,11 @@ Tap any Home weather widget to open its related page:
 
 ### Local Temperature
 
-The orange line plots local sensor readings in degrees F from startup, updating
-about once a minute. Failed readings leave gaps. History is kept in RAM and
-cleared on restart; if memory runs out, recording stops and a warning appears.
+The orange line plots up to 24 hours of local sensor readings in degrees F,
+updating about once a minute. The current temperature appears in orange at the upper
+right; `-- F` means the sensor reading is unavailable. Failed readings leave
+gaps. History uses a fixed-size RAM buffer, with old readings discarded after
+24 hours, and is cleared on restart.
 **BACK** and **HOME** return to Home.
 
 ## Current Weather
@@ -661,7 +663,15 @@ symbols, space, backspace, clear, and password reveal controls.
 ### Tools
 
 Tools shows ping time to the router and `google.com`, allowing a quick check of
-local and internet connectivity.
+local and internet connectivity. It also shows the local temperature sensor's
+actual reading, adjustment factor, and adjusted display value. The saved
+adjustment applies to Home and the local temperature chart, including its
+retained history.
+
+Tap **CALI TEMP**, then use **+** and **-** to preview 0.1 F changes. Tap
+**SET** to save the adjustment across restarts and hide the controls. Leaving
+without saving discards the preview. If saving fails, the controls remain
+visible so you can retry.
 
 **Buttons**
 
@@ -669,6 +679,9 @@ local and internet connectivity.
 - **BACK:** Return to System.
 - **NTP:** Synchronize the clock with network time.
 - **BATTERY:** Open battery voltage and history.
+- **CALI TEMP:** Open the temperature adjustment controls.
+- **+ / -:** Increase or decrease the adjustment by 0.1 F.
+- **SET:** Save the adjustment and close its controls.
 - **CALI TS:** Start touchscreen calibration.
 - **HOME:** Return to Home.
 

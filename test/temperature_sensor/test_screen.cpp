@@ -12,6 +12,8 @@ TestGraphics *gfx = &graphics;
 TestSerial Serial;
 static int homeVisits;
 static int draws;
+static bool sensorAvailable;
+static float sensorTemperature;
 static std::vector<LineChartPoint> chartPoints;
 static LineChartWidgetOptions *recordedChart;
 
@@ -32,11 +34,26 @@ void clearScreen(uint16_t) { ++draws; graphics.texts.clear(); graphics.voltage.c
 void titleBar(const char *) {}
 void drawNav1(const char *) {}
 void drawNav5(const char *) {}
-void setBodyFont() {}
-void setDefaultFont() {}
+void setBodyFont() { graphics.textCharacterWidth = 8; }
+void setDefaultFont() { graphics.textCharacterWidth = 6; }
 bool navPressed1(int x, int y) { return x == 1 && y == 1; }
 void enterHomeScreen() { ++homeVisits; }
 void drawCurrentScreen() { drawLocalTemperatureScreen(); }
+bool temperatureSensorFahrenheit(float &fahrenheit)
+{
+    if (!sensorAvailable)
+        return false;
+    fahrenheit = sensorTemperature;
+    return true;
+}
+
+static const TestGraphics::Text *findText(const char *value)
+{
+    for (const auto &text : graphics.texts)
+        if (text.value == value)
+            return &text;
+    return nullptr;
+}
 
 LineChartWidgetOptions::LineChartWidgetOptions()
     : x(0), y(0), width(0), height(0), minimumX(0), maximumX(0),
@@ -66,7 +83,11 @@ int main()
     localTemperatureHistory.begin(0);
     enterLocalTemperatureScreen();
     check(state.currentScreen == SCREEN_LOCAL_TEMPERATURE && chartPoints.empty() &&
-          graphics.voltage == "Waiting for a temperature reading", "empty page opens");
+          findText("Waiting for a temperature reading"), "empty page opens");
+    const TestGraphics::Text *current = findText("Now: -- F");
+    check(current && current->color == CYD_ORANGE && current->y == 54 &&
+          current->x + static_cast<int>(current->value.size() * 8) == SCREEN_WIDTH - 15,
+          "unavailable current reading is orange and right aligned");
     const int initialDraws = draws;
     refreshLocalTemperatureResults();
     check(draws == initialDraws, "unchanged history does not redraw");
@@ -86,10 +107,54 @@ int main()
 
     localTemperatureHistory.advance(180000);
     localTemperatureHistory.record(-10);
+    sensorAvailable = true;
+    sensorTemperature = -10;
     refreshLocalTemperatureResults();
     check(chartPoints.size() == 3 && recordedChart->minimumY < -10 &&
           recordedChart->maximumY > 70 && !recordedChart->showPointMarkers,
           "chart rescales for new readings");
+    current = findText("Now: -10.0 F");
+    check(current && current->color == CYD_ORANGE && current->y == 54 &&
+          current->x + static_cast<int>(current->value.size() * 8) == SCREEN_WIDTH - 15,
+          "current reading is orange and right aligned");
+    check(findText("Min: -10.0 F   Max: 70.0 F") != nullptr,
+          "min and max remain visible");
+    sensorTemperature = 72.5f;
+    refreshLocalTemperatureResults();
+    check(findText("Now: 72.5 F") != nullptr,
+          "current reading refreshes even without a new history entry");
+    sensorAvailable = false;
+    refreshLocalTemperatureResults();
+    check(findText("Now: -- F") != nullptr,
+          "sensor failure does not display a stale current temperature");
+    sensorAvailable = true;
+    sensorTemperature = 1000000000;
+    localTemperatureHistory.advance(240000);
+    localTemperatureHistory.record(-1000000000);
+    localTemperatureHistory.record(1000000000);
+    refreshLocalTemperatureResults();
+    const TestGraphics::Text *summary = findText("Min: -1000000000.0 F   Max: 1000000000.0 F");
+    current = findText("Now: 1000000000.0 F");
+    check(summary && current && summary->y == 46 &&
+          summary->x + static_cast<int>(summary->value.size() * 6) < current->x,
+          "long summary uses a smaller font without overlapping current");
+
+    localTemperatureHistory.begin(0);
+    localTemperatureHistory.record(-10);
+    localTemperatureHistory.advance(86400000UL);
+    localTemperatureHistory.record(70);
+    refreshLocalTemperatureResults();
+    check(recordedChart->minimumX == 0 && recordedChart->maximumX == 1440 &&
+          findText("Startup") && chartPoints.size() == 2,
+          "chart includes the 24-hour boundary");
+    localTemperatureHistory.advance(86700000UL);
+    localTemperatureHistory.record(72);
+    refreshLocalTemperatureResults();
+    check(recordedChart->minimumX == 5 && recordedChart->maximumX == 1445 &&
+          findText("24h ago") && chartPoints.size() == 2 &&
+          chartPoints[0].y == 70 &&
+          findText("Min: 70.0 F   Max: 72.0 F"),
+          "chart scrolls and excludes expired points from the range");
     handleLocalTemperatureTouch(1, 1);
     check(homeVisits == 1, "Back returns home");
     std::puts("Local temperature screen tests passed");

@@ -1,9 +1,12 @@
 #include "app.h"
 #include "local_temperature_history.h"
 #include "screens/content_panel.h"
+#include "temperature_sensor.h"
 #include <math.h>
 
 static uint32_t renderedRevision;
+static bool renderedTemperatureAvailable;
+static float renderedTemperature;
 
 void drawLocalTemperatureScreen()
 {
@@ -31,13 +34,35 @@ void drawLocalTemperatureScreen()
     gfx->setTextColor(COLOR_TEXT);
     gfx->setCursor(15, 54);
     char summary[96];
-    if (localTemperatureHistory.stopped())
-        snprintf(summary, sizeof(summary), "History stopped: insufficient memory");
-    else if (!isfinite(minimum))
+    if (!isfinite(minimum))
         snprintf(summary, sizeof(summary), "Waiting for a temperature reading");
     else
         snprintf(summary, sizeof(summary), "Min: %.1f F   Max: %.1f F", minimum, maximum);
+
+    float currentTemperature = 0;
+    const bool currentAvailable = temperatureSensorFahrenheit(currentTemperature);
+    char current[32];
+    if (currentAvailable)
+        snprintf(current, sizeof(current), "Now: %.1f F", currentTemperature);
+    else
+        snprintf(current, sizeof(current), "Now: -- F");
+    int16_t currentX, currentY, summaryX, summaryY;
+    uint16_t currentWidth, currentHeight, summaryWidth, summaryHeight;
+    gfx->getTextBounds(current, 0, 0, &currentX, &currentY, &currentWidth, &currentHeight);
+    gfx->getTextBounds(summary, 0, 0, &summaryX, &summaryY, &summaryWidth, &summaryHeight);
+    const int currentLeft = SCREEN_WIDTH - 15 - currentWidth;
+    if (15 + summaryWidth + 8 > currentLeft)
+    {
+        setDefaultFont();
+        gfx->setCursor(15, 46);
+    }
     gfx->print(summary);
+
+    setBodyFont();
+    gfx->setTextSize(1);
+    gfx->setTextColor(CYD_ORANGE);
+    gfx->setCursor(currentLeft - currentX, 54);
+    gfx->print(current);
 
     LineChartWidgetOptions chart;
     chart.x = 12;
@@ -46,8 +71,9 @@ void drawLocalTemperatureScreen()
     chart.height = NAV_Y - chart.y - 24;
     chart.backgroundColor = COLOR_PANEL_FILL;
     chart.lineColor = CYD_ORANGE;
-    chart.minimumX = 0;
-    chart.maximumX = count ? fmax(1.0, points[count - 1].x) : 1.0;
+    const double elapsedMinutes = localTemperatureHistory.elapsedMinutes();
+    chart.minimumX = fmax(0.0, elapsedMinutes - LocalTemperatureHistory::WINDOW_MINUTES);
+    chart.maximumX = fmax(1.0, elapsedMinutes);
     chart.minimumY = isfinite(minimum) ? floor(minimum - 1.0) : 0.0;
     chart.maximumY = isfinite(maximum) ? ceil(maximum + 1.0) : 10.0;
     const double range = chart.maximumY - chart.minimumY;
@@ -67,18 +93,24 @@ void drawLocalTemperatureScreen()
     gfx->setTextSize(1);
     gfx->setTextColor(COLOR_TEXT);
     gfx->setCursor(12, NAV_Y - 18);
-    gfx->print("Startup");
+    gfx->print(chart.minimumX > 0 ? "24h ago" : "Startup");
     gfx->setCursor(SCREEN_WIDTH - 72, NAV_Y - 18);
     char elapsed[24];
-    const unsigned long minutes = count ? static_cast<unsigned long>(points[count - 1].x) : 0;
+    const unsigned long minutes = static_cast<unsigned long>(elapsedMinutes);
     snprintf(elapsed, sizeof(elapsed), "%luh %02lum", minutes / 60, minutes % 60);
     gfx->print(elapsed);
     renderedRevision = localTemperatureHistory.revision();
+    renderedTemperatureAvailable = currentAvailable;
+    renderedTemperature = currentTemperature;
 }
 
 void refreshLocalTemperatureResults()
 {
-    if (renderedRevision != localTemperatureHistory.revision())
+    float currentTemperature = 0;
+    const bool currentAvailable = temperatureSensorFahrenheit(currentTemperature);
+    if (renderedRevision != localTemperatureHistory.revision() ||
+        currentAvailable != renderedTemperatureAvailable ||
+        (currentAvailable && currentTemperature != renderedTemperature))
         drawLocalTemperatureScreen();
 }
 
