@@ -19,7 +19,7 @@ ACTIVE ALERTS: Open weather alerts when the red alert button is shown.)",
 
 static const ScreenHelpText LOCAL_TEMPERATURE_HELP = {
     "Local Temperature",
-    R"(The orange line shows up to 24 hours of local sensor temperatures in degrees F. The current reading appears in orange at the upper right, or -- F when unavailable. Readings are taken about once a minute; failed readings leave gaps. Older readings are discarded, and history is cleared on restart.
+    R"(The orange line shows up to 24 hours of local sensor temperatures in degrees F. Horizontal grid lines mark 5 F intervals, or larger multiples of 5 for exceptionally wide ranges. The scale starts at a multiple of 5 F. The current reading appears in orange at the upper right, or -- F when unavailable. Readings are taken about once a minute; failed readings leave gaps. Older readings are discarded, and history is cleared on restart.
 
 Buttons:
 ----------

@@ -19,6 +19,7 @@ LineChartWidgetOptions::LineChartWidgetOptions()
       maximumY(100.0),
       showAxes(true),
       showGrid(true),
+      alignHorizontalGridToYTicks(false),
       showPointMarkers(false),
       showYScale(false),
       yTickInterval(5.0),
@@ -586,9 +587,22 @@ static bool drawChartWidget(const LineChartWidgetOptions &options,
         for (int division = 1; division < 4; ++division)
         {
             const int gridX = chartPixel(division / 4.0, left, right);
-            const int gridY = chartPixel(division / 4.0, top, bottom);
             gfx->drawLine(gridX, top, gridX, bottom, options.gridColor);
-            gfx->drawLine(left, gridY, right, gridY, options.gridColor);
+            if (!options.alignHorizontalGridToYTicks || !options.showYScale)
+            {
+                const int gridY = chartPixel(division / 4.0, top, bottom);
+                gfx->drawLine(left, gridY, right, gridY, options.gridColor);
+            }
+        }
+        if (options.alignHorizontalGridToYTicks && options.showYScale)
+        {
+            for (size_t i = 0; i < ticks.count; ++i)
+            {
+                const double value = (ticks.first + i) * options.yTickInterval;
+                const int gridY = chartPixel(
+                    (options.maximumY - value) / rangeY, top, bottom);
+                gfx->drawLine(left, gridY, right, gridY, options.gridColor);
+            }
         }
     }
     if (options.showAxes || options.showYScale)

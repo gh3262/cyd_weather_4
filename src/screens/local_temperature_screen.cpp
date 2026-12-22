@@ -74,12 +74,18 @@ void drawLocalTemperatureScreen()
     const double elapsedMinutes = localTemperatureHistory.elapsedMinutes();
     chart.minimumX = fmax(0.0, elapsedMinutes - LocalTemperatureHistory::WINDOW_MINUTES);
     chart.maximumX = fmax(1.0, elapsedMinutes);
-    chart.minimumY = isfinite(minimum) ? floor(minimum - 1.0) : 0.0;
-    chart.maximumY = isfinite(maximum) ? ceil(maximum + 1.0) : 10.0;
+    chart.minimumY = isfinite(minimum) ? floor((minimum - 1.0) / 5.0) * 5.0 : 0.0;
+    chart.maximumY = isfinite(maximum) ? ceil((maximum + 1.0) / 5.0) * 5.0 : 10.0;
+    // Match the widget's Y-scale margins and reserve one label slot for rounding.
+    const int plotHeight = chart.height - 9;
+    const double labelSlots = floor(plotHeight / 8.0) - 1.0;
+    chart.yLabelInterval = fmax(5.0,
+        ceil((chart.maximumY - chart.minimumY) / labelSlots / 5.0) * 5.0);
+    chart.minimumY = floor(chart.minimumY / chart.yLabelInterval) * chart.yLabelInterval;
     const double range = chart.maximumY - chart.minimumY;
-    chart.yTickInterval = range > 100 ? 20 : range > 50 ? 10 : range > 20 ? 5 : range > 10 ? 2 : 1;
-    chart.yLabelInterval = chart.yTickInterval;
+    chart.yTickInterval = range / 5.0 <= plotHeight ? 5.0 : chart.yLabelInterval;
     chart.showYScale = true;
+    chart.alignHorizontalGridToYTicks = true;
     chart.showPointMarkers = validCount == 1;
     if (!drawLineChartWidget(chart, points, count))
     {

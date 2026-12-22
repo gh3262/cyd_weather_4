@@ -619,6 +619,36 @@ int main()
     check(graphics.textSize == 2 && graphics.textColor == COLOR_TEXT,
           "restore standard text settings");
 
+    options.minimumY = -10;
+    options.maximumY = 10;
+    options.yTickInterval = 5;
+    options.yLabelInterval = 5;
+    options.showGrid = true;
+    options.alignHorizontalGridToYTicks = true;
+    graphics.reset();
+    check(drawLineChartWidget(options, nullptr, 0), "draw grid aligned to Y ticks");
+    size_t horizontalGridLines = 0;
+    size_t verticalGridLines = 0;
+    for (const RecordedLine &line : graphics.lines)
+    {
+        if (line.color != options.gridColor)
+            continue;
+        if (line.y0 == line.y1)
+        {
+            check(horizontalGridLines < graphics.texts.size() &&
+                  line.y0 == graphics.texts[horizontalGridLines].y + 4,
+                  "horizontal grid line aligns with its temperature label");
+            ++horizontalGridLines;
+        }
+        else
+            ++verticalGridLines;
+    }
+    check(horizontalGridLines == 5 && verticalGridLines == 3 &&
+          graphics.texts.front().value == "-10" && graphics.texts.back().value == "10",
+          "grid marks every five degrees and retains vertical divisions");
+
+    options.showGrid = false;
+    options.alignHorizontalGridToYTicks = false;
     options.minimumY = 0;
     options.maximumY = 10;
     options.yTickInterval = 1.25;

@@ -57,7 +57,7 @@ static const TestGraphics::Text *findText(const char *value)
 
 LineChartWidgetOptions::LineChartWidgetOptions()
     : x(0), y(0), width(0), height(0), minimumX(0), maximumX(0),
-      minimumY(0), maximumY(0), showAxes(true), showGrid(true),
+      minimumY(0), maximumY(0), showAxes(true), showGrid(true), alignHorizontalGridToYTicks(false),
       showPointMarkers(false), showYScale(false), yTickInterval(0),
       yLabelInterval(0), yLabelDecimalPlaces(0), backgroundColor(0), lineColor(0),
       axisColor(0), gridColor(0), labelColor(0), zeroBarColor(0), pastForecastX(0),
@@ -84,6 +84,10 @@ int main()
     enterLocalTemperatureScreen();
     check(state.currentScreen == SCREEN_LOCAL_TEMPERATURE && chartPoints.empty() &&
           findText("Waiting for a temperature reading"), "empty page opens");
+    check(recordedChart->minimumY == 0 && recordedChart->maximumY == 10 &&
+          recordedChart->yTickInterval == 5 && recordedChart->yLabelInterval == 5 &&
+          recordedChart->alignHorizontalGridToYTicks,
+          "empty chart uses five-degree grid and labels");
     const TestGraphics::Text *current = findText("Now: -- F");
     check(current && current->color == CYD_ORANGE && current->y == 54 &&
           current->x + static_cast<int>(current->value.size() * 8) == SCREEN_WIDTH - 15,
@@ -101,7 +105,8 @@ int main()
           chartPoints[0].x == 1 && chartPoints[0].y == 70 &&
           std::isnan(chartPoints[1].y), "new samples and gaps redraw the chart");
     check(recordedChart->minimumX == 0 && recordedChart->maximumX == 2 &&
-          recordedChart->minimumY < 70 && recordedChart->maximumY > 70 &&
+          recordedChart->minimumY == 65 && recordedChart->maximumY == 75 &&
+          recordedChart->yTickInterval == 5 && recordedChart->yLabelInterval == 5 &&
           recordedChart->showPointMarkers && recordedChart->lineColor == CYD_ORANGE,
           "chart spans startup and shows an isolated valid sample");
 
@@ -110,8 +115,9 @@ int main()
     sensorAvailable = true;
     sensorTemperature = -10;
     refreshLocalTemperatureResults();
-    check(chartPoints.size() == 3 && recordedChart->minimumY < -10 &&
-          recordedChart->maximumY > 70 && !recordedChart->showPointMarkers,
+    check(chartPoints.size() == 3 && recordedChart->minimumY == -15 &&
+          recordedChart->maximumY == 75 && recordedChart->yTickInterval == 5 &&
+          recordedChart->yLabelInterval == 5 && !recordedChart->showPointMarkers,
           "chart rescales for new readings");
     current = findText("Now: -10.0 F");
     check(current && current->color == CYD_ORANGE && current->y == 54 &&
@@ -138,6 +144,24 @@ int main()
     check(summary && current && summary->y == 46 &&
           summary->x + static_cast<int>(summary->value.size() * 6) < current->x,
           "long summary uses a smaller font without overlapping current");
+    check(std::fmod(recordedChart->minimumY, 5) == 0 &&
+          std::fmod(recordedChart->yTickInterval, 5) == 0 &&
+          std::fmod(recordedChart->minimumY, recordedChart->yLabelInterval) == 0 &&
+          std::fmod(recordedChart->yLabelInterval, recordedChart->yTickInterval) == 0 &&
+          (recordedChart->maximumY - recordedChart->minimumY) /
+              recordedChart->yTickInterval <= recordedChart->height - 9 &&
+          (recordedChart->maximumY - recordedChart->minimumY) /
+              recordedChart->yLabelInterval <= (recordedChart->height - 9) / 8.0,
+          "extreme ranges keep a drawable five-degree-aligned scale");
+
+    localTemperatureHistory.begin(0);
+    localTemperatureHistory.record(-40);
+    localTemperatureHistory.advance(60000);
+    localTemperatureHistory.record(100);
+    refreshLocalTemperatureResults();
+    check(recordedChart->minimumY == -50 && recordedChart->maximumY == 105 &&
+          recordedChart->yTickInterval == 5 && recordedChart->yLabelInterval == 10,
+          "wide ranges retain five-degree grid lines with less frequent labels");
 
     localTemperatureHistory.begin(0);
     localTemperatureHistory.record(-10);

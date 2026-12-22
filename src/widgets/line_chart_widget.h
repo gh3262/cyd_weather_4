@@ -22,6 +22,7 @@ struct LineChartWidgetOptions
     double maximumY;
     bool showAxes;
     bool showGrid;
+    bool alignHorizontalGridToYTicks = false;
     bool showPointMarkers;
     bool showYScale;
     double yTickInterval;

@@ -85,8 +85,10 @@ Tap any Home weather widget to open its related page:
 The orange line plots up to 24 hours of local sensor readings in degrees F,
 updating about once a minute. The current temperature appears in orange at the upper
 right; `-- F` means the sensor reading is unavailable. Failed readings leave
-gaps. History uses a fixed-size RAM buffer, with old readings discarded after
-24 hours, and is cleared on restart.
+gaps. Horizontal grid lines mark 5 F intervals, and the bottom of the temperature
+scale is a multiple of 5 F. Exceptionally wide ranges use larger multiples of
+5 F to keep the chart readable. History uses a fixed-size RAM buffer, with old
+readings discarded after 24 hours, and is cleared on restart.
 **BACK** and **HOME** return to Home.
 
 ## Current Weather
