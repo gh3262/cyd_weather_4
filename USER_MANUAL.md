@@ -60,7 +60,7 @@ The Touch Calibration page does not provide an in-screen Help entry.
 ## Home
 
 The Home page displays the current outdoor temperature, local display
-temperature, weather description, wind, pressure, time, and a rotating fact.
+temperature, current weather condition, wind, pressure, time, and a rotating fact.
 The outdoor temperature is shown as the large yellow number. The orange number
 is the temperature measured locally at the display.
 
@@ -330,7 +330,8 @@ The chart plots average wind speed and gusts for 28 days: 14 past days and
 ## Barometer
 
 The Barometer page lists current and forecast pressure in hectopascals (hPa)
-and the expected trend direction.
+and the expected trend direction. Below the table, a cyan weather word gives a
+simple outlook derived from current and 24-hour forecast pressure.
 
 **Buttons**
 

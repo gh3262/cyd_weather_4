@@ -67,7 +67,6 @@ static String lastRenderedSensorTemperature;
 static int sensorTouchX, sensorTouchY, sensorTouchWidth, sensorTouchHeight;
 static String lastRenderedWeather;
 static long renderedAlertCount = -1;
-static bool invalidPressureLogged = false;
 static String homeFact;
 static uint32_t factSelectedAt = 0;
 static uint32_t factAttemptRevision = 0;
@@ -503,37 +502,14 @@ static long readAlertCount()
     return count > 0 ? count : 0;
 }
 
-static bool readHomePressure(const char *feedKey, float &pressure)
+static String readHomeWeather()
 {
-    String value;
-    if (!adafruitIOManager.getFeedValue(feedKey, value))
-        return false;
+    String condition;
+    if (!adafruitIOManager.getFeedValue("currentconditioncode", condition))
+        return String("--");
 
-    char *end = nullptr;
-    pressure = strtof(value.c_str(), &end);
-    const bool parsed = end != value.c_str();
-    while (*end && isspace(static_cast<unsigned char>(*end)))
-        ++end;
-    if (!parsed || *end || !validWeatherPressure(pressure))
-    {
-        if (!invalidPressureLogged)
-            Serial.printf("Home: invalid pressure in feed '%s'; weather unavailable.\n", feedKey);
-        invalidPressureLogged = true;
-        return false;
-    }
-    return true;
-}
-
-static const char *readHomeWeather()
-{
-    float pressure;
-    float forecastPressure;
-    if (!readHomePressure("currentpressure", pressure) ||
-        !readHomePressure("hours24pressure", forecastPressure))
-        return "--";
-
-    invalidPressureLogged = false;
-    return weatherDescriptor(pressure, forecastPressure);
+    condition.trim();
+    return condition.isEmpty() ? String("--") : condition;
 }
 
 static void refreshHomeWeather()
@@ -601,7 +577,6 @@ void drawHomeScreen()
     lastRenderedSensorTemperature = "";
     lastRenderedWeather = "";
     renderedAlertCount = -1;
-    invalidPressureLogged = false;
     if (!ScreenRepaintScope::active())
     {
         homeFact = "";
@@ -624,7 +599,7 @@ void drawHomeScreen()
                        HOME_PANEL_HEIGHT, HOME_PANEL_RADIUS, COLOR_PANEL_OUTLINE);
 
     const char *activeFeeds[] = {
-        "feed-avg", "currentpressure", "currentpressuretrend", "hours24pressure",
+        "feed-avg", "currentconditioncode", "currentpressure", "currentpressuretrend",
         "currenttemperatureapparent",
         "currentwindspeed", "currentwinddirection",
         HOME_OUTLOOK_FEED,

@@ -549,9 +549,14 @@ zero and is hidden (header color) when the count is zero or not yet loaded.
 While alerts are active, Home also shows a red "Active Alert" button between
 the temperature and the navigation bar that opens the Alerts page.
 
-Without an active alert, Home uses that area for a single pressure-based
-weather word. The trend is the 24-hour forecast (`hours24pressure`) minus
-current pressure (`currentpressure`), both in hPa. Rules are checked in order:
+Without an active alert, Home shows the current condition from
+`currentconditioncode`, matching the first value on Snapshot. If that feed is
+unavailable or empty, it shows `--`. Active alerts always replace the condition
+with the existing tappable alert button.
+
+The pressure-derived weather word remains available on Details > Barometer,
+below the pressure table. It compares current pressure (`currentpressure`) with
+the 24-hour forecast (`hours24pressure`), both in hPa. Rules are checked in order:
 
 | Condition | Word |
 |---|---|
@@ -562,11 +567,9 @@ current pressure (`currentpressure`), both in hPa. Rules are checked in order:
 | Pressure > 1025 | Fair |
 | Otherwise | Nice |
 
-Current pressure refreshes every minute and the 24-hour forecast every 30
-minutes. Missing, nonnumeric, nonfinite,
-or nonpositive pressure shows `--`; invalid values are logged. This is a
-simple pressure outlook, not a description of current rain or cloud cover.
-Active alerts always replace the word with the existing tappable alert button.
+Missing, nonnumeric, nonfinite, or nonpositive pressure shows `--`; invalid
+values are logged. This is a simple pressure outlook, not a description of
+current rain or cloud cover.
 
 Alerts shows the latest `alerts.headline-alert` paragraph followed by the active count
 (for example, " - 2 Alerts"). Details fetches the newest `alerts.nbr-alerts` entries
@@ -1251,8 +1254,7 @@ sample pollutant lines still fit above it. Missing data shows
 placeholders; malformed data is logged and marked invalid. Back returns to
 Details; Home returns to Home.
 
-**Weather outlook:** derives a simple weather descriptor from
-  current and forecast pressure. Depending on pressure and pressure
-  trend, Home displays Stormy, Clearing, Improving, Unsettled,
-  Fair, or Nice. Active weather alerts override the descriptor
-  with the existing alert button.
+**Weather outlook:** Home displays the current-condition feed, with active
+  weather alerts taking precedence. The Barometer page derives a simple
+  pressure descriptor from current and forecast pressure: Stormy, Clearing,
+  Improving, Unsettled, Fair, or Nice.

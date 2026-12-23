@@ -4,9 +4,9 @@
 // End each description with Buttons:, ten dashes, then NAME: description lines.
 static const ScreenHelpText HOME_HELP = {
     "Home",
-    R"(Current temperature, wind and pressure are displayed on this page. Outdoor temperature in degrees F is the large yellow numbers. Tap the orange local temperature to see up to 24 hours of history. Also on this page are the current weather along with the time and an interesting fact. All of the weather widgets on the Home page are interactive. Tap a weather widget for its related page.
+    R"(Current temperature, wind and pressure are displayed on this page. Outdoor temperature in degrees F is the large yellow numbers and the local temperature is shown in orange. Tap the orange local temperature to see up to 24 hours of history. Also on this page are the current weather condition, along with the time and an interesting fact. All of the weather widgets on the Home page are interactive. Tap a weather widget for its related page.
 
-    The barometer widget shows the current atmospheric pressure and the shape indicates the current trend. The wind widget displays the current wind speed and direction. The thermometer widget displays the outdoor temperature with a red bar and the feels like temperatiure with a cyan bar.
+    The barometer widget shows the current atmospheric pressure and the shape indicates the current trend. The wind widget displays the current wind speed and direction. The thermometer widget displays the outdoor temperature with a red bar and the feels like temperatiure with a cyan bar. The conditions widget shows the next three weather changes.
 
 Buttons:
 ----------

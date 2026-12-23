@@ -1,9 +1,13 @@
 #include "app.h"
 
+#include <ctype.h>
 #include <Fonts/FreeMono9pt7b.h>
+#include <Fonts/FreeSans18pt7b.h>
+#include <stdlib.h>
 
 #include "adafruitio/adafruitio_manager.h"
 #include "screens/multi_column_table.h"
+#include "screens/weather_descriptor.h"
 #include "screens/weather_page_values.h"
 
 static const int BAROMETER_COLUMN_X[3] = {
@@ -24,8 +28,64 @@ static const size_t BAROMETER_ROW_COUNT =
     sizeof(BAROMETER_ROWS) / sizeof(BAROMETER_ROWS[0]);
 static String renderedBarometerValues[BAROMETER_ROW_COUNT][2];
 static bool forceBarometerRender = true;
-static const char *const BAROMETER_FEEDS[] = {"pages.p04-baro"};
+static const char *const BAROMETER_FEEDS[] = {
+    "pages.p04-baro", "currentpressure", "hours24pressure",
+};
 static String lastBarometerPayload;
+static String renderedBarometerWeather;
+static bool invalidWeatherPressureLogged = false;
+
+static bool readBarometerPressure(const char *feedKey, float &pressure)
+{
+    String value;
+    if (!adafruitIOManager.getFeedValue(feedKey, value))
+        return false;
+
+    char *end = nullptr;
+    pressure = strtof(value.c_str(), &end);
+    const bool parsed = end != value.c_str();
+    while (*end && isspace(static_cast<unsigned char>(*end)))
+        ++end;
+    if (!parsed || *end || !validWeatherPressure(pressure))
+    {
+        if (!invalidWeatherPressureLogged)
+            Serial.printf("Barometer: invalid pressure in feed '%s'; weather unavailable.\n",
+                          feedKey);
+        invalidWeatherPressureLogged = true;
+        return false;
+    }
+    return true;
+}
+
+static void refreshBarometerWeather()
+{
+    float pressure = -1;
+    float forecastPressure = -1;
+    const bool pressureAvailable = readBarometerPressure("currentpressure", pressure);
+    const bool forecastAvailable = readBarometerPressure("hours24pressure", forecastPressure);
+    if (pressureAvailable && forecastAvailable)
+        invalidWeatherPressureLogged = false;
+
+    const String weather = pressureAvailable && forecastAvailable
+        ? weatherDescriptor(pressure, forecastPressure) : "--";
+    if (!forceBarometerRender && weather == renderedBarometerWeather)
+        return;
+
+    const int lastRowBaseline = MULTI_TABLE_HEADER_BASELINE +
+        static_cast<int>(BAROMETER_ROW_COUNT) * MULTI_TABLE_ROW_SPACING;
+    const int weatherTop = lastRowBaseline + 2 * MULTI_TABLE_ROW_SPACING;
+    gfx->fillRect(MULTI_TABLE_LEFT, weatherTop - 5,
+                  MULTI_TABLE_RIGHT - MULTI_TABLE_LEFT, 64, COLOR_PANEL_FILL);
+    gfx->setFont(FONT_SANS_LARGE);
+    gfx->setTextSize(1);
+    gfx->setTextColor(CYD_CYAN);
+    int16_t x1, y1;
+    uint16_t width, height;
+    gfx->getTextBounds(weather.c_str(), 0, 0, &x1, &y1, &width, &height);
+    gfx->setCursor(BAROMETER_COLUMN_X[0] - x1, weatherTop - y1);
+    gfx->print(weather);
+    renderedBarometerWeather = weather;
+}
 
 void refreshBarometerResults()
 {
@@ -42,6 +102,7 @@ void refreshBarometerResults()
     gfx->setTextColor(COLOR_TEXT);
     gfx->setTextWrap(false);
 
+    const bool forceRender = forceBarometerRender;
     for (size_t row = 0; row < BAROMETER_ROW_COUNT; ++row)
     {
         const String pressure = available && !error
@@ -68,16 +129,20 @@ void refreshBarometerResults()
         renderedBarometerValues[row][1] = trend;
     }
 
+    forceBarometerRender = forceRender;
+    refreshBarometerWeather();
     forceBarometerRender = false;
     gfx->setTextWrap(true);
+    gfx->setTextColor(COLOR_TEXT);
     setDefaultFont();
     gfx->setTextSize(2);
 }
 
 void drawBarometerScreen()
 {
-    if (!adafruitIOManager.setActiveFeeds(BAROMETER_FEEDS, 1))
-        Serial.println("Barometer: could not activate pages.p04-baro.");
+    if (!adafruitIOManager.setActiveFeeds(
+            BAROMETER_FEEDS, sizeof(BAROMETER_FEEDS) / sizeof(BAROMETER_FEEDS[0])))
+        Serial.println("Barometer: could not activate its feeds.");
 
     clearScreen(COLOR_BACKGROUND);
     titleBar("Barometer");
