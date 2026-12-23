@@ -1,6 +1,7 @@
 #include "app.h"
 #include "adafruitio/adafruitio_manager.h"
 #include "screens/screen_repaint.h"
+#include "screens/weather_outlook_data.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -51,6 +52,31 @@ static void check(bool condition, const char *message)
     {
         std::fprintf(stderr, "FAIL: %s\n", message);
         std::exit(1);
+    }
+}
+
+static void testNewWeatherColors()
+{
+    struct ColorCase
+    {
+        const char *name;
+        uint16_t expected;
+    };
+    static const ColorCase colors[] = {
+        {"CYD_LIGHT_YELLOW", CYD_LIGHT_YELLOW},
+        {"CYD_DARK_YELLOW", CYD_DARK_YELLOW},
+        {"CYD_LIGHT_GREEN", CYD_LIGHT_GREEN},
+        {"CYD_LIGHT_ORANGE", CYD_LIGHT_ORANGE},
+        {"CYD_LIGHT_CYAN", CYD_LIGHT_CYAN},
+        {"CYD_DARK_CYAN", CYD_DARK_CYAN},
+    };
+
+    for (const ColorCase &colorCase : colors)
+    {
+        uint16_t color = 0;
+        check(weatherOutlookColor(colorCase.name, color),
+              "recognize new weather color name");
+        check(color == colorCase.expected, "resolve weather color to RGB565 value");
     }
 }
 
@@ -242,6 +268,8 @@ static void refresh(const char *value)
 
 int main()
 {
+    testNewWeatherColors();
+
     bool catalogEntry = false;
     bool homeCatalogEntry = false;
     for (size_t i = 0; i < AIO_FEED_COUNT; ++i)
